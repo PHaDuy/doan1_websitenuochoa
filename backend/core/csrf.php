@@ -1,0 +1,36 @@
+<?php
+
+declare(strict_types=1);
+
+// Tao va lay CSRF Token cua phien hien tai
+function csrfToken(): string
+{
+    if (
+        !isset($_SESSION['csrf_token']) ||
+        !is_string($_SESSION['csrf_token'])
+    ) {
+        $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
+    }
+
+    return $_SESSION['csrf_token'];
+}
+
+// Kiem tra CSRF Token khi nhan yeu cau
+function requireValidCsrfToken(): void
+{
+    $expected = $_SESSION['csrf_token'] ?? null;
+
+    $received = $_POST['_csrf']
+        ?? $_SERVER['HTTP_X_CSRF_TOKEN']
+        ?? null;
+
+    if (
+        !is_string($expected) ||
+        !is_string($received) ||
+        !hash_equals($expected, $received)
+    ) {
+        http_response_code(403);
+
+        exit('403 - CSRF Token khong hop le');
+    }
+}

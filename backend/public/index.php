@@ -1,39 +1,76 @@
-
 <?php
+declare(strict_types=1);
+require __DIR__ . '/../core/session.php';
+require __DIR__ . '/../core/auth.php';
+require __DIR__ . '/../core/csrf.php';
 
-header('Content-Type: text/html; charset=utf-8');
+$path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
-try {
-    $pdo = require __DIR__ . '/../config/database.php';
+$method = $_SERVER['REQUEST_METHOD'];
 
-    $sql = "
-        SELECT
-            current_database() AS ten_database,
-            COUNT(*) AS so_bang
-        FROM information_schema.tables
-        WHERE table_schema = 'public'
-          AND table_type = 'BASE TABLE'
-    ";
+$allowedMethods = [
+    '/' => ['GET'],
+    '/health' => ['GET'],
+    '/admin' => ['GET'],
+    '/csrf-test' => ['GET', 'POST']
+];
+if (
+    isset($allowedMethods[$path]) &&
+    !in_array($method, $allowedMethods[$path], true)
+) {
+    http_response_code(405);
+    header(
+        'Allow: ' . implode(', ', $allowedMethods[$path])
+    );
+    exit('405 - Method Not Allowed');
+}
 
-    $stmt = $pdo->query($sql);
-    $result = $stmt->fetch();
+switch ($path) {
+    case '/':
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<h1>TOPAZ - Trang chủ</h1>';
+        echo '<p>PHP Routing đang hoạt động!</p>';
+        break;
 
-    echo "<h1>TOPAZ - Kết nối PostgreSQL thành công!</h1>";
 
-    echo "<p>Database: "
-        . htmlspecialchars($result['ten_database'])
-        . "</p>";
+    case '/health':
+        header('Content-Type: application/json; charset=utf-8');
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+            $pdo->query('SELECT 1');
+            echo json_encode([
+                'status' => 'ok',
+                'database' => 'connected'
+            ]);
 
-    echo "<p>Số bảng: "
-        . (int) $result['so_bang']
-        . "</p>";
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            echo json_encode([
+                'status' => 'error'
+            ]);
+        }
+        break;
+    
 
-} catch (PDOException $e) {
+    case '/admin':
+        header('Content-Type: text/html; charset=utf-8');
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+            $admin = requireRole($pdo, 'ADMIN');
+            echo '<h1>TOPAZ - Trang quan tri</h1>';
+            echo '<p>Ban co quyen ADMIN.</p>';
 
-    error_log($e->getMessage());
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            echo '<h1>500 - Loi may chu</h1>';
+        }
+        break;
 
-    http_response_code(500);
-
-    echo "<h2>Không thể kết nối PostgreSQL.</h2>";
-    echo "<p>Kiểm tra Terminal để biết chi tiết lỗi.</p>";
+    default:
+        http_response_code(404);
+        header('Content-Type: text/html; charset=utf-8');
+        echo '<h1>404 - Không tìm thấy trang</h1>';
+        break;
 }
