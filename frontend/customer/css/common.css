@@ -1138,3 +1138,58 @@ textarea.form-control { min-height: 110px; resize: vertical; }
         padding: 40px 0 50px;
     }
 }
+
+
+/* CAN CHINH TAI KHOAN VA GIO HANG TREN MOBILE */
+@media (max-width: 600px) {
+    .header-actions {
+        grid-column: 2;
+        grid-row: 1;
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 12px;
+    }
+    .header-actions .header-action {
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 5px;
+        width: 68px;
+        min-width: 68px;
+        min-height: 70px;
+        padding: 6px 0;
+        font-size: 12px;
+        line-height: 1.2;
+        text-align: center;
+        white-space: nowrap;
+    }
+    .header-actions .header-action svg {
+        width: 24px;
+        height: 24px;
+    }
+    .header-actions .header-action > span[aria-hidden="true"] {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 24px;
+        height: 24px;
+        font-size: 21px;
+        line-height: 1;
+    }
+    .header-actions .cart-count {
+        position: absolute;
+        top: 0;
+        right: 0;
+        display: grid;
+        place-items: center;
+        min-width: 19px;
+        height: 19px;
+        padding: 0 4px;
+        border-radius: 50%;
+        font-size: 11px;
+        line-height: 1;
+    }
+}
