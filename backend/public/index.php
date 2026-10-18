@@ -4,6 +4,8 @@ require __DIR__ . '/../core/session.php';
 require __DIR__ . '/../core/auth.php';
 require __DIR__ . '/../core/csrf.php';
 require_once __DIR__ . '/../controllers/register.php';
+require_once __DIR__ . '/../controllers/login.php';
+require_once __DIR__ . '/../controllers/logout.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
@@ -13,8 +15,9 @@ $allowedMethods = [
     '/' => ['GET'],
     '/health' => ['GET'],
     '/admin' => ['GET'],
-    '/csrf-test' => ['GET', 'POST'],
-    '/register' => ['POST']
+    '/register' => ['POST'],
+    '/login' => ['POST'],
+    '/logout' => ['POST'],
 ];
 if (
     isset($allowedMethods[$path]) &&
@@ -87,6 +90,27 @@ switch ($path) {
                 'message' => 'Lỗi máy chủ'
             ], JSON_UNESCAPED_UNICODE);
         }
+        break;
+
+    case '/login':
+        try {
+            // Ket noi PostgreSQL
+            $pdo = require __DIR__ . '/../config/database.php';
+            // Goi ham xu ly dang nhap
+            handleLogin($pdo);
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
+    case '/logout':
+        handleLogout();
         break;
 
     default:
