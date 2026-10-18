@@ -29,4 +29,75 @@ if (
     return false;
 }
 
+// Phuc vu cac file giao dien Customer qua PHP local server.
+$customerPrefix = '/frontend/customer/';
+
+if (str_starts_with($path, $customerPrefix)) {
+    $customerRoot = realpath(__DIR__ . '/../../frontend/customer');
+    $relativePath = rawurldecode(substr($path, strlen($customerPrefix)));
+    $customerFile = $customerRoot === false
+        ? false
+        : realpath($customerRoot . '/' . $relativePath);
+
+    $extension = strtolower(pathinfo($customerFile ?: '', PATHINFO_EXTENSION));
+    $mimeTypes = [
+        'html' => 'text/html; charset=utf-8',
+        'css' => 'text/css; charset=utf-8',
+        'js' => 'text/javascript; charset=utf-8',
+        'png' => 'image/png',
+        'jpg' => 'image/jpeg',
+        'jpeg' => 'image/jpeg',
+        'webp' => 'image/webp',
+        'svg' => 'image/svg+xml',
+        'ico' => 'image/x-icon',
+        'woff' => 'font/woff',
+        'woff2' => 'font/woff2'
+    ];
+
+    if (
+        $customerRoot !== false &&
+        $customerFile !== false &&
+        str_starts_with($customerFile, $customerRoot . DIRECTORY_SEPARATOR) &&
+        is_file($customerFile) &&
+        isset($mimeTypes[$extension])
+    ) {
+        header('Content-Type: ' . $mimeTypes[$extension]);
+        header('X-Content-Type-Options: nosniff');
+        readfile($customerFile);
+        exit;
+    }
+
+    http_response_code(404);
+    exit('404 - Khong tim thay tai nguyen');
+}
+
+
+// Phuc vu CSS va JavaScript cua giao dien Admin.
+$adminAssets = [
+    '/frontend/admin/css/admin.css' => [
+        'file' => __DIR__ . '/../../frontend/admin/css/admin.css',
+        'mime' => 'text/css; charset=utf-8'
+    ],
+    '/frontend/admin/js/admin.js' => [
+        'file' => __DIR__ . '/../../frontend/admin/js/admin.js',
+        'mime' => 'text/javascript; charset=utf-8'
+    ]
+];
+
+if (isset($adminAssets[$path])) {
+    $asset = $adminAssets[$path];
+    $file = realpath($asset['file']);
+
+    if ($file === false || !is_file($file)) {
+        http_response_code(404);
+        exit('404 - Khong tim thay tai nguyen');
+    }
+
+    header('Content-Type: ' . $asset['mime']);
+    header('X-Content-Type-Options: nosniff');
+    header('Cache-Control: no-store');
+    readfile($file);
+    exit;
+}
+
 require __DIR__ . '/index.php';

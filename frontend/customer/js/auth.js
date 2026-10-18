@@ -180,6 +180,10 @@ document.addEventListener("DOMContentLoaded", function () {
             showMessage(result.message || "Thành công!", "success");
             if (mode === "register") {
                 window.location.assign("dang_nhap.html?registered=1");
+            if (mode === "login" &&
+                new URLSearchParams(location.search).get("logged_out") === "1") {
+                showMessage("Bạn đã đăng xuất thành công.", "success");
+            }
             } else if (result.vai_tro === "ADMIN") {
                 window.location.assign("/admin");
             } else {

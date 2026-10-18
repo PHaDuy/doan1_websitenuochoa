@@ -13,6 +13,8 @@ $method = $_SERVER['REQUEST_METHOD'];
 
 $allowedMethods = [
     '/' => ['GET'],
+    '/csrf-token' => ['GET'],
+    '/auth-status' => ['GET'],
     '/health' => ['GET'],
     '/admin' => ['GET'],
     '/register' => ['POST'],
@@ -37,6 +39,13 @@ switch ($path) {
         echo '<p>PHP Routing đang hoạt động!</p>';
         break;
 
+    case '/csrf-token':
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        echo json_encode([
+            'csrf_token' => csrfToken()
+        ], JSON_UNESCAPED_UNICODE);
+        break;
 
     case '/health':
         header('Content-Type: application/json; charset=utf-8');
@@ -60,12 +69,23 @@ switch ($path) {
 
     case '/admin':
         header('Content-Type: text/html; charset=utf-8');
+        header('Cache-Control: private, no-store');
         try {
+            // 1. Ket noi PostgreSQL.
             $pdo = require __DIR__ . '/../config/database.php';
-            $admin = requireRole($pdo, 'ADMIN');
-            echo '<h1>TOPAZ - Trang quan tri</h1>';
-            echo '<p>Ban co quyen ADMIN.</p>';
 
+            // 2. Chi ADMIN moi duoc truy cap.
+            requireRole($pdo, 'ADMIN');
+
+            // 3. Lay giao dien Dashboard da thiet ke.
+            $dashboardFile = __DIR__ . '/../../frontend/admin/dashboard.html';
+
+            if (!is_file($dashboardFile)) {
+                throw new RuntimeException('Khong tim thay Dashboard Admin');
+            }
+
+            // 4. Hien thi Dashboard sau khi xac thuc.
+            readfile($dashboardFile);
         } catch (Throwable $e) {
             error_log($e->getMessage());
             http_response_code(500);
@@ -88,6 +108,45 @@ switch ($path) {
             echo json_encode([
                 'success' => false,
                 'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
+    case '/auth-status':
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+        $userId = $_SESSION['user_id'] ?? null;
+        if (!is_int($userId) || $userId <= 0) {
+            echo json_encode(['authenticated' => false]);
+            break;
+        }
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+            $stmt = $pdo->prepare("
+                SELECT id, ho_ten, vai_tro
+                FROM public.nguoi_dung
+                WHERE id = :id AND trang_thai = TRUE
+            ");
+            $stmt->execute(['id' => $userId]);
+            $user = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$user) {
+                unset($_SESSION['user_id']);
+                echo json_encode(['authenticated' => false]);
+                break;
+            }
+            echo json_encode([
+                'authenticated' => true,
+                'user' => [
+                    'ho_ten' => $user['ho_ten'],
+                    'vai_tro' => $user['vai_tro']
+                ]
+            ], JSON_UNESCAPED_UNICODE);
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            echo json_encode([
+                'error' => 'Không thể kiểm tra phiên đăng nhập'
             ], JSON_UNESCAPED_UNICODE);
         }
         break;

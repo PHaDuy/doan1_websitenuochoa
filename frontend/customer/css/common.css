@@ -1195,3 +1195,50 @@ textarea.form-control { min-height: 110px; resize: vertical; }
         line-height: 1;
     }
 }
+
+/* MENU TAI KHOAN - TOPAZ */
+.header-actions { position: relative; }
+.account-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 55px;
+    z-index: 500;
+    width: 250px;
+    padding: 18px;
+    border: 1px solid #e6d9c7;
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 12px 30px rgba(0,0,0,0.13);
+    text-align: left;
+}
+.account-dropdown[hidden] { display: none !important; }
+.account-greeting {
+    display: block;
+    overflow-wrap: anywhere;
+    color: #292622;
+    font-size: 15px;
+}
+.account-role {
+    margin: 5px 0 15px;
+    color: #817b73;
+    font-size: 12px;
+}
+.account-logout {
+    width: 100%;
+    padding: 11px 14px;
+    border: 1px solid #eed7d3;
+    border-radius: 7px;
+    background: #fff5f3;
+    color: #a13c35;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+.account-logout:hover { background: #fae5e1; }
+.account-logout:disabled { opacity: 0.6; cursor: wait; }
+@media (max-width: 600px) {
+    .account-dropdown {
+        right: 0;
+        width: min(250px, calc(100vw - 30px));
+    }
+}
