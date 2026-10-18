@@ -3,6 +3,7 @@ declare(strict_types=1);
 require __DIR__ . '/../core/session.php';
 require __DIR__ . '/../core/auth.php';
 require __DIR__ . '/../core/csrf.php';
+require_once __DIR__ . '/../controllers/register.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
@@ -12,7 +13,8 @@ $allowedMethods = [
     '/' => ['GET'],
     '/health' => ['GET'],
     '/admin' => ['GET'],
-    '/csrf-test' => ['GET', 'POST']
+    '/csrf-test' => ['GET', 'POST'],
+    '/register' => ['POST']
 ];
 if (
     isset($allowedMethods[$path]) &&
@@ -65,6 +67,25 @@ switch ($path) {
             error_log($e->getMessage());
             http_response_code(500);
             echo '<h1>500 - Loi may chu</h1>';
+        }
+        break;
+
+
+    case '/register':
+
+        try {
+            // Ket noi PostgreSQL
+            $pdo = require __DIR__ . '/../config/database.php';
+            // Goi ham xu ly dang ky
+            handleRegister($pdo);
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
         }
         break;
 
