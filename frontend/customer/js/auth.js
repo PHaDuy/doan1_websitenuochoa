@@ -162,8 +162,13 @@ document.addEventListener("DOMContentLoaded", function () {
     });
 
     // 8. THONG BAO SAU KHI DANG KY THANH CONG
-    if (mode === "login" && new URLSearchParams(location.search).get("registered") === "1") {
-        showMessage("Đăng ký thành công! Hãy đăng nhập bằng tài khoản vừa tạo.", "success");
+    if (mode === "login") {
+        const params = new URLSearchParams(window.location.search);
+        if (params.get("registered") === "1") {
+            showMessage("Đăng ký thành công! Hãy đăng nhập bằng tài khoản vừa tạo.", "success");
+        } else if (params.get("logged_out") === "1") {
+            showMessage("Bạn đã đăng xuất thành công.", "success");
+        }
     }
 
     // 9. XU LY NUT GUI FORM
@@ -180,10 +185,6 @@ document.addEventListener("DOMContentLoaded", function () {
             showMessage(result.message || "Thành công!", "success");
             if (mode === "register") {
                 window.location.assign("dang_nhap.html?registered=1");
-            if (mode === "login" &&
-                new URLSearchParams(location.search).get("logged_out") === "1") {
-                showMessage("Bạn đã đăng xuất thành công.", "success");
-            }
             } else if (result.vai_tro === "ADMIN") {
                 window.location.assign("/admin");
             } else {

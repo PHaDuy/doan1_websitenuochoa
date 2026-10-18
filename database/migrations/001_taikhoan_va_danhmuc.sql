@@ -13,19 +13,6 @@ CREATE TABLE public.nguoi_dung (
         CHECK (vai_tro IN ('CUSTOMER', 'ADMIN'))
 );
 
-CREATE TABLE public.ma_xac_thuc (
-    id BIGSERIAL PRIMARY KEY,
-    nguoi_dung_id BIGINT NOT NULL,
-    ma_hash VARCHAR(255) NOT NULL,
-    loai VARCHAR(30) NOT NULL,
-    het_han_luc TIMESTAMP NOT NULL,
-    da_su_dung BOOLEAN NOT NULL DEFAULT FALSE,
-    ngay_tao TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    CONSTRAINT fk_ma_xac_thuc_nguoi_dung
-        FOREIGN KEY (nguoi_dung_id)
-        REFERENCES public.nguoi_dung(id)
-);
-
 CREATE TABLE public.thuong_hieu (
     id BIGSERIAL PRIMARY KEY,
     ten_thuong_hieu VARCHAR(50) NOT NULL UNIQUE,

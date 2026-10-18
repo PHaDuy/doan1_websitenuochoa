@@ -34,10 +34,8 @@ if (
 
 switch ($path) {
     case '/':
-        header('Content-Type: text/html; charset=utf-8');
-        echo '<h1>TOPAZ - Trang chủ</h1>';
-        echo '<p>PHP Routing đang hoạt động!</p>';
-        break;
+        header('Location: /frontend/customer/index.html', true, 302);
+        exit;
 
     case '/csrf-token':
         header('Content-Type: application/json; charset=utf-8');
