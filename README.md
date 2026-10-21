@@ -1,3 +1,4 @@
+![TOPAZ PERFUME](frontend/customer/images/Topaz Perfume Logo.png)
 # 💎 TOPAZ PERFUME
 
 ### Website thương mại điện tử bán nước hoa
