@@ -6,6 +6,7 @@ require __DIR__ . '/../core/csrf.php';
 require_once __DIR__ . '/../controllers/register.php';
 require_once __DIR__ . '/../controllers/login.php';
 require_once __DIR__ . '/../controllers/logout.php';
+require_once __DIR__ . '/../controllers/profile.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
@@ -20,6 +21,9 @@ $allowedMethods = [
     '/register' => ['POST'],
     '/login' => ['POST'],
     '/logout' => ['POST'],
+    '/profile' => ['GET'],
+    '/profile/update' => ['POST'],
+    '/profile/change-password' => ['POST'],
 ];
 if (
     isset($allowedMethods[$path]) &&
@@ -169,6 +173,57 @@ switch ($path) {
     case '/logout':
         handleLogout();
         break;
+
+    case '/profile':
+        try {
+            // Ket noi PostgreSQL
+            $pdo = require __DIR__ . '/../config/database.php';
+
+            // Lay thong tin nguoi dung dang dang nhap
+            handleGetProfile($pdo);
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
+    case '/profile/update':
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+            handleUpdateProfile($pdo);
+
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
+    case '/profile/change-password':
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+
+            // Goi ham doi mat khau
+            handleChangePassword($pdo);
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+    break;
 
     default:
         http_response_code(404);
