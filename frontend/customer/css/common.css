@@ -392,7 +392,11 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     color: #fff;
 }
 .hero-content { padding: 65px 0; }
-.hero h1 { max-width: 650px; font-size: clamp(38px, 5vw, 64px); }
+.hero h1 { 
+    max-width: 650px; 
+    font-size: clamp(38px, 5vw, 64px);
+    font-family: "Playfair Display", Georgia, "Times New Roman", serif;
+}
 .hero-description { max-width: 510px; color: #eee8df; }
 .eyebrow {
     margin-bottom: 14px;

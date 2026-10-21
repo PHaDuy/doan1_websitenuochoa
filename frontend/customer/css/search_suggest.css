@@ -1,0 +1,85 @@
+/* TOPAZ PERFUMES - CSS GOI Y TIM KIEM */
+.search-form { position: relative; }
+
+/* Hop xo xuong duoi o tim kiem */
+.suggest-box {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    z-index: 300;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: #fff;
+    box-shadow: var(--shadow-card);
+}
+.suggest-list { margin: 0; padding: 6px 0; list-style: none; max-height: 380px; overflow-y: auto; }
+
+/* Moi dong goi y */
+.suggest-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 14px;
+    cursor: pointer;
+}
+.suggest-item:hover,
+.suggest-item.is-active { background: #f6f1e7; }
+
+/* Anh nho ben trai: chai mo phong neu chua co anh that */
+.suggest-thumb {
+    flex: none;
+    width: 40px;
+    height: 44px;
+    border-radius: 6px;
+    background: radial-gradient(circle, #fff, #ece5d8);
+    overflow: hidden;
+}
+.suggest-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.suggest-bottle { position: relative; display: block; width: 100%; height: 100%; }
+.suggest-bottle::before {
+    content: "";
+    position: absolute;
+    top: 22%; left: 20%;
+    width: 60%; height: 66%;
+    border-radius: 4px;
+    background: linear-gradient(120deg, rgba(255,255,255,.5), transparent), var(--c, #b79a67);
+}
+.suggest-bottle::after {
+    content: "";
+    position: absolute;
+    top: 10%; left: 35%;
+    width: 30%; height: 16%;
+    border-radius: 2px;
+    background: linear-gradient(90deg, #8d7448, #e5c994, #8d7448);
+}
+
+/* Chu: ten, dong phu, gia */
+.suggest-text { flex: 1; min-width: 0; }
+.suggest-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; font-weight: 600; }
+.suggest-sub { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--color-muted); font-size: 13px; }
+.suggest-name mark,
+.suggest-sub mark { background: none; color: var(--color-accent-dark); font-weight: 800; }
+.suggest-price { flex: none; color: var(--color-danger); font-size: 14px; font-weight: 700; }
+
+/* Khong co ket qua + dong "Xem tat ca" */
+.suggest-empty { margin: 0; padding: 14px 16px; color: var(--color-muted); font-size: 14px; }
+.suggest-all {
+    display: block;
+    width: 100%;
+    padding: 11px 16px;
+    border: 0;
+    border-top: 1px solid var(--color-border);
+    background: #faf8f4;
+    color: var(--color-accent-dark);
+    font-size: 14px;
+    font-weight: 600;
+    text-align: left;
+}
+.suggest-all:hover,
+.suggest-all.is-active { background: #f0e9da; }
+
+@media (max-width: 600px) {
+    .suggest-price { display: none; }
+}

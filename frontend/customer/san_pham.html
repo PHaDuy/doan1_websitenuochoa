@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Danh sách nước hoa TOPAZ Perfumes. Tìm kiếm và lọc theo giới tính, thương hiệu, nhóm hương, mùa, nồng độ và giá.">
+    <title>Sản phẩm | TOPAZ Perfumes</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/products.css">
+       <link rel="stylesheet" href="css/search_suggest.css">
+    <script src="js/common.js" defer></script>
+    <script src="js/account.js" defer></script>
+    <script src="js/products_data.js" defer></script>
+    <script src="js/products_page.js" defer></script>
+       <script src="js/search_suggest.js" defer></script>
+</head>
+<body>
+    <!-- 1. HEADER DUNG CHUNG -->
+    <div data-site-header></div>
+
+    <main id="main-content">
+        <div class="container page-content">
+            <div class="catalog-layout">
+
+                <!-- 2. COT BO LOC BEN TRAI -->
+                <aside class="filter-sidebar" id="filter-sidebar" aria-label="Bộ lọc sản phẩm">
+                    <div class="filter-sidebar-head">
+                        <strong>Bộ lọc sản phẩm</strong>
+                        <button class="filter-close" id="filter-close" type="button" aria-label="Đóng bộ lọc">×</button>
+                    </div>
+
+                    <!-- Khung "Dang loc" (chi hien khi co bo loc dang chon) -->
+                    <div class="active-filters" id="active-filters" hidden>
+                        <div class="active-head">
+                            <span>Đang lọc (<b id="active-count">0</b>):</span>
+                            <button class="clear-all" id="clear-all" type="button">Xóa tất cả ✕</button>
+                        </div>
+                        <div class="active-chips" id="active-chips"></div>
+                    </div>
+
+                    <!-- Cac nhom loc: JavaScript tu tao -->
+                    <div id="filter-groups"></div>
+                </aside>
+
+                <!-- 3. KHU VUC DANH SACH BEN PHAI -->
+                <section class="catalog-main" aria-labelledby="page-title">
+                    <h1 id="page-title">Tất cả sản phẩm</h1>
+                    <ol class="breadcrumb">
+                        <li><a href="index.html">Topaz Perfumes</a></li>
+                        <li id="crumb-current">Sản phẩm</li>
+                    </ol>
+
+                    <div class="catalog-toolbar">
+                        <button class="button button-ghost filter-open" id="filter-open" type="button">☰ Bộ lọc</button>
+                        <p class="result-message" id="result-message" role="status" aria-live="polite"></p>
+                        <label class="visually-hidden" for="sort-select">Sắp xếp</label>
+                        <select class="form-control sort-select" id="sort-select">
+                            <option value="default">Sắp xếp: Mặc định</option>
+                            <option value="price-asc">Giá tăng dần</option>
+                            <option value="price-desc">Giá giảm dần</option>
+                            <option value="name-asc">Tên A → Z</option>
+                        </select>
+                    </div>
+
+                    <div class="catalog-grid" id="catalog-grid"></div>
+
+                    <div class="empty-state" id="empty-state" hidden>
+                        <h2>Không tìm thấy sản phẩm phù hợp</h2>
+                        <p>Hãy thử đổi từ khóa hoặc bỏ bớt điều kiện lọc.</p>
+                        <button class="button button-primary" id="empty-reset" type="button">Xóa tất cả bộ lọc</button>
+                    </div>
+
+                    <nav class="pagination" id="pagination" aria-label="Phân trang"></nav>
+                </section>
+
+            </div>
+        </div>
+    </main>
+
+    <div class="filter-backdrop" id="filter-backdrop" hidden></div>
+
+    <!-- 4. FOOTER DUNG CHUNG -->
+    <div data-site-footer></div>
+</body>
+</html>
