@@ -26,5 +26,6 @@ Truy cập: `http://127.0.0.1:8000`
 **Đồ án 1 — Trường Đại học Kỹ thuật – Công nghệ Cần Thơ**
 
 - Phan Hà Duy
+- Nguyễn Thanh Luân
 
 **© 2026 TOPAZ PERFUME — All Rights Reserved.**
