@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Quản lý thông tin cá nhân tại TOPAZ Perfumes.">
+    <title>Hồ sơ của tôi | TOPAZ Perfumes</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/profile.css">
+    <script src="js/profile.js" defer></script>
+</head>
+<body>
+    <main id="main-content">
+        <section class="profile-banner">
+            <div class="container profile-banner-inner">
+                <div>
+                    <p class="profile-eyebrow">TOPAZ PERFUMES · MY ACCOUNT</p>
+                    <h1>Hồ sơ của tôi</h1>
+                    <p>Quản lý thông tin cá nhân và giữ trọn trải nghiệm cùng TOPAZ.</p>
+                </div>
+                <img src="images/Topaz Logo.png" alt="" class="profile-banner-logo">
+            </div>
+        </section>
+        <section class="container profile-layout" aria-label="Thông tin tài khoản">
+            <aside class="profile-sidebar">
+                <div class="profile-avatar" id="profile-avatar" aria-hidden="true">T</div>
+                <h2 id="profile-name">Tài khoản TOPAZ</h2>
+                <p class="profile-phone" id="profile-phone">Đang tải thông tin...</p>
+                <p class="profile-email" id="profile-sidebar-email" hidden></p>
+                <div class="profile-divider"></div>
+                <span class="profile-sidebar-label">TÀI KHOẢN CỦA TÔI</span>
+                <nav class="profile-menu" aria-label="Quản lý tài khoản">
+                    <button type="button" class="profile-nav-active is-current"
+                            data-profile-view="info" aria-current="page">
+                        Hồ sơ cá nhân
+                    </button>
+                    <button type="button" class="profile-nav-active"
+                            data-profile-view="password">
+                        Đổi mật khẩu
+                    </button>
+                </nav>
+                <a class="profile-back" href="index.html">← Trở về trang chủ</a>
+            </aside>
+            <div class="profile-card">
+                <div class="profile-card-heading">
+                    <div>
+                        
+                        <h2 id="profile-section-title">Thông tin cá nhân</h2>
+                        <p id="profile-section-description">
+                            Thông tin được đồng bộ trực tiếp với tài khoản của bạn.
+                        </p>
+
+                    </div>
+                </div>
+                <p id="profile-loading" class="profile-loading" role="status">Đang tải hồ sơ...</p>
+                <div id="profile-message" class="profile-message" role="status" aria-live="polite" hidden></div>
+                <form id="profile-form" hidden>
+                    <div class="profile-fields">
+                        <div class="form-group">
+                            <label class="form-label" for="profile-fullname">Họ và tên <span class="required">*</span></label>
+                            <input class="form-control" id="profile-fullname" name="ho_ten" type="text" maxlength="50" autocomplete="name" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="profile-phone-input">Số điện thoại <span class="required">*</span></label>
+                            <input class="form-control" id="profile-phone-input" name="so_dien_thoai" type="tel" maxlength="12" autocomplete="tel" inputmode="tel" required>
+                        </div>
+                        <div class="form-group profile-full-row">
+                            <label class="form-label" for="profile-email">Email (không bắt buộc)</label>
+                            <input class="form-control" id="profile-email" name="email" type="email" maxlength="100" autocomplete="email" placeholder="example@gmail.com">
+                            <span class="form-hint">Có thể để trống email nếu bạn chưa muốn bổ sung.</span>
+                        </div>
+                    </div>
+                    <div class="profile-form-footer">
+                        <button class="profile-save-button" id="profile-save" type="submit">Lưu thay đổi</button>
+                    </div>
+                </form>
+
+                <form id="password-form" hidden>
+                    <div class="profile-fields profile-password-fields">
+                        <div class="form-group">
+                            <label class="form-label" for="old-password">
+                                Mật khẩu cũ <span class="required">*</span>
+                            </label>
+                            <input class="form-control" id="old-password"
+                                type="password" autocomplete="current-password" required>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="new-password">
+                                Mật khẩu mới <span class="required">*</span>
+                            </label>
+                            <div class="profile-password-wrap">
+                                <input class="form-control" id="new-password"
+                                    type="password" autocomplete="new-password" required>
+                                <button type="button" class="profile-password-toggle"
+                                        data-target="new-password" aria-pressed="false">
+                                    Hiện
+                                </button>
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label" for="confirm-password">
+                                Xác nhận mật khẩu mới <span class="required">*</span>
+                            </label>
+                            <input class="form-control" id="confirm-password"
+                                type="password" autocomplete="new-password" required>
+                        </div>
+                    </div>
+                    <div class="profile-form-footer profile-password-footer">
+                        <button class="profile-save-button" id="password-save" type="submit">
+                            Đổi mật khẩu
+                        </button>
+                    </div>
+                </form>
+
+            </div>
+        </section>
+    </main>
+</body>
+</html>

@@ -1242,3 +1242,52 @@ textarea.form-control { min-height: 110px; resize: vertical; }
         width: min(250px, calc(100vw - 30px));
     }
 }
+
+/* LINK HO SO TRONG MENU TAI KHOAN */
+.account-profile-link {
+    display: block;
+    margin-bottom: 12px;
+    padding: 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
+    transition: var(--transition);
+}
+.account-profile-link:hover {
+    border-color: var(--color-accent);
+    background: var(--color-bg);
+    color: var(--color-accent-dark);
+}
+
+/* CAN GIUA NUT TRONG MENU TAI KHOAN */
+.account-dropdown .account-menu-center {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    box-sizing: border-box;
+    text-align: center;
+    text-decoration: none;
+}
+
+/* NUT TRANG QUAN TRI VIEN */
+.account-dropdown .account-admin-link {
+    min-height: 40px;
+    margin: 8px 0;
+    padding: 11px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--color-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+}
+.account-dropdown .account-admin-link:hover {
+    background: #f8f3e9;
+    border-color: var(--color-accent);
+    color: var(--color-accent-dark);
+}

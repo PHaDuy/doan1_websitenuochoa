@@ -48,13 +48,37 @@ document.addEventListener("DOMContentLoaded", async function () {
     role.className = "account-role";
     role.textContent = user.vai_tro === "ADMIN" ? "Quản trị viên" : "Khách hàng";
 
+    // Nút chuyển đến trang hồ sơ
+    const profileLink = document.createElement("a");
+    profileLink.href = "ho_so.html";
+    profileLink.className = "account-profile-link";
+    profileLink.textContent = "Hồ sơ của tôi";
+
+    // Nút đăng xuất giữ nguyên chức năng cũ
     const logoutButton = document.createElement("button");
     logoutButton.type = "button";
     logoutButton.className = "account-logout";
     logoutButton.textContent = "Đăng xuất";
-
-    menu.append(greeting, role, logoutButton);
+    menu.append(greeting, role, profileLink, logoutButton);
     actions.appendChild(menu);
+    const profileItem = Array.from(menu.querySelectorAll("a, button"))
+        .find(item => item.textContent.trim() === "Hồ sơ của tôi");
+    if (profileItem) {
+        profileItem.classList.add("account-menu-center");
+    }
+    if (user.vai_tro === "ADMIN") {
+        const adminLink = document.createElement("a");
+        adminLink.href = "/admin";
+        adminLink.textContent = "Trang quản trị viên";
+        adminLink.className = profileItem?.className || "";
+        adminLink.classList.add("account-admin-link", "account-menu-center");
+        if (profileItem) {
+            profileItem.insertAdjacentElement("afterend", adminLink);
+        } else {
+            menu.insertBefore(adminLink, logoutButton);
+        }
+    }
+
 
     // 4. DONG / MO MENU
     function setOpen(open) {

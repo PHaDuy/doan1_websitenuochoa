@@ -267,7 +267,7 @@ function handleChangePassword(PDO $pdo): void
         http_response_code(422);
         echo json_encode([
             'success' => false,
-            'message' => 'Mat khau moi phai co tu 8 den 72 byte'
+            'message' => 'Mật khẩu mới phải có từ 8 đến 72 ký tự'
         ], JSON_UNESCAPED_UNICODE);
         return;
     }
@@ -277,7 +277,7 @@ function handleChangePassword(PDO $pdo): void
         http_response_code(422);
         echo json_encode([
             'success' => false,
-            'message' => 'Xac nhan mat khau khong khop'
+            'message' => 'Xác nhận mật khẩu không khớp'
         ], JSON_UNESCAPED_UNICODE);
         return;
     }
@@ -300,7 +300,7 @@ function handleChangePassword(PDO $pdo): void
             http_response_code(401);
             echo json_encode([
                 'success' => false,
-                'message' => 'Phien dang nhap khong hop le'
+                'message' => 'Phiên đăng nhập không hợp lệ'
             ], JSON_UNESCAPED_UNICODE);
             return;
         }
@@ -310,7 +310,7 @@ function handleChangePassword(PDO $pdo): void
             http_response_code(400);
             echo json_encode([
                 'success' => false,
-                'message' => 'Mat khau hien tai khong dung'
+                'message' => 'Mật khẩu hiện tại không đúng'
             ], JSON_UNESCAPED_UNICODE);
             return;
         }
@@ -320,7 +320,7 @@ function handleChangePassword(PDO $pdo): void
             http_response_code(422);
             echo json_encode([
                 'success' => false,
-                'message' => 'Mat khau moi phai khac mat khau cu'
+                'message' => 'Mật khẩu mới phải khác mật khẩu cũ'
             ], JSON_UNESCAPED_UNICODE);
             return;
         }
@@ -351,7 +351,7 @@ function handleChangePassword(PDO $pdo): void
             http_response_code(409);
             echo json_encode([
                 'success' => false,
-                'message' => 'Thong tin tai khoan da thay doi, vui long thu lai'
+                'message' => 'Thông tin tài khoản đã thay đổi, vui lòng thử lại'
             ], JSON_UNESCAPED_UNICODE);
             return;
         }
@@ -360,14 +360,14 @@ function handleChangePassword(PDO $pdo): void
         http_response_code(200);
         echo json_encode([
             'success' => true,
-            'message' => 'Doi mat khau thanh cong'
+            'message' => 'Đổi mật khẩu thành công'
         ], JSON_UNESCAPED_UNICODE);
     } catch (Throwable $e) {
         error_log($e->getMessage());
         http_response_code(500);
         echo json_encode([
             'success' => false,
-            'message' => 'Loi may chu'
+            'message' => 'Lỗi máy chủ'
         ], JSON_UNESCAPED_UNICODE);
     }
 }

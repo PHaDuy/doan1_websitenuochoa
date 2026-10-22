@@ -1,0 +1,289 @@
+/* TOPAZ PERFUMES - TRANG HO SO KHACH HANG */
+.profile-banner {
+    background: linear-gradient(115deg, #292622 0%, #49342c 65%, #886849 100%);
+    color: #fff;
+}
+.profile-banner-inner {
+    min-height: 245px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+    padding: 35px 0;
+}
+.profile-banner h1 {
+    margin: 8px 0 13px;
+    font-size: clamp(34px, 4.5vw, 55px);
+    color: #fff;
+}
+.profile-banner p:last-child {
+    max-width: 580px;
+    margin: 0;
+    color: #e7dcd0;
+    font-size: 15px;
+}
+.profile-eyebrow {
+    margin: 0;
+    color: var(--color-accent-dark);
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 2.8px;
+}
+.profile-banner .profile-eyebrow { color: #dfc699; }
+.profile-banner-logo {
+    width: 125px;
+    height: 170px;
+    object-fit: contain;
+    filter: drop-shadow(0 10px 20px rgba(0,0,0,.15));
+}
+.profile-layout {
+    display: grid;
+    grid-template-columns: 280px minmax(0, 1fr);
+    gap: 26px;
+    align-items: start;
+    padding-top: 50px;
+    padding-bottom: 85px;
+}
+.profile-sidebar, .profile-card {
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: var(--shadow-card);
+}
+.profile-sidebar { padding: 30px 24px; }
+.profile-avatar {
+    display: grid;
+    place-items: center;
+    width: 78px;
+    height: 78px;
+    margin-bottom: 16px;
+    border: 1px solid #d8c097;
+    border-radius: 50%;
+    background: #f3e9d9;
+    color: #927649;
+    font-family: var(--font-heading);
+    font-size: 38px;
+}
+.profile-sidebar h2 {
+    margin: 0 0 5px;
+    overflow-wrap: anywhere;
+    font-family: var(--font-body);
+    font-size: 18px;
+    font-weight: 700;
+}
+.profile-phone {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+.profile-divider {
+    height: 1px;
+    margin: 24px 0;
+    background: var(--color-border);
+}
+.profile-sidebar-label {
+    display: block;
+    margin-bottom: 12px;
+    color: var(--color-muted);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+}
+.profile-nav-active {
+    display: block;
+    padding: 11px 13px;
+    border-left: 3px solid var(--color-accent);
+    border-radius: 5px;
+    background: #f8f3e9;
+    color: #755933;
+    font-size: 14px;
+    font-weight: 700;
+}
+.profile-back {
+    display: inline-block;
+    margin-top: 24px;
+    color: var(--color-muted);
+    font-size: 13px;
+}
+.profile-back:hover { color: var(--color-accent-dark); }
+.profile-card {
+    min-width: 0;
+    padding: clamp(23px, 3.5vw, 42px);
+}
+.profile-card-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    align-items: start;
+    padding-bottom: 27px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--color-border);
+}
+.profile-card-heading h2 {
+    margin: 9px 0;
+    font-size: clamp(27px, 3vw, 33px);
+}
+.profile-card-heading p:last-child {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 14px;
+}
+.profile-private {
+    padding: 5px 11px;
+    border: 1px solid #e5d8c1;
+    border-radius: 50px;
+    color: #927649;
+    background: #faf5eb;
+    font-size: 11px;
+    white-space: nowrap;
+}
+.profile-loading {
+    padding: 30px 0;
+    color: var(--color-muted);
+}
+.profile-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 22px;
+}
+.profile-full-row { grid-column: 1 / -1; }
+.profile-card .form-label { color: #3b352e; }
+.profile-card .form-control {
+    min-height: 51px;
+    border-radius: 7px;
+}
+.profile-form-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-top: 14px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border);
+}
+.profile-form-footer p {
+    max-width: 300px;
+    margin: 0;
+    color: var(--color-muted);
+    font-size: 12px;
+}
+.profile-save-button {
+    min-height: 46px;
+    padding: 10px 28px;
+    border: 1px solid var(--color-accent);
+    border-radius: 7px;
+    color: #fff;
+    background: var(--color-accent);
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.profile-save-button:hover:not(:disabled) {
+    background: var(--color-accent-dark);
+    border-color: var(--color-accent-dark);
+}
+.profile-message {
+    margin-bottom: 20px;
+    padding: 11px 14px;
+    border-radius: 7px;
+    font-size: 13px;
+}
+.profile-message.is-success {
+    color: #226443;
+    background: #eaf6ee;
+    border: 1px solid #b6dfc4;
+}
+.profile-message.is-error {
+    color: #9a3835;
+    background: #fff1ef;
+    border: 1px solid #eccbc6;
+}
+
+/* TABLET */
+@media (max-width: 850px) {
+    .profile-layout {
+        grid-template-columns: 230px minmax(0,1fr);
+        gap: 18px;
+    }
+    .profile-fields { grid-template-columns: 1fr; }
+}
+
+/* DIEN THOAI */
+@media (max-width: 600px) {
+    .profile-banner-inner { min-height: 190px; padding: 35px 0; }
+    .profile-banner-logo { width: 70px; height: 100px; }
+    .profile-banner p:last-child { font-size: 13px; }
+    .profile-layout {
+        grid-template-columns: 1fr;
+        padding-top: 24px;
+        padding-bottom: 55px;
+    }
+    .profile-sidebar { padding: 22px; }
+    .profile-avatar { width: 62px; height: 62px; font-size: 31px; }
+    .profile-card-heading { padding-bottom: 18px; margin-bottom: 22px; }
+    .profile-private { display: none; }
+    .profile-form-footer { flex-direction: column; align-items: stretch; }
+    .profile-save-button { width: 100%; }
+}
+
+/* EMAIL DUOI SO DIEN THOAI */
+.profile-email {
+    margin: 4px 0 0;
+    color: var(--color-muted);
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+/* MENU HO SO VA DOI MAT KHAU */
+.profile-menu {
+    display: grid;
+    gap: 11px;
+}
+.profile-menu .profile-nav-active {
+    width: 100%;
+    border: 0;
+    border-left: 3px solid transparent;
+    background: #fff;
+    color: #514c44;
+    text-align: left;
+    cursor: pointer;
+}
+.profile-menu .profile-nav-active:hover,
+.profile-menu .profile-nav-active.is-current {
+    border-left-color: var(--color-accent);
+    background: #f8f3e9;
+    color: #755933;
+}
+
+/* FORM DOI MAT KHAU */
+.profile-password-fields {
+    grid-template-columns: 1fr;
+}
+.profile-password-footer {
+    justify-content: flex-start;
+}
+
+/* NUT HIEN / AN MAT KHAU */
+.profile-password-wrap {
+    position: relative;
+}
+.profile-card .profile-password-wrap .form-control {
+    padding-right: 78px;
+}
+.profile-password-toggle {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    padding: 6px 8px;
+    border: none;
+    background: transparent;
+    color: var(--color-accent-dark);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+.profile-password-toggle:hover {
+    color: var(--color-primary);
+}
