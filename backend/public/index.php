@@ -7,6 +7,8 @@ require_once __DIR__ . '/../controllers/register.php';
 require_once __DIR__ . '/../controllers/login.php';
 require_once __DIR__ . '/../controllers/logout.php';
 require_once __DIR__ . '/../controllers/profile.php';
+require_once __DIR__ . '/../controllers/admin_users.php';
+
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
@@ -24,6 +26,9 @@ $allowedMethods = [
     '/profile' => ['GET'],
     '/profile/update' => ['POST'],
     '/profile/change-password' => ['POST'],
+    '/admin/users' => ['GET'],
+    '/admin/users/detail' => ['GET'],
+    '/admin/users/status' => ['POST'],
 ];
 if (
     isset($allowedMethods[$path]) &&
@@ -223,7 +228,53 @@ switch ($path) {
                 'message' => 'Lỗi máy chủ'
             ], JSON_UNESCAPED_UNICODE);
         }
-    break;
+        break;
+
+
+    case '/admin/users':
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+            handleAdminListUsers($pdo);
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
+    case '/admin/users/detail':
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+            handleAdminGetUserDetail($pdo);
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
+    case '/admin/users/status':
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+            handleAdminUpdateUserStatus($pdo);
+        } catch (Throwable $e) {
+            error_log($e->getMessage());
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
 
     default:
         http_response_code(404);
