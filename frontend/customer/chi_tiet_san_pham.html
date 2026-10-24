@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Chi tiết nước hoa TOPAZ Perfumes: hình ảnh, giá, dung tích, thông số và mô tả.">
+    <title>Chi tiết sản phẩm | TOPAZ Perfumes</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/product_detail.css">
+    <script src="js/common.js" defer></script>
+    <script src="js/account.js" defer></script>
+    <script src="js/products_data.js" defer></script>
+    <script src="js/product_detail.js" defer></script>
+</head>
+<body>
+    <!-- 1. HEADER DUNG CHUNG -->
+    <div data-site-header></div>
+
+    <main id="main-content">
+        <div class="container page-content">
+
+            <!-- 2. BREADCRUMB -->
+            <ol class="breadcrumb">
+                <li><a href="index.html">Trang chủ</a></li>
+                <li><a href="san_pham.html">Sản phẩm</a></li>
+                <li id="crumb-name">Chi tiết</li>
+            </ol>
+
+            <!-- 3. KHU VUC CHINH: ANH (trai) + THONG TIN MUA HANG (phai) -->
+            <div class="detail" id="detail" hidden>
+
+                <div class="gallery">
+                    <div class="gallery-main" id="gallery-main"></div>
+                    <div class="gallery-thumbs" id="gallery-thumbs"></div>
+                </div>
+
+                <div class="detail-info">
+                    <h1 id="d-name"></h1>
+
+                    <p class="detail-price">
+                        <span id="d-price"></span>
+                    </p>
+
+                    <p class="detail-label">Dung tích: <strong id="d-size-label"></strong></p>
+                    <div class="size-options" id="d-sizes"></div>
+
+                    <p class="stock" id="d-stock"></p>
+
+                    <div class="detail-actions">
+                        <div class="qty">
+                            <button type="button" id="qty-minus" aria-label="Giảm số lượng">−</button>
+                            <input type="number" id="qty-input" value="1" min="1" aria-label="Số lượng">
+                            <button type="button" id="qty-plus" aria-label="Tăng số lượng">+</button>
+                        </div>
+                        <button class="button button-dark" id="d-add" type="button">Thêm giỏ</button>
+                        <button class="button button-danger" id="d-buy" type="button">Mua ngay</button>
+                    </div>
+
+                    <table class="spec-table">
+                        <tbody id="d-specs"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 4. MUA PHU HOP -->
+            <section class="seasons" id="d-seasons" hidden>
+                <h2>Mùa phù hợp</h2>
+                <div class="season-row" id="d-season-row"></div>
+            </section>
+
+            <!-- 5. CAM KET (noi dung mau, tu sua) -->
+            <section class="policies">
+                <div class="policy">
+                    <h3>Cam kết</h3>
+                    <p>Cam kết hàng chính hãng 100%, nguồn gốc rõ ràng.</p>
+                </div>
+                <div class="policy">
+                    <h3>Đổi trả</h3>
+                    <p>Đổi trả miễn phí trong 10 ngày với sản phẩm còn nguyên seal.</p>
+                </div>
+                <div class="policy">
+                    <h3>Giao hàng</h3>
+                    <p>Giao hàng toàn quốc, kiểm tra hàng trước khi thanh toán.</p>
+                </div>
+            </section>
+
+            <!-- 6. MO TA SAN PHAM (thu gon / xem them) -->
+            <section class="detail-more" id="detail-more" hidden>
+                <h2>Mô tả sản phẩm</h2>
+                <div class="desc-box" id="desc-box">
+                    <p class="detail-desc" id="d-desc"></p>
+                </div>
+                <button class="desc-toggle" id="desc-toggle" type="button" hidden>Xem thêm</button>
+            </section>
+
+            <!-- 7. SAN PHAM TUONG TU -->
+            <section class="related" id="related" hidden>
+                <h2>Sản phẩm tương tự</h2>
+                <div class="related-grid" id="related-grid"></div>
+            </section>
+
+            <!-- 8. KHONG TIM THAY SAN PHAM -->
+            <div class="empty-state" id="d-missing" hidden>
+                <h2>Không tìm thấy sản phẩm</h2>
+                <p>Sản phẩm không tồn tại hoặc đã ngừng kinh doanh.</p>
+                <a class="button button-primary" href="san_pham.html">Quay lại danh sách</a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 9. THANH MUA HANG DINH DUOI MAN HINH -->
+    <div class="sticky-bar" id="sticky-bar" aria-hidden="true">
+        <div class="container sticky-inner">
+            <div class="sticky-thumb" id="sb-img"></div>
+            <div class="sticky-name">
+                <strong id="sb-name"></strong>
+                <span id="sb-price"></span>
+            </div>
+            <button class="button button-dark" id="sb-add" type="button">Thêm giỏ hàng</button>
+        </div>
+    </div>
+
+    <!-- 10. FOOTER DUNG CHUNG -->
+    <div data-site-footer></div>
+</body>
+</html>

@@ -1,0 +1,498 @@
+/* TOPAZ PERFUMES - CSS TRANG CHI TIET SAN PHAM */
+
+.breadcrumb {
+    margin-bottom: 26px;
+}
+
+/* 1. BO CUC 2 COT: ANH | THONG TIN */
+.detail {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+    gap: 36px;
+    align-items: start;
+    max-width: 980px;
+    margin-inline: auto;
+}
+
+/* 2. THU VIEN ANH */
+.gallery-main {
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+}
+
+.gallery-main .product-image {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    background: none;
+}
+
+.gallery-main img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.gallery-thumbs {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+    margin-top: 10px;
+}
+
+.thumb {
+    aspect-ratio: 1 / 1;
+    overflow: hidden;
+    padding: 0;
+    border: 2px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition: border-color var(--transition);
+}
+
+.thumb:hover {
+    border-color: var(--color-accent);
+}
+
+.thumb.is-active {
+    border-color: var(--color-text);
+}
+
+.thumb .product-image {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    background: none;
+}
+
+.thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* 3. THONG TIN MUA HANG */
+.detail-info h1 {
+    margin-bottom: 10px;
+    font-size: clamp(22px, 2.6vw, 28px);
+}
+
+.detail-price {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+#d-price {
+    color: var(--color-danger);
+    font: 700 24px var(--font-body);
+}
+
+.detail-label {
+    margin-bottom: 10px;
+    font-size: 14px;
+}
+
+/* Nut chon dung tich */
+.size-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.size-btn {
+    min-width: 64px;
+    padding: 8px 14px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    font-weight: 600;
+    transition: border-color var(--transition), background var(--transition);
+}
+
+.size-btn:hover {
+    border-color: var(--color-accent);
+}
+
+.size-btn.is-selected {
+    border: 2px solid var(--color-text);
+    padding: 7px 13px;
+}
+
+.size-btn.is-out:not(.is-selected) {
+    color: #a8a299;
+    text-decoration: line-through;
+}
+
+/* Tinh trang kho */
+.stock {
+    margin-bottom: 20px;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.stock.is-in {
+    color: var(--color-success);
+}
+
+.stock.is-low {
+    color: #b9791f;
+}
+
+.stock.is-out {
+    color: var(--color-danger);
+}
+
+/* Hang so luong + 2 nut */
+.detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 22px;
+}
+
+.detail-actions .button {
+    min-width: 150px;
+    min-height: 42px;
+    font-size: 14px;
+    text-transform: uppercase;
+}
+
+.button-danger {
+    background: var(--color-danger);
+    color: #fff;
+}
+
+.button-danger:hover {
+    background: #82302b;
+}
+
+.detail-actions .button:disabled,
+.sticky-bar .button:disabled {
+    opacity: .45;
+    cursor: not-allowed;
+}
+
+.qty {
+    display: inline-flex;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    overflow: hidden;
+}
+
+.qty button {
+    width: 36px;
+    height: 42px;
+    border: 0;
+    background: #faf8f4;
+    font-size: 18px;
+}
+
+.qty button:hover:not(:disabled) {
+    background: #f0e9da;
+}
+
+.qty input {
+    width: 48px;
+    height: 42px;
+    border: 0;
+    border-inline: 1px solid var(--color-border);
+    text-align: center;
+    font-size: 15px;
+    font-weight: 600;
+    appearance: textfield;
+    -moz-appearance: textfield;
+}
+
+.qty input::-webkit-outer-spin-button,
+.qty input::-webkit-inner-spin-button {
+    margin: 0;
+    -webkit-appearance: none;
+}
+
+.qty input:focus {
+    outline: none;
+    background: #faf8f4;
+}
+
+/* Bang thong so */
+.spec-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.spec-table th,
+.spec-table td {
+    padding: 9px 4px;
+    border-bottom: 1px solid var(--color-border);
+    text-align: left;
+    vertical-align: top;
+    font-size: 13px;
+}
+
+.spec-table th {
+    width: 38%;
+    color: var(--color-muted);
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .5px;
+    font-size: 13px;
+}
+
+.tag {
+    display: inline-block;
+    margin: 0 6px 4px 0;
+    padding: 2px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: 50px;
+    background: #fff;
+    font-size: 13px;
+}
+
+/* 4. MUA PHU HOP */
+.seasons {
+    margin-top: 56px;
+}
+
+.seasons h2,
+.detail-more h2,
+.related h2 {
+    margin-bottom: 18px;
+    font-size: 26px;
+}
+
+.season-row {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    max-width: 560px;
+}
+
+.season {
+    padding: 14px 10px 12px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    background: #fff;
+    text-align: center;
+    color: #a8a299;
+    font-weight: 600;
+}
+
+.season::after {
+    content: "";
+    display: block;
+    height: 6px;
+    margin-top: 10px;
+    border-radius: 6px;
+    background: #ece7dd;
+}
+
+.season.is-on {
+    color: var(--color-text);
+}
+
+.season.is-on::after {
+    background: var(--bar);
+}
+
+/* 5. CAM KET */
+.policies {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    margin-top: 48px;
+    padding: 28px 0;
+    border-block: 1px solid var(--color-border);
+}
+
+.policy h3 {
+    margin-bottom: 8px;
+    font-size: 18px;
+}
+
+.policy p {
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+/* 6. MO TA (thu gon) */
+.detail-more {
+    max-width: 900px;
+    margin-top: 48px;
+}
+
+.desc-box {
+    position: relative;
+    max-height: 150px;
+    overflow: hidden;
+}
+
+.desc-box::after {
+    content: "";
+    position: absolute;
+    inset: auto 0 0 0;
+    height: 70px;
+    background: linear-gradient(transparent, var(--color-bg));
+    pointer-events: none;
+}
+
+.desc-box.is-open {
+    max-height: none;
+}
+
+.desc-box.is-open::after,
+.desc-box.is-short::after {
+    display: none;
+}
+
+.detail-desc {
+    color: #4a453f;
+    white-space: pre-line;
+}
+
+.desc-toggle {
+    display: block;
+    margin: 10px auto 0;
+    padding: 8px 24px;
+    border: 0;
+    background: none;
+    color: var(--color-accent-dark);
+    font-weight: 700;
+}
+
+.desc-toggle:hover {
+    text-decoration: underline;
+}
+
+/* 7. SAN PHAM TUONG TU */
+.related {
+    margin-top: 56px;
+}
+
+.related-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 22px;
+}
+
+.related .product-card {
+    text-align: center;
+}
+
+.related .product-info {
+    padding: 16px;
+}
+
+.related .product-info h3 {
+    font-size: 18px;
+}
+
+/* 8. THANH MUA HANG DINH DUOI */
+.sticky-bar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    background: #fff;
+    border-top: 1px solid var(--color-border);
+    box-shadow: 0 -6px 20px rgba(41, 38, 34, .08);
+    transform: translateY(110%);
+    transition: transform .25s ease;
+}
+
+.sticky-bar.is-visible {
+    transform: none;
+}
+
+.sticky-inner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 0;
+}
+
+.sticky-thumb {
+    width: 52px;
+    height: 52px;
+    flex: none;
+    overflow: hidden;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+}
+
+.sticky-thumb .product-image {
+    width: 100%;
+    height: 100%;
+    aspect-ratio: auto;
+    background: none;
+}
+
+.sticky-thumb img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.sticky-name {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.sticky-name strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.sticky-name span {
+    color: var(--color-danger);
+    font-weight: 700;
+}
+
+.sticky-bar .button {
+    min-width: 140px;
+    text-transform: uppercase;
+}
+
+/* 9. RESPONSIVE */
+@media (max-width: 900px) {
+    .detail {
+        grid-template-columns: 1fr;
+        gap: 28px;
+    }
+
+    .policies {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .related-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 600px) {
+    #d-price {
+        font-size: 26px;
+    }
+
+    .detail-actions .button {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .season-row {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .sticky-bar .button {
+        min-width: 0;
+        padding-inline: 16px;
+    }
+}

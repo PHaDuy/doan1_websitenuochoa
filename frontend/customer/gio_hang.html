@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Giỏ hàng TOPAZ Perfumes.">
+    <title>Giỏ hàng | TOPAZ Perfumes</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/cart.css">
+    <script src="js/common.js" defer></script>
+    <script src="js/account.js" defer></script>
+    <script src="js/products_data.js" defer></script>
+    <script src="js/cart.js" defer></script>
+</head>
+<body>
+    <!-- 1. HEADER DUNG CHUNG -->
+    <div data-site-header></div>
+
+    <main id="main-content">
+
+        <!-- 2. BANNER -->
+        <section class="cart-banner">
+            <div class="container cart-banner-inner">
+                <div>
+                    <p class="eyebrow">TOPAZ PERFUMES · THE ART OF SCENT</p>
+                    <h1>Giỏ hàng của bạn</h1>
+                    <p>Kiểm tra sản phẩm trước khi thanh toán.</p>
+                </div>
+                <img class="cart-banner-logo" src="images/Topaz Logo.png" alt="">
+            </div>
+        </section>
+
+        <div class="container page-content">
+
+            <!-- 3. GIO HANG CO SAN PHAM -->
+            <div class="cart-layout" id="cart-filled" hidden>
+
+                <section class="cart-items" aria-labelledby="cart-heading">
+                    <div class="cart-items-head">
+                        <h2 id="cart-heading">Sản phẩm trong giỏ hàng (<span id="cart-lines">0</span>)</h2>
+                        <button class="cart-clear" id="cart-clear" type="button">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 11v6M14 11v6"/></svg>
+                            Xóa tất cả
+                        </button>
+                    </div>
+                    <div id="cart-list"></div>
+                </section>
+
+                <aside class="cart-summary" aria-label="Tóm tắt đơn hàng">
+                    <h2>Tóm tắt đơn hàng</h2>
+                    <dl>
+                        <div><dt>Tạm tính (<span id="sum-count">0</span> sản phẩm)</dt><dd id="sum-subtotal">0 ₫</dd></div>
+                        <div><dt>Phí vận chuyển</dt><dd id="sum-ship">0 ₫</dd></div>
+                        <div class="sum-total"><dt>Tổng cộng</dt><dd id="sum-total">0 ₫</dd></div>
+                    </dl>
+                    <p class="sum-note">(Đã bao gồm VAT nếu có)</p>
+                    <p class="cart-warning" id="cart-warning" hidden></p>
+                    <a class="button button-primary button-block" id="checkout" href="dat_hang.html">🔒 Tiến hành thanh toán</a>
+                    <a class="button button-outline button-block cart-continue" href="san_pham.html">← Tiếp tục mua sắm</a>
+                </aside>
+            </div>
+
+            <!-- 4. GIO HANG TRONG -->
+            <div class="empty-state cart-empty" id="cart-empty" hidden>
+                <h2>Giỏ hàng của bạn đang trống</h2>
+                <p>Hãy chọn cho mình một hương thơm yêu thích nhé.</p>
+                <a class="button button-primary" href="san_pham.html">Khám phá sản phẩm</a>
+            </div>
+
+        </div>
+    </main>
+
+    <!-- 5. FOOTER DUNG CHUNG -->
+    <div data-site-footer></div>
+</body>
+</html>

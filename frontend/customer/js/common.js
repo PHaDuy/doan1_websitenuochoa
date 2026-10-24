@@ -417,12 +417,9 @@
     }
     function initCart() {
         const cartButton = document.getElementById("cart-button");
-        if (cartButton) {
+                if (cartButton) {
             cartButton.addEventListener("click", function () {
-                showToast(
-                    "Giỏ hàng hiện đang ở chế độ demo.",
-                    "info"
-                );
+                window.location.assign("gio_hang.html");
             });
         }
         document.addEventListener("click", function (event) {
