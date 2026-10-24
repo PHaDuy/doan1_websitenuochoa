@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Khám phá các dòng nước hoa tại TOPAZ Perfumes.">
+    <title>Sản phẩm | TOPAZ Perfumes</title>
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/products.css">
+    <script src="js/common.js" defer></script>
+    <script src="js/account.js" defer></script>
+    <script src="js/products_page.js" defer></script>
+</head>
+<body class="catalog-page">
+    <div data-site-header></div>
+    <main id="main-content">
+        <div class="container catalog-layout">
+            <aside class="catalog-sidebar" id="catalog-sidebar" aria-label="Bộ lọc sản phẩm">
+                <div class="catalog-sidebar-head">
+                    <h2>Bộ lọc tìm kiếm</h2>
+                    <button type="button" id="clear-filters">Xóa tất cả</button>
+                </div>
+                <div id="catalog-filters"></div>
+            </aside>
+            <section class="catalog-results" aria-label="Danh sách nước hoa">
+                <div class="catalog-toolbar">
+                    <div>
+                        <button class="catalog-mobile-filter" id="toggle-filters" type="button"
+                            aria-controls="catalog-sidebar" aria-expanded="false">☷ Bộ lọc</button>
+                        <p id="products-count" role="status">Đang tải sản phẩm...</p>
+                    </div>
+                    <label class="catalog-sort-label" for="sort-order">
+                        Sắp xếp theo
+                        <select id="sort-order">
+                            <option value="default">Mặc định</option>
+                            <option value="price-desc">Giá cao → thấp</option>
+                            <option value="price-asc">Giá thấp → cao</option>
+                        </select>
+                    </label>
+                </div>
+                <div class="catalog-active-filters" id="active-filters" hidden></div>
+                <div class="catalog-products" id="products-grid"></div>
+                <div class="catalog-empty" id="catalog-empty" hidden>
+                    <h2>Không tìm thấy sản phẩm phù hợp</h2>
+                    <p>Hãy thử bỏ bớt điều kiện lọc hoặc tìm kiếm từ khóa khác.</p>
+                    <button class="button button-primary" type="button" id="empty-reset">Xóa bộ lọc</button>
+                </div>
+            </section>
+        </div>
+    </main>
+    <div data-site-footer></div>
+</body>
+</html>

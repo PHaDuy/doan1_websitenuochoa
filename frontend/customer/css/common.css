@@ -93,30 +93,69 @@ select:focus-visible, textarea:focus-visible {
     max-width: 150px;
     object-fit: contain;
 }
-.search-form { display: flex; width: 100%; min-width: 0; }
+
+.search-form {
+    display: flex;
+    align-items: center;
+    position: relative;
+    width: 100%;
+    min-width: 0;
+    height: 48px;
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    background: #fff;
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+}
+
 .search-form input {
     flex: 1;
     min-width: 0;
-    height: 46px;
-    padding: 10px 15px;
-    border: 1px solid var(--color-border);
-    border-right: none;
-    border-radius: var(--radius-sm) 0 0 var(--radius-sm);
-    background: #fff;
+    height: 100%;
+    padding: 0 20px;
+    border: none;
+    border-radius: 999px;
+    outline: none;
+    background: transparent;
+    color: var(--color-text);
+    font-size: 14px;
 }
+
 .search-form input:focus {
     outline: none;
+    border: none;
+}
+
+.search-form:focus-within {
     border-color: var(--color-accent);
+    box-shadow: 0 0 0 3px rgba(183, 154, 103, 0.12);
 }
+
 .search-button {
-    padding: 10px 20px;
-    border: 1px solid var(--color-primary);
-    border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
-    background: var(--color-primary);
-    color: #fff;
-    transition: background var(--transition);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 0 0 52px;
+    width: 52px;
+    height: 100%;
+    padding: 0;
+    border: none;
+    border-radius: 0 999px 999px 0;
+    background: transparent;
+    color: #5c5852;
+    cursor: pointer;
+    transition: color 180ms ease;
 }
-.search-button:hover { background: var(--color-accent-dark); }
+
+.search-button:hover {
+    background: transparent;
+    color: var(--color-accent-dark);
+}
+
+.search-button svg {
+    width: 23px;
+    height: 23px;
+}
+
 .header-actions {
     display: flex;
     align-items: center;
@@ -722,13 +761,15 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 
 /* 17. DIEU CHINH HEADER VA LOGO TOPAZ */
 .header-top {
-    grid-template-columns: 165px minmax(240px, 1fr) auto;
-    min-height: 160px;
+    grid-template-columns: 175px minmax(240px, 1fr) auto;
+    gap: 24px;
+    min-height: 96px;
+    padding: 8px 0;
 }
 .site-header .brand-logo {
-    height: 150px;
-    width: auto;
-    max-width: 160px;
+    width: 170px;
+    height: 70px;
+    max-width: 170px;
     object-fit: contain;
 }
 .header-actions .header-action svg {
@@ -1051,11 +1092,12 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 @media (max-width: 900px) {
     .header-top {
         grid-template-columns: auto minmax(0, 1fr);
-        min-height: 130px;
+        min-height: 96px;
     }
     .site-header .brand-logo {
-        height: 120px;
-    }
+        width: 140px;
+        height: 65px;
+        max-width: 140px;    }
     .footer-main {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 36px;
@@ -1067,9 +1109,11 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     .header-top {
         grid-template-columns: 1fr auto;
         min-height: auto;
+        padding: 8px 0;
     }
     .site-header .brand-logo {
-        height: 105px;
+        width: 115px;
+        height: 55px;
         max-width: 115px;
     }
     .brand-menu {
@@ -1290,4 +1334,133 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     background: #f8f3e9;
     border-color: var(--color-accent);
     color: var(--color-accent-dark);
+}
+
+/* TOPAZ - GOI Y TIM KIEM */
+.search-form {
+    position: relative;
+    z-index: 150;
+}
+.topaz-search-suggestions {
+    position: absolute;
+    z-index: 500;
+    top: calc(100% + 8px);
+    left: 0;
+    width: 100%;
+    max-height: 425px;
+    overflow-y: auto;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: #fff;
+    box-shadow: 0 15px 35px rgba(41,38,34,.16);
+    overscroll-behavior: contain;
+}
+.topaz-suggest-item {
+    display: grid;
+    grid-template-columns: 62px minmax(0,1fr) auto;
+    align-items: center;
+    gap: 13px;
+    min-height: 92px;
+    padding: 12px 15px;
+    border-bottom: 1px solid #eee8df;
+    color: var(--color-text);
+    text-decoration: none;
+    transition: background .18s ease;
+}
+.topaz-suggest-item:last-child { border-bottom: none; }
+.topaz-suggest-item:hover,
+.topaz-suggest-item.is-active {
+    background: #f8f3e9;
+}
+.topaz-suggest-media {
+    display: grid;
+    place-items: center;
+    width: 62px;
+    height: 65px;
+    border-radius: 7px;
+    background: #f5f1eb;
+}
+.topaz-suggest-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+.topaz-suggest-bottle {
+    position: relative;
+    display: block;
+    width: 29px;
+    height: 43px;
+    margin-top: 7px;
+    border: 2px solid #ffffff77;
+    border-radius: 5px 5px 7px 7px;
+    background: linear-gradient(90deg,#ffffff75,var(--bottle),#17191c);
+    box-shadow: 3px 6px 9px #0002;
+}
+.topaz-suggest-bottle::before {
+    content: "";
+    position: absolute;
+    bottom: 100%;
+    left: 6px;
+    width: 13px;
+    height: 10px;
+    border-radius: 2px;
+    background: linear-gradient(90deg,#68553c,#d8b779,#493d31);
+}
+.topaz-suggest-bottle::after {
+    content: "";
+    position: absolute;
+    top: 14px;
+    left: 4px;
+    width: 17px;
+    height: 17px;
+    background: #ffffff99;
+}
+.topaz-suggest-detail {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    gap: 5px;
+}
+.topaz-suggest-detail strong {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+}
+.topaz-suggest-detail small {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+.topaz-suggest-price {
+    color: var(--color-accent-dark);
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.topaz-suggest-empty {
+    margin: 0;
+    padding: 20px;
+    color: var(--color-muted);
+    font-size: 13px;
+    text-align: center;
+}
+@media (max-width: 600px) {
+    .topaz-search-suggestions {
+        max-height: min(380px,55vh);
+    }
+    .topaz-suggest-item {
+        grid-template-columns: 52px minmax(0,1fr);
+        gap: 8px 12px;
+        min-height: 85px;
+        padding: 10px;
+    }
+    .topaz-suggest-media {
+        width: 52px;
+        height: 57px;
+    }
+    .topaz-suggest-detail strong { font-size: 13px; }
+    .topaz-suggest-price {
+        grid-column: 2;
+        font-size: 12px;
+        margin-top: -5px;
+    }
 }

@@ -36,6 +36,19 @@
         { label: "Thương hiệu", brands: BRAND_NAMES }
     ];
 
+    const DEMO_PRODUCTS = [
+        {id:1,name:"Bleu de Chanel EDP",brand:"Chanel",gender:"nam",price:3950000,seasons:["Xuân","Hạ","Thu"],notes:["Bưởi","Gỗ đàn hương"],concentration:"EDP",origin:"Pháp",color:"#27455f",image:""},
+        {id:2,name:"Sauvage EDP",brand:"Dior",gender:"nam",price:3750000,seasons:["Xuân","Hạ","Thu"],notes:["Cam bergamot","Tiêu"],concentration:"EDP",origin:"Pháp",color:"#212e42",image:""},
+        {id:3,name:"Oud Wood EDP",brand:"Tom Ford",gender:"unisex",price:6950000,seasons:["Thu","Đông"],notes:["Trầm hương","Gỗ đàn hương"],concentration:"EDP",origin:"Mỹ",color:"#3a2922",image:""},
+        {id:4,name:"Acqua di Giò Profondo",brand:"Giorgio Armani",gender:"nam",price:2950000,seasons:["Xuân","Hạ"],notes:["Hương biển","Cam bergamot"],concentration:"EDP",origin:"Ý",color:"#294b57",image:""},
+        {id:5,name:"Y EDP",brand:"Yves Saint Laurent",gender:"nam",price:3450000,seasons:["Xuân","Thu"],notes:["Táo","Gỗ đàn hương"],concentration:"EDP",origin:"Pháp",color:"#182e48",image:""},
+        {id:6,name:"Eros EDT",brand:"Versace",gender:"nam",price:2850000,seasons:["Xuân","Hạ"],notes:["Bạc hà","Táo"],concentration:"EDT",origin:"Ý",color:"#086b7f",image:""},
+        {id:7,name:"La Vie Est Belle EDP",brand:"Lancôme",gender:"nu",price:3250000,seasons:["Thu","Đông"],notes:["Diên vĩ","Vani"],concentration:"EDP",origin:"Pháp",color:"#b77c95",image:""},
+        {id:8,name:"J'adore Parfum d'Eau",brand:"Dior",gender:"nu",price:4200000,seasons:["Xuân","Hạ"],notes:["Hoa nhài","Hoa hồng"],concentration:"Parfum",origin:"Pháp",color:"#b79a67",image:""},
+        {id:9,name:"Aventus",brand:"Creed",gender:"nam",price:7950000,seasons:["Xuân","Hạ","Thu"],notes:["Dứa","Bạch dương"],concentration:"EDP",origin:"Pháp",color:"#656961",image:""}
+    ];
+    window.TopazDemoProducts = DEMO_PRODUCTS;
+
     // 2. XÁC ĐỊNH TRANG HIỆN TẠI
 
     function currentFile() {
@@ -113,9 +126,9 @@
                     >
                         <img
                             class="brand-logo"
-                            src="images/Topaz Perfume Logo.png"
+                            src="images/Topaz Logo Txt.png"
                             alt="TOPAZ Perfumes"
-                        >
+                       >
                     </a>
                     <!-- Thanh tìm kiếm -->
                     <form class="search-form" id="search-form" role="search">
@@ -129,8 +142,25 @@
                             placeholder="Tìm kiếm nước hoa..."
                             autocomplete="off"
                         >
-                        <button class="search-button" type="submit">
-                            Tìm kiếm
+                        <button
+                            class="search-button"
+                            type="submit"
+                            aria-label="Tìm kiếm"
+                        >
+                            <svg
+                                width="24"
+                                height="24"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                                stroke-linecap="round"
+                                stroke-linejoin="round"
+                                aria-hidden="true"
+                            >
+                                <circle cx="11" cy="11" r="7"></circle>
+                                <path d="m20 20-4-4"></path>
+                            </svg>
                         </button>
                     </form>
                     <!-- Tài khoản và giỏ hàng -->
@@ -396,13 +426,15 @@
             count.textContent = cartTotal();
         }
     }
-    function addToCart(productName) {
-        if (!productName) {
-            showToast("Không xác định được sản phẩm.", "error");
+    
+    function addToCart(productName, quantity = 1) {
+        const qty = Number(quantity);
+        if (!productName || !Number.isInteger(qty) || qty < 1 || qty > 99) {
+            showToast("Sản phẩm hoặc số lượng không hợp lệ.", "error");
             return;
         }
         const cart = readCart();
-        cart[productName] = (Number(cart[productName]) || 0) + 1;
+        cart[productName] = (Number(cart[productName]) || 0) + qty;
         try {
             localStorage.setItem(CART_KEY, JSON.stringify(cart));
         } catch (error) {
@@ -411,10 +443,11 @@
         }
         updateCartCount();
         showToast(
-            "Đã thêm " + productName + " vào giỏ hàng demo.",
-            "success"
+        "Đã thêm " + qty + " sản phẩm " + productName + " vào giỏ hàng demo.",
+        "success"
         );
     }
+
     function initCart() {
         const cartButton = document.getElementById("cart-button");
         if (cartButton) {
@@ -478,8 +511,174 @@
         });
     }
 
-    // 10. CÁC TƯƠNG TÁC CHUNG
+    //Gọi ý tìm kiếm
 
+    function initSearchSuggestions() {
+        const form = document.getElementById("search-form");
+        const input = document.getElementById("search-input");
+        if (!form || !input) return;
+
+        const products = window.TopazDemoProducts || [];
+        const panel = document.createElement("div");
+        panel.id = "topaz-search-suggestions";
+        panel.className = "topaz-search-suggestions";
+        panel.setAttribute("role", "listbox");
+        panel.setAttribute("aria-label", "Sản phẩm gợi ý");
+        panel.hidden = true;
+        form.appendChild(panel);
+
+        input.setAttribute("role", "combobox");
+        input.setAttribute("aria-autocomplete", "list");
+        input.setAttribute("aria-controls", panel.id);
+        input.setAttribute("aria-expanded", "false");
+
+        let results = [];
+        let activeIndex = -1;
+
+        function normalize(value) {
+            return String(value).normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .toLowerCase()
+                .replace(/đ/g, "d")
+                .replace(/\bbleu\b/g, "blue")
+                .trim();
+        }
+
+        function closePanel() {
+            panel.hidden = true;
+            activeIndex = -1;
+            input.setAttribute("aria-expanded", "false");
+            input.removeAttribute("aria-activedescendant");
+        }
+
+        function setActive(index) {
+            activeIndex = index;
+            const links = panel.querySelectorAll(".topaz-suggest-item");
+            links.forEach((link, i) => {
+                link.classList.toggle("is-active", i === index);
+                link.setAttribute("aria-selected", String(i === index));
+            });
+            if (index >= 0 && links[index]) {
+                input.setAttribute("aria-activedescendant", links[index].id);
+                links[index].scrollIntoView({block:"nearest"});
+            } else {
+                input.removeAttribute("aria-activedescendant");
+            }
+        }
+
+        function makeItem(product, index) {
+            const link = document.createElement("a");
+            link.className = "topaz-suggest-item";
+            link.href = "san_pham.html?q=" + encodeURIComponent(product.name);
+            link.id = "topaz-suggest-item-" + index;
+            link.setAttribute("role", "option");
+            link.setAttribute("aria-selected", "false");
+
+            const media = document.createElement("span");
+            media.className = "topaz-suggest-media";
+
+            if (product.image) {
+                const image = document.createElement("img");
+                image.src = product.image;
+                image.alt = "";
+                image.loading = "lazy";
+                media.appendChild(image);
+            } else {
+                const bottle = document.createElement("span");
+                bottle.className = "topaz-suggest-bottle";
+                bottle.style.setProperty("--bottle", product.color || "#39516b");
+                media.appendChild(bottle);
+            }
+
+            const detail = document.createElement("span");
+            detail.className = "topaz-suggest-detail";
+
+            const name = document.createElement("strong");
+            name.textContent = product.name;
+
+            const brand = document.createElement("small");
+            brand.textContent = product.brand;
+            detail.append(name, brand);
+
+            const price = document.createElement("span");
+            price.className = "topaz-suggest-price";
+            price.textContent = Number(product.price).toLocaleString("vi-VN") + " ₫";
+
+            link.append(media, detail, price);
+            link.addEventListener("mouseenter", () => setActive(index));
+            return link;
+        }
+
+        function updateSuggestions() {
+            const keyword = normalize(input.value);
+            panel.replaceChildren();
+            results = [];
+            activeIndex = -1;
+            input.removeAttribute("aria-activedescendant");
+
+            if (keyword.length < 2) {
+                closePanel();
+                return;
+            }
+
+            results = products.filter(product => {
+                const searchable = [
+                    product.name,
+                    product.brand,
+                    ...(product.notes || [])
+                ].join(" ");
+                return normalize(searchable).includes(keyword);
+            }).slice(0, 7);
+
+            if (results.length === 0) {
+                const empty = document.createElement("p");
+                empty.className = "topaz-suggest-empty";
+                empty.textContent = "Không tìm thấy sản phẩm phù hợp.";
+                panel.appendChild(empty);
+            } else {
+                const fragment = document.createDocumentFragment();
+                results.forEach((product, index) => {
+                    fragment.appendChild(makeItem(product, index));
+                });
+                panel.appendChild(fragment);
+            }
+
+            panel.hidden = false;
+            input.setAttribute("aria-expanded", "true");
+        }
+
+        input.addEventListener("input", updateSuggestions);
+        input.addEventListener("focus", updateSuggestions);
+
+        input.addEventListener("keydown", event => {
+            if (event.key === "Escape") {
+                closePanel();
+                return;
+            }
+            if (panel.hidden || results.length === 0) return;
+
+            if (event.key === "ArrowDown") {
+                event.preventDefault();
+                setActive((activeIndex + 1) % results.length);
+            } else if (event.key === "ArrowUp") {
+                event.preventDefault();
+                setActive(activeIndex <= 0 ? results.length - 1 : activeIndex - 1);
+            } else if (event.key === "Enter" && activeIndex >= 0) {
+                event.preventDefault();
+                window.location.assign(
+                    "san_pham.html?q=" + encodeURIComponent(results[activeIndex].name)
+                );
+            }
+        });
+
+        document.addEventListener("pointerdown", event => {
+            if (!form.contains(event.target)) closePanel();
+        });
+
+        form.addEventListener("submit", closePanel);
+    }
+
+    // 10. CÁC TƯƠNG TÁC CHUNG
     function initCommonActions() {
         document.querySelectorAll(".placeholder-link").forEach(function (button) {
             button.addEventListener("click", function () {
@@ -542,6 +741,7 @@
         initMenu();
         initBrandMenu();
         initSearch();
+        initSearchSuggestions();
         initCart();
         initCommonActions();
 

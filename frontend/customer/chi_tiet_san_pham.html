@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Thông tin chi tiết nước hoa tại TOPAZ Perfumes">
+  <title>Chi tiết sản phẩm | TOPAZ Perfumes</title>
+  <link rel="stylesheet" href="css/common.css">
+  <link rel="stylesheet" href="css/product_detail.css">
+  <script src="js/common.js" defer></script>
+  <script src="js/account.js" defer></script>
+  <script src="js/product_detail.js" defer></script>
+</head>
+<body>
+  <div data-site-header></div>
+  <main id="main-content" class="detail-page">
+    <div class="container">
+      <nav class="detail-breadcrumb" aria-label="Đường dẫn trang">
+        <a href="index.html">Trang chủ</a>
+        <span aria-hidden="true">›</span>
+        <a href="san_pham.html?cat=nu">Nước hoa nữ</a>
+        <span aria-hidden="true">›</span>
+        <strong id="crumb-product">Chi tiết sản phẩm</strong>
+      </nav>
+
+      <section class="detail-main" aria-label="Thông tin chi tiết sản phẩm">
+        <div class="detail-gallery">
+          <div id="detail-thumbnails" class="detail-thumbnails"
+               aria-label="Chọn ảnh sản phẩm"></div>
+
+          <div class="detail-stage">
+            <img id="detail-main-image" alt="" hidden>
+            <div id="detail-image-fallback" class="detail-image-fallback"
+                 aria-hidden="true">
+              <div class="detail-fake-bottle">
+                <span>TOPAZ</span>
+              </div>
+              <small>Ảnh minh họa · Thêm ảnh sản phẩm để hiển thị</small>
+            </div>
+            <button id="detail-zoom" class="detail-zoom"
+                    type="button" aria-label="Xem ảnh lớn" hidden>⌕</button>
+          </div>
+        </div>
+
+        <div class="detail-info">
+          <h1 id="detail-name">Đang tải sản phẩm...</h1>
+          <p class="detail-brand">
+            Thương hiệu: <span id="detail-brand"></span>
+          </p>
+          <p id="detail-price" class="detail-price"></p>
+
+          <div class="detail-size-group">
+            <span class="detail-field-label">Dung tích</span>
+            <span id="detail-size" class="detail-size"
+                  aria-label="Dung tích duy nhất"></span>
+          </div>
+
+          <div class="detail-purchase">
+            <div class="detail-quantity-wrap">
+              <label for="detail-quantity">Số lượng</label>
+              <div class="detail-quantity-control">
+                <button id="detail-decrease" type="button"
+                        aria-label="Giảm số lượng">−</button>
+                <input id="detail-quantity" type="number"
+                       min="1" max="99" value="1" inputmode="numeric">
+                <button id="detail-increase" type="button"
+                        aria-label="Tăng số lượng">+</button>
+              </div>
+            </div>
+            <button id="detail-add-cart" class="button button-outline"
+                    type="button">Thêm giỏ</button>
+            <button id="detail-buy-now" class="button button-dark"
+                    type="button">Mua ngay</button>
+          </div>
+
+          <dl id="detail-specs" class="detail-specs"></dl>
+        </div>
+      </section>
+
+      <section class="detail-benefits" aria-label="Thông tin hỗ trợ mua hàng">
+        <div>
+          <span class="detail-benefit-icon" aria-hidden="true">✦</span>
+          <div>
+            <strong>Cam kết</strong>
+            <p>Thông tin sản phẩm rõ ràng, minh bạch</p>
+          </div>
+        </div>
+        <div>
+          <span class="detail-benefit-icon" aria-hidden="true">✦</span>
+          <div>
+            <strong>Bảo hành</strong>
+            <p>Hỗ trợ theo chính sách của TOPAZ</p>
+          </div>
+        </div>
+        <div>
+          <span class="detail-benefit-icon" aria-hidden="true">➜</span>
+          <div>
+            <strong>Giao hàng</strong>
+            <p>Thông tin phí và thời gian tại bước đặt hàng</p>
+          </div>
+        </div>
+        <div>
+          <span class="detail-benefit-icon" aria-hidden="true">☏</span>
+          <div>
+            <strong>Hotline:
+              <a href="tel:0793979390">0793979390</a>
+            </strong>
+            <p>Liên hệ hỗ trợ mua hàng</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="detail-description"
+               aria-labelledby="detail-description-heading">
+        <h2 id="detail-description-heading">Mô tả sản phẩm</h2>
+        <p id="detail-description-text"></p>
+      </section>
+    </div>
+  </main>
+  <div data-site-footer></div>
+</body>
+</html>
