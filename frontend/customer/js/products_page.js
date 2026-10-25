@@ -1,18 +1,7 @@
 "use strict";
 /* TOPAZ - Bo loc frontend demo; thay PRODUCTS bang API trong job backend. */
 (function () {
-    const PRODUCTS = [
-        {id:1,name:"Bleu de Chanel EDP",brand:"Chanel",gender:"nam",price:3950000,seasons:["Xuân","Hạ","Thu"],notes:["Bưởi","Gỗ đàn hương"],concentration:"EDP",origin:"Pháp",color:"#27455f",image:""},
-        {id:2,name:"Sauvage EDP",brand:"Dior",gender:"nam",price:3750000,seasons:["Xuân","Hạ","Thu"],notes:["Cam bergamot","Tiêu"],concentration:"EDP",origin:"Pháp",color:"#212e42",image:""},
-        {id:3,name:"Oud Wood EDP",brand:"Tom Ford",gender:"unisex",price:6950000,seasons:["Thu","Đông"],notes:["Trầm hương","Gỗ đàn hương"],concentration:"EDP",origin:"Mỹ",color:"#3a2922",image:""},
-        {id:4,name:"Acqua di Giò Profondo",brand:"Giorgio Armani",gender:"nam",price:2950000,seasons:["Xuân","Hạ"],notes:["Hương biển","Cam bergamot"],concentration:"EDP",origin:"Ý",color:"#294b57",image:""},
-        {id:5,name:"Y EDP",brand:"Yves Saint Laurent",gender:"nam",price:3450000,seasons:["Xuân","Thu"],notes:["Táo","Gỗ đàn hương"],concentration:"EDP",origin:"Pháp",color:"#182e48",image:""},
-        {id:6,name:"Eros EDT",brand:"Versace",gender:"nam",price:2850000,seasons:["Xuân","Hạ"],notes:["Bạc hà","Táo"],concentration:"EDT",origin:"Ý",color:"#086b7f",image:""},
-        {id:7,name:"La Vie Est Belle EDP",brand:"Lancôme",gender:"nu",price:3250000,seasons:["Thu","Đông"],notes:["Diên vĩ","Vani"],concentration:"EDP",origin:"Pháp",color:"#b77c95",image:""},
-        {id:8,name:"J'adore Parfum d'Eau",brand:"Dior",gender:"nu",price:4200000,seasons:["Xuân","Hạ"],notes:["Hoa nhài","Hoa hồng"],concentration:"Parfum",origin:"Pháp",color:"#b79a67",image:""},
-        {id:9,name:"Aventus",brand:"Creed",gender:"nam",price:7950000,seasons:["Xuân","Hạ","Thu"],notes:["Dứa","Bạch dương"],concentration:"EDP",origin:"Pháp",color:"#656961",image:""}
-    ];
-
+    let PRODUCTS = [];
     const LABELS = {
         gender:"Giới tính",brand:"Thương hiệu",price:"Giá bán",
         seasons:"Mùa thích hợp",notes:"Note hương",
@@ -25,17 +14,17 @@
         {value:"over-6",label:"Từ 6 triệu",min:6000000,max:Infinity}
     ];
     const OPTIONS = {
-        gender:[
-            {value:"nam",label:"Nam"},
-            {value:"nu",label:"Nữ"},
-            {value:"unisex",label:"Unisex"}
+        gender: [
+        { value: "nam", label: "Nam" },
+        { value: "nu", label: "Nữ" },
+        { value: "unisex", label: "Unisex" }
         ],
-        brand:unique("brand"),
-        price:PRICE_OPTIONS,
-        seasons:["Xuân","Hạ","Thu","Đông"].map(toOption),
-        notes:unique("notes"),
-        concentration:unique("concentration"),
-        origin:unique("origin")
+        brand: [],
+        price: PRICE_OPTIONS,
+        seasons: ["Xuân", "Hạ", "Thu", "Đông"].map(toOption),
+        notes: [],
+        concentration: [],
+        origin: []
     };
     const params = new URLSearchParams(location.search);
     const selected = Object.fromEntries(
@@ -58,11 +47,55 @@
     sorter.value=state.sort;
 
     function toOption(value) { return {value,label:value}; }
-    function unique(key) {
-        return [...new Set(PRODUCTS.flatMap(product=>
-            Array.isArray(product[key])?product[key]:[product[key]])
-        )].sort((a,b)=>a.localeCompare(b,"vi")).map(toOption);
+    function noteKey(value) {
+        return String(value ?? "")
+            .normalize("NFC")
+            .trim()
+            .replace(/\s+/g, " ")
+            .toLocaleLowerCase("vi");
     }
+    function noteLabel(value) {
+        return noteKey(value)
+            .split(" ")
+            .filter(Boolean)
+            .map(word =>
+                word[0].toLocaleUpperCase("vi") + word.slice(1)
+            )
+            .join(" ");
+    }
+    function unique(key) {
+        const result = new Map();
+        PRODUCTS.forEach(product => {
+            const raw = product[key];
+            const values = Array.isArray(raw)
+                ? raw
+                : [raw];
+            values.forEach(value => {
+                if (
+                    typeof value !== "string" ||
+                    value.trim() === ""
+                ) {
+                    return;
+                }
+                const label = key === "notes"
+                    ? noteLabel(value)
+                    : value.trim();
+                const identity = key === "notes"
+                    ? noteKey(value)
+                    : label;
+                if (!result.has(identity)) {
+                    result.set(identity, {
+                        value: label,
+                        label: label
+                    });
+                }
+            });
+        });
+        return [...result.values()].sort((a, b) =>
+            a.label.localeCompare(b.label, "vi")
+        );
+    }
+
     function clean(value) {
         return String(value).normalize("NFD")
         .replace(/[\u0300-\u036f]/g, "")
@@ -76,6 +109,20 @@
             "&":"&amp;","<":"&lt;",">":"&gt;",
             "\"":"&quot;","'":"&#39;"
         })[ch]);
+    }
+
+    function removeInvalidFilters() {
+        for (const key of Object.keys(selected)) {
+            const validValues = new Set(
+                OPTIONS[key].map(option => String(option.value))
+            );
+
+            for (const value of selected[key]) {
+                if (!validValues.has(value)) {
+                    selected[key].delete(value);
+                }
+            }
+        }
     }
 
     function renderFilters() {
@@ -112,48 +159,102 @@
             const choices=selected[key];
             if (!choices.size) return true;
             if (key==="price") return inPrice(product.price);
-            const values=Array.isArray(product[key])
-                ?product[key]:[product[key]];
-            return values.some(value=>choices.has(value));
+            
+                const values = Array.isArray(product[key])
+                    ? product[key]
+                    : [product[key]];
+
+                // Note hương phải so sánh bằng tên đã chuẩn hóa.
+                if (key === "notes") {
+                    return values.some(value =>
+                        choices.has(noteLabel(value))
+                    );
+                }
+                return values.some(value => choices.has(value));
         });
     }
 
+    
     function card(product) {
-        const photo=product.image
-            ? `<img src="${esc(product.image)}" alt="${esc(product.name)}" loading="lazy">`
-            : `<div class="catalog-bottle" style="--bottle-color:${esc(product.color)}">
-                   <span>${esc(product.brand)}</span>
-               </div>`;
+        const detailUrl =
+            "chi_tiet_san_pham.html?id=" +
+            encodeURIComponent(product.id);
+
+        const photo = product.image
+            ? `<img
+                src="${esc(product.image)}"
+                alt="${esc(product.name)}"
+                loading="lazy"
+            >`
+            : `<div class="catalog-bottle"
+                    style="--bottle-color:${esc(product.color || "#b79a67")}">
+                    <span>${esc(product.brand)}</span>
+            </div>`;
+
         return `
             <article class="catalog-product">
-                <div class="catalog-media">${photo}</div>
+
+                <a href="${detailUrl}"
+                class="catalog-product-link"
+                aria-label="Xem chi tiết ${esc(product.name)}">
+
+                    <div class="catalog-media">
+                        ${photo}
+                    </div>
+                </a>
+
                 <div class="catalog-product-body">
-                    <p class="catalog-brand">${esc(product.brand)}</p>
-                    <h2 class="catalog-name">${esc(product.name)}</h2>
+
+                    <p class="catalog-brand">
+                        ${esc(product.brand)}
+                    </p>
+
+                    <h2 class="catalog-name">
+                        <a href="${detailUrl}"
+                        class="catalog-product-link">
+                            ${esc(product.name)}
+                        </a>
+                    </h2>
+
                     <div class="catalog-bottom">
-                        <p class="catalog-price">${product.price.toLocaleString("vi-VN")} ₫</p>
-                        <button type="button"
+
+                        <p class="catalog-price">
+                            ${Number(product.price).toLocaleString("vi-VN")} ₫
+                        </p>
+
+                        <button
+                            type="button"
                             class="catalog-cart-btn add-to-cart"
                             data-product="${esc(product.name)}"
-                            aria-label="Thêm ${esc(product.name)} vào giỏ">🛒</button>
+                            aria-label="Thêm ${esc(product.name)} vào giỏ">
+                            🛒
+                        </button>
+
                     </div>
                 </div>
             </article>
         `;
     }
 
+
+    
     function updateTitle() {
-        const genders=[...selected.gender];
-        const names={
-            nam:"Nước hoa nam",
-            nu:"Nước hoa nữ",
-            unisex:"Nước hoa unisex"
+        const genders = [...selected.gender];
+        const names = {
+            nam: "Nước hoa nam",
+            nu: "Nước hoa nữ",
+            unisex: "Nước hoa unisex"
         };
-        const title=genders.length===1
-            ?names[genders[0]]||"Sản phẩm":"Sản phẩm";
-        document.getElementById("catalog-title").textContent=title;
-        document.title=title+" | TOPAZ Perfumes";
+        const title = genders.length === 1
+            ? names[genders[0]] || "Sản phẩm"
+            : "Sản phẩm";
+        const titleElement = document.getElementById("catalog-title");
+        if (titleElement) {
+            titleElement.textContent = title;
+        }
+        document.title = title + " | TOPAZ Perfumes";
     }
+
 
     function renderChips() {
         const box=document.getElementById("active-filters");
@@ -274,6 +375,89 @@
         render();
     });
 
-    renderFilters();
-    render();
+    async function loadProducts() {
+        document.getElementById("products-count").textContent =
+        "Đang tải sản phẩm từ hệ thống...";
+
+        // Lấy dữ liệu sản phẩm và danh mục song song.
+        const [productsResponse, optionsResponse] = await Promise.all([
+            fetch("/api/products", {
+                cache: "no-store"
+            }),
+
+            fetch("/api/product-options", {
+                cache: "no-store"
+            })
+        ]);
+
+        if (!productsResponse.ok) {
+            throw new Error(
+                "API sản phẩm trả HTTP " + productsResponse.status
+            );
+        }
+
+        if (!optionsResponse.ok) {
+            throw new Error(
+                "API danh mục trả HTTP " + optionsResponse.status
+            );
+        }
+
+        const productsResult = await productsResponse.json();
+        const optionsResult = await optionsResponse.json();
+
+        if (
+            !productsResult.success ||
+            !Array.isArray(productsResult.data)
+        ) {
+            throw new Error("Dữ liệu sản phẩm không hợp lệ");
+        }
+
+        if (
+            !optionsResult.success ||
+            !Array.isArray(optionsResult.data?.brands) ||
+            !Array.isArray(optionsResult.data?.origins)
+        ) {
+            throw new Error("Dữ liệu danh mục không hợp lệ");
+        }
+
+        // Sản phẩm thật từ PostgreSQL.
+        PRODUCTS = productsResult.data;
+
+        // Danh mục cố định, không phụ thuộc sản phẩm.
+        OPTIONS.brand = optionsResult.data.brands.map(toOption);
+        OPTIONS.origin = optionsResult.data.origins.map(toOption);
+
+        // Các danh mục còn lại lấy từ sản phẩm thực tế.
+        OPTIONS.notes = unique("notes");
+        OPTIONS.concentration = unique("concentration");
+
+        // Chuẩn hóa những note cũ đang lưu trên URL.
+        selected.notes = new Set(
+            [...selected.notes].map(noteLabel)
+        );
+
+        // Loại bỏ điều kiện lọc không còn hợp lệ.
+        removeInvalidFilters();
+
+        // Cập nhật URL và giao diện.
+        updateUrl();
+        renderFilters();
+        render();
+    }
+
+    loadProducts().catch(error => {
+        console.error("TOPAZ products:", error);
+        document.getElementById("products-count").textContent =
+            "Không thể tải sản phẩm";
+        grid.replaceChildren();
+        const empty = document.getElementById("catalog-empty");
+        empty.hidden = false;
+
+        empty.querySelector("h2").textContent =
+            "Lỗi tải dữ liệu sản phẩm";
+
+        empty.querySelector("p").textContent =
+            "Không thể kết nối API. Hãy kiểm tra PHP server và /api/products.";
+    });
+
 })();

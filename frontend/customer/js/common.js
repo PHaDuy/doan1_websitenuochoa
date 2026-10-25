@@ -1,7 +1,6 @@
 "use strict";
 
-/*
- * TOPAZ PERFUMES
+/**
  * Chức năng: Xử lý các thành phần dùng chung.
  */
 
@@ -11,21 +10,30 @@
     const CART_KEY = "topaz_cart_v1";
     const SEARCH_PAGE = "san_pham.html";
     const BRAND_NAMES = [
-        "Dior",
+        "Armaf",
+        "BDK Parfum",
+        "Calvin Klein",
         "Chanel",
-        "Yves Saint Laurent",
-        "Versace",
+        "Creed",
+        "Dior",
+        "Dolce & Gabbana",
+        "Exnihilo",
         "Gucci",
-        "Giorgio Armani",
-        "Burberry",
-        "Bvlgari",
-        "Tom Ford",
+        "Killian",
+        "Lacoste",
+        "Le Labo",
+        "Louis Vuitton",
+        "Moschino",
+        "Narciso",
+        "Nautica",
         "Prada",
-        "Maison Margiela",
-        "Jo Malone",
-        "Byredo",
+        "Versace",
         "Roja Dove",
-        "Le Labo"
+        "Tom Ford",
+        "Valentino",
+        "Xerjoff",
+        "Yves Saint Laurent",
+        "Zara"
     ];
     const NAV_ITEMS = [
         { label: "Trang chủ", href: "index.html" },
@@ -36,18 +44,6 @@
         { label: "Thương hiệu", brands: BRAND_NAMES }
     ];
 
-    const DEMO_PRODUCTS = [
-        {id:1,name:"Bleu de Chanel EDP",brand:"Chanel",gender:"nam",price:3950000,seasons:["Xuân","Hạ","Thu"],notes:["Bưởi","Gỗ đàn hương"],concentration:"EDP",origin:"Pháp",color:"#27455f",image:""},
-        {id:2,name:"Sauvage EDP",brand:"Dior",gender:"nam",price:3750000,seasons:["Xuân","Hạ","Thu"],notes:["Cam bergamot","Tiêu"],concentration:"EDP",origin:"Pháp",color:"#212e42",image:""},
-        {id:3,name:"Oud Wood EDP",brand:"Tom Ford",gender:"unisex",price:6950000,seasons:["Thu","Đông"],notes:["Trầm hương","Gỗ đàn hương"],concentration:"EDP",origin:"Mỹ",color:"#3a2922",image:""},
-        {id:4,name:"Acqua di Giò Profondo",brand:"Giorgio Armani",gender:"nam",price:2950000,seasons:["Xuân","Hạ"],notes:["Hương biển","Cam bergamot"],concentration:"EDP",origin:"Ý",color:"#294b57",image:""},
-        {id:5,name:"Y EDP",brand:"Yves Saint Laurent",gender:"nam",price:3450000,seasons:["Xuân","Thu"],notes:["Táo","Gỗ đàn hương"],concentration:"EDP",origin:"Pháp",color:"#182e48",image:""},
-        {id:6,name:"Eros EDT",brand:"Versace",gender:"nam",price:2850000,seasons:["Xuân","Hạ"],notes:["Bạc hà","Táo"],concentration:"EDT",origin:"Ý",color:"#086b7f",image:""},
-        {id:7,name:"La Vie Est Belle EDP",brand:"Lancôme",gender:"nu",price:3250000,seasons:["Thu","Đông"],notes:["Diên vĩ","Vani"],concentration:"EDP",origin:"Pháp",color:"#b77c95",image:""},
-        {id:8,name:"J'adore Parfum d'Eau",brand:"Dior",gender:"nu",price:4200000,seasons:["Xuân","Hạ"],notes:["Hoa nhài","Hoa hồng"],concentration:"Parfum",origin:"Pháp",color:"#b79a67",image:""},
-        {id:9,name:"Aventus",brand:"Creed",gender:"nam",price:7950000,seasons:["Xuân","Hạ","Thu"],notes:["Dứa","Bạch dương"],concentration:"EDP",origin:"Pháp",color:"#656961",image:""}
-    ];
-    window.TopazDemoProducts = DEMO_PRODUCTS;
 
     // 2. XÁC ĐỊNH TRANG HIỆN TẠI
 
@@ -518,7 +514,37 @@
         const input = document.getElementById("search-input");
         if (!form || !input) return;
 
-        const products = window.TopazDemoProducts || [];
+        
+        let products = [];
+
+        fetch("/api/products", {
+            cache: "no-store"
+        })
+            .then(response => {
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
+
+                return response.json();
+            })
+            .then(result => {
+                if (
+                    !result.success ||
+                    !Array.isArray(result.data)
+                ) {
+                    throw new Error("API sản phẩm không hợp lệ");
+                }
+
+                products = result.data;
+
+                if (input.value.trim().length >= 2) {
+                    updateSuggestions();
+                }
+            })
+            .catch(error => {
+                console.error("TOPAZ suggestions:", error);
+            });
+
         const panel = document.createElement("div");
         panel.id = "topaz-search-suggestions";
         panel.className = "topaz-search-suggestions";
@@ -526,7 +552,6 @@
         panel.setAttribute("aria-label", "Sản phẩm gợi ý");
         panel.hidden = true;
         form.appendChild(panel);
-
         input.setAttribute("role", "combobox");
         input.setAttribute("aria-autocomplete", "list");
         input.setAttribute("aria-controls", panel.id);
@@ -573,10 +598,8 @@
             link.id = "topaz-suggest-item-" + index;
             link.setAttribute("role", "option");
             link.setAttribute("aria-selected", "false");
-
             const media = document.createElement("span");
             media.className = "topaz-suggest-media";
-
             if (product.image) {
                 const image = document.createElement("img");
                 image.src = product.image;
@@ -589,7 +612,6 @@
                 bottle.style.setProperty("--bottle", product.color || "#39516b");
                 media.appendChild(bottle);
             }
-
             const detail = document.createElement("span");
             detail.className = "topaz-suggest-detail";
 
@@ -603,7 +625,6 @@
             const price = document.createElement("span");
             price.className = "topaz-suggest-price";
             price.textContent = Number(product.price).toLocaleString("vi-VN") + " ₫";
-
             link.append(media, detail, price);
             link.addEventListener("mouseenter", () => setActive(index));
             return link;
@@ -615,12 +636,10 @@
             results = [];
             activeIndex = -1;
             input.removeAttribute("aria-activedescendant");
-
             if (keyword.length < 2) {
                 closePanel();
                 return;
             }
-
             results = products.filter(product => {
                 const searchable = [
                     product.name,
@@ -629,7 +648,6 @@
                 ].join(" ");
                 return normalize(searchable).includes(keyword);
             }).slice(0, 7);
-
             if (results.length === 0) {
                 const empty = document.createElement("p");
                 empty.className = "topaz-suggest-empty";
@@ -642,21 +660,17 @@
                 });
                 panel.appendChild(fragment);
             }
-
             panel.hidden = false;
             input.setAttribute("aria-expanded", "true");
         }
-
         input.addEventListener("input", updateSuggestions);
         input.addEventListener("focus", updateSuggestions);
-
         input.addEventListener("keydown", event => {
             if (event.key === "Escape") {
                 closePanel();
                 return;
             }
             if (panel.hidden || results.length === 0) return;
-
             if (event.key === "ArrowDown") {
                 event.preventDefault();
                 setActive((activeIndex + 1) % results.length);
@@ -670,11 +684,9 @@
                 );
             }
         });
-
         document.addEventListener("pointerdown", event => {
             if (!form.contains(event.target)) closePanel();
         });
-
         form.addEventListener("submit", closePanel);
     }
 
@@ -695,38 +707,30 @@
     }
 
     // 11. KHỞI TẠO
-
     function initBrandMenu() {
         const wrapper = document.getElementById("brand-menu");
         const trigger = document.getElementById("brand-trigger");
-
         if (!wrapper || !trigger) return;
-
         function setOpen(open) {
             wrapper.classList.toggle("is-open", open);
             trigger.setAttribute("aria-expanded", String(open));
         }
-
         trigger.addEventListener("click", function () {
             setOpen(!wrapper.classList.contains("is-open"));
         });
-
         wrapper.addEventListener("mouseenter", function () {
             if (window.matchMedia("(hover: hover)").matches) {
                 setOpen(true);
             }
         });
-
         wrapper.addEventListener("mouseleave", function () {
             setOpen(false);
         });
-
         document.addEventListener("click", function (event) {
             if (!wrapper.contains(event.target)) {
                 setOpen(false);
             }
         });
-
         document.addEventListener("keydown", function (event) {
             if (event.key === "Escape" &&
                 wrapper.classList.contains("is-open")) {
@@ -744,7 +748,6 @@
         initSearchSuggestions();
         initCart();
         initCommonActions();
-
     });
 
     // Cho phép các file JavaScript khác sử dụng.

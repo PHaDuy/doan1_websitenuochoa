@@ -81,6 +81,14 @@ $adminAssets = [
     '/frontend/admin/js/admin.js' => [
         'file' => __DIR__ . '/../../frontend/admin/js/admin.js',
         'mime' => 'text/javascript; charset=utf-8'
+    ],
+    '/frontend/admin/css/products.css' => [
+    'file' => __DIR__ . '/../../frontend/admin/css/products.css',
+    'mime' => 'text/css; charset=utf-8'
+    ],
+    '/frontend/admin/js/products.js' => [
+    'file' => __DIR__ . '/../../frontend/admin/js/products.js',
+    'mime' => 'text/javascript; charset=utf-8'
     ]
 ];
 

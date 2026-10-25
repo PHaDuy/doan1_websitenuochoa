@@ -1,2 +1,6 @@
 .DS_Store
 /backend/config/database.local.php
+
+.DS_Store
+/backend/config/database.local.php
+/backend/public/uploads/

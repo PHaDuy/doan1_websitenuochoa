@@ -6,7 +6,9 @@
     <meta name="description" content="Trang quản trị TOPAZ Perfumes">
     <title>Dashboard | TOPAZ Admin</title>
     <link rel="stylesheet" href="/frontend/admin/css/admin.css">
+    <link rel="stylesheet" href="/frontend/admin/css/products.css">
     <script src="/frontend/admin/js/admin.js" defer></script>
+    <script src="/frontend/admin/js/products.js" defer></script>
 </head>
 <body>
     <div class="admin-layout" id="admin-layout">
@@ -27,7 +29,7 @@
 
             <nav class="sidebar-nav" aria-label="Menu quản trị">
                 <p class="sidebar-label">QUẢN LÝ HỆ THỐNG</p>
-                
+
                 <!-- Dashboard -->
                 <a href="#dashboard" class="sidebar-link active"
                     data-page="dashboard" aria-current="page">
@@ -176,27 +178,251 @@
                     </section>
                 </section>
 
+
                 <!-- 4. QUAN LY SAN PHAM -->
                 <section class="admin-page" id="san_pham"
                     data-admin-page="san_pham" hidden>
-                    <div class="page-heading">
+
+                    <div class="page-heading pm-heading">
                         <div>
                             <p class="page-eyebrow">DANH MỤC QUẢN LÝ</p>
                             <h2>Quản lý sản phẩm</h2>
-                            <p>Theo dõi danh sách nước hoa của TOPAZ.</p>
+                            <p>Thêm, cập nhật và quản lý nước hoa TOPAZ.</p>
                         </div>
+                        <button type="button" class="pm-btn pm-btn-primary"
+                            id="pm-add">
+                            + Thêm sản phẩm
+                        </button>
                     </div>
-                    <div class="admin-card">
-                        <h3>Danh sách sản phẩm</h3>
-                        <p class="module-description">
-                            Khu vực hiển thị sản phẩm, giá bán,
-                            dung tích, tồn kho và trạng thái kinh doanh.
-                        </p>
-                        <div class="module-placeholder">
-                            Chưa kết nối dữ liệu sản phẩm.
+
+                    <p id="pm-message" class="pm-message" role="status" hidden></p>
+
+                    <!-- DANH SACH SAN PHAM -->
+                    <section class="admin-card" id="pm-list-panel">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Danh sách sản phẩm</h3>
+                                <p>Quản lý giá bán, ảnh, dung tích, tồn kho và trạng thái.</p>
+                            </div>
+                            <button type="button" class="pm-btn" id="pm-refresh">
+                                Làm mới
+                            </button>
                         </div>
-                    </div>
+
+                        <div class="table-responsive">
+                            <table class="admin-table pm-table">
+                                <thead>
+                                    <tr>
+                                        <th>Ảnh</th>
+                                        <th>Sản phẩm</th>
+                                        <th>Thương hiệu</th>
+                                        <th>Dung tích</th>
+                                        <th>Giá bán</th>
+                                        <th>Tồn kho</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="pm-table-body">
+                                    <tr>
+                                        <td colspan="8" class="empty-table">
+                                            Đang tải dữ liệu sản phẩm...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </section>
+
+                    <!-- FORM THEM / SUA SAN PHAM -->
+                    <section class="admin-card pm-form-panel"
+                        id="pm-form-panel" hidden>
+
+                        <div class="card-heading">
+                            <div>
+                                <h3 id="pm-form-title">Thêm sản phẩm mới</h3>
+                                <p>Thông tin sẽ được lưu vào PostgreSQL.</p>
+                            </div>
+                            <button type="button" class="pm-btn" id="pm-cancel">
+                                Đóng
+                            </button>
+                        </div>
+
+                        <form id="pm-form" enctype="multipart/form-data">
+                            <input type="hidden" name="id" id="pm-id">
+
+                            <h4>1. Thông tin cơ bản</h4>
+
+                            <div class="pm-fields">
+                                <label class="pm-wide">
+                                    Tên sản phẩm *
+                                    <input type="text" name="ten_san_pham"
+                                        id="pm-name" maxlength="100" required
+                                        placeholder="VD: Versace Bright Crystal EDT">
+                                </label>
+
+
+                                <label>
+                                    Thương hiệu *
+                                    <select name="thuong_hieu" id="pm-brand" required>
+                                        <option value="">-- Chọn thương hiệu --</option>
+                                    </select>
+                                </label>
+
+
+                                <label>
+                                    Giới tính *
+                                    <select name="gioi_tinh" id="pm-gender" required>
+                                        <option value="">-- Chọn giới tính --</option>
+                                        <option value="Nam">Nam</option>
+                                        <option value="Nữ">Nữ</option>
+                                        <option value="Unisex">Unisex</option>
+                                    </select>
+                                </label>
+
+                                <label>
+                                    Xuất xứ
+                                    <select name="xuat_xu" id="pm-origin">
+                                        <option value="">-- Chọn xuất xứ --</option>
+                                    </select>
+                                </label>
+
+                                <label>
+                                    Nồng độ
+                                    <select name="nong_do" id="pm-concentration">
+                                        <option value="">-- Chọn nồng độ --</option>
+                                        <option value="EDC">EDC</option>
+                                        <option value="EDT">EDT</option>
+                                        <option value="EDP">EDP</option>
+                                        <option value="Parfum">Parfum</option>
+                                        <option value="Extrait">Extrait</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <h4>2. Giá bán và tồn kho</h4>
+
+                            <div class="pm-fields">
+                                <label>
+                                    Dung tích nguyên chai (ml) *
+                                    <input type="number" name="dung_tich_ml"
+                                        id="pm-size" min="1" step="1"
+                                        placeholder="VD: 90" required>
+                                </label>
+
+                                <label>
+                                    Giá bán (VNĐ) *
+                                    <input type="number" name="gia_ban"
+                                        id="pm-price" min="0" step="1000"
+                                        placeholder="2650000" required>
+                                </label>
+
+                                <label>
+                                    Số lượng tồn *
+                                    <input type="number" name="so_luong"
+                                        id="pm-stock" min="0" step="1"
+                                        value="0" required>
+                                </label>
+
+                                <label>
+                                    Trạng thái kinh doanh
+                                    <select name="dang_kinh_doanh" id="pm-status">
+                                        <option value="1">Đang kinh doanh</option>
+                                        <option value="0">Tạm ẩn</option>
+                                    </select>
+                                </label>
+                            </div>
+
+                            <h4>3. Đặc điểm nước hoa</h4>
+
+                            <div class="pm-fields">
+                                <label class="pm-wide">
+                                    Nhóm hương
+                                    <input type="text" name="nhom_huong"
+                                        id="pm-family"
+                                        placeholder="VD: Hoa cỏ trái cây, Hương gỗ">
+                                    <small>Ngăn cách nhiều nhóm hương bằng dấu phẩy.</small>
+                                </label>
+
+                                <fieldset class="pm-wide pm-fieldset">
+                                    <legend>Mùa phù hợp</legend>
+                                    <div class="pm-checks">
+                                        <label><input type="checkbox" name="mua[]"
+                                            value="Xuân"> Xuân</label>
+                                        <label><input type="checkbox" name="mua[]"
+                                            value="Hạ"> Hạ</label>
+                                        <label><input type="checkbox" name="mua[]"
+                                            value="Thu"> Thu</label>
+                                        <label><input type="checkbox" name="mua[]"
+                                            value="Đông"> Đông</label>
+                                    </div>
+                                </fieldset>
+
+                                <label>
+                                    Thời điểm thích hợp
+                                    <select name="thoi_diem_su_dung"
+                                        id="pm-period">
+                                        <option value="">Chưa xác định</option>
+                                        <option value="Ban ngày">Ban ngày</option>
+                                        <option value="Ban đêm">Ban đêm</option>
+                                        <option value="Cả ngày">Cả ngày</option>
+                                    </select>
+                                </label>
+
+                                <label>
+                                    Phong cách
+                                    <input type="text" name="phong_cach"
+                                        id="pm-style"
+                                        placeholder="Thanh lịch, nhẹ nhàng...">
+                                </label>
+
+                                <label class="pm-wide">
+                                    Note hương
+                                    <textarea name="note_huong" id="pm-notes"
+                                        rows="3"
+                                        placeholder="Hoa mẫu đơn, Hoa sen, Xạ hương"></textarea>
+                                    <small>Nhập nhiều note, ngăn cách bằng dấu phẩy.</small>
+                                </label>
+                            </div>
+
+                            <h4>4. Mô tả sản phẩm</h4>
+
+                            <label class="pm-block">
+                                Nội dung mô tả
+                                <textarea name="mo_ta" id="pm-description"
+                                    rows="7"
+                                    placeholder="Giới thiệu mùi hương, đặc điểm, cách sử dụng..."></textarea>
+                            </label>
+
+                            <h4>5. Hình ảnh sản phẩm</h4>
+
+                            <label class="pm-block">
+                                Tải ảnh JPG, PNG hoặc WEBP
+                                <input type="file" id="pm-files" name="images[]"
+                                    accept=".jpg,.jpeg,.png,.webp" multiple>
+                            </label>
+
+                            <p class="pm-help">
+                                Tối đa 8 ảnh/sản phẩm, mỗi ảnh không quá 5MB.
+                                Ảnh đầu tiên được dùng làm ảnh chính nếu chưa có ảnh.
+                            </p>
+
+                            <div id="pm-existing-images" class="pm-images"></div>
+
+                            <div class="pm-actions">
+                                <button type="submit" class="pm-btn pm-btn-primary"
+                                    id="pm-save">
+                                    Lưu sản phẩm
+                                </button>
+                                <button type="button" class="pm-btn"
+                                    id="pm-cancel-bottom">
+                                    Hủy
+                                </button>
+                            </div>
+                        </form>
+                    </section>
                 </section>
+
 
                 <!-- 5. QUAN LY THUONG HIEU -->
                 <section class="admin-page" id="thuong_hieu"

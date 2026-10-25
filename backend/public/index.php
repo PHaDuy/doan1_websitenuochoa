@@ -8,7 +8,9 @@ require_once __DIR__ . '/../controllers/login.php';
 require_once __DIR__ . '/../controllers/logout.php';
 require_once __DIR__ . '/../controllers/profile.php';
 require_once __DIR__ . '/../controllers/admin_users.php';
-
+require_once __DIR__ . '/../controllers/admin_products.php';
+require_once __DIR__ . '/../controllers/public_products.php';
+require_once __DIR__ . '/../core/product_catalog.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
@@ -29,6 +31,17 @@ $allowedMethods = [
     '/admin/users' => ['GET'],
     '/admin/users/detail' => ['GET'],
     '/admin/users/status' => ['POST'],
+    '/admin/products/list' => ['GET'],
+    '/api/products' => ['GET'],
+    '/api/products/detail' => ['GET'],
+    '/api/product-options' => ['GET'],
+
+    '/admin/products/catalogs' => ['GET'],
+    '/admin/products/detail' => ['GET'],
+    '/admin/products/save' => ['POST'],
+    '/admin/products/status' => ['POST'],
+    '/admin/products/cover' => ['POST'],
+    '/admin/products/delete-image' => ['POST'],
 ];
 if (
     isset($allowedMethods[$path]) &&
@@ -275,6 +288,94 @@ switch ($path) {
             ], JSON_UNESCAPED_UNICODE);
         }
         break;
+
+    case '/api/products/detail':
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+
+            handlePublicProductDetail($pdo);
+
+        } catch (Throwable $e) {
+            error_log((string)$e);
+
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
+    case '/api/product-options':
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: no-store');
+
+        echo json_encode([
+            'success' => true,
+            'data' => topazProductCatalog()
+        ], JSON_UNESCAPED_UNICODE);
+
+        break;
+
+    case '/api/products':
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+
+            handlePublicProducts($pdo);
+
+        } catch (Throwable $e) {
+            error_log((string)$e);
+
+            http_response_code(500);
+
+            header('Content-Type: application/json; charset=utf-8');
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+        case '/admin/products/list':
+        case '/admin/products/catalogs':
+        case '/admin/products/detail':
+        case '/admin/products/save':
+        case '/admin/products/status':
+        case '/admin/products/cover':
+        case '/admin/products/delete-image':
+
+        $actions = [
+            '/admin/products/list' => 'list',
+            '/admin/products/catalogs' => 'catalogs',
+            '/admin/products/detail' => 'detail',
+            '/admin/products/save' => 'save',
+            '/admin/products/status' => 'status',
+            '/admin/products/cover' => 'cover',
+            '/admin/products/delete-image' => 'delete-image'
+        ];
+
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+
+            handleAdminProducts(
+                $pdo,
+                $actions[$path]
+            );
+        } catch (Throwable $e) {
+            error_log((string)$e);
+
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Không thể xử lý yêu cầu'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
 
     default:
         http_response_code(404);

@@ -1,0 +1,247 @@
+.pm-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.pm-btn {
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    padding: 10px 16px;
+    background: #fff;
+    color: var(--admin-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pm-btn:hover {
+    border-color: var(--admin-accent);
+    background: #faf7f0;
+}
+
+.pm-btn-primary {
+    background: var(--admin-accent);
+    border-color: var(--admin-accent);
+    color: #fff;
+}
+
+.pm-btn-primary:hover {
+    background: #987746;
+    color: #fff;
+}
+
+.pm-btn:disabled {
+    opacity: .6;
+    cursor: not-allowed;
+}
+
+.pm-message {
+    margin-bottom: 18px;
+    padding: 12px 16px;
+    border: 1px solid #b9d8c8;
+    border-radius: 8px;
+    background: #edf8f1;
+    color: #206343;
+}
+
+.pm-message.is-error {
+    border-color: #ebc0bc;
+    background: #fff2f1;
+    color: #a13c35;
+}
+
+.pm-table td {
+    vertical-align: middle;
+}
+
+.pm-product-img {
+    width: 58px;
+    height: 62px;
+    border: 1px solid var(--admin-border);
+    border-radius: 7px;
+    object-fit: contain;
+    background: #f7f4ef;
+}
+
+.pm-no-image {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 62px;
+    border-radius: 7px;
+    background: #f7f4ef;
+    color: var(--admin-muted);
+    font-size: 11px;
+}
+
+.pm-status {
+    display: inline-block;
+    padding: 5px 9px;
+    border-radius: 20px;
+    background: #e9f6ee;
+    color: #27744f;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.pm-status.is-hidden {
+    background: #f4ece7;
+    color: #94613e;
+}
+
+.pm-table-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.pm-form-panel {
+    margin-top: 22px;
+}
+
+.pm-form-panel h4 {
+    margin: 28px 0 15px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--admin-border);
+    color: #826542;
+    font-size: 15px;
+}
+
+.pm-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+}
+
+.pm-fields label,
+.pm-block {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    color: var(--admin-text);
+    font-weight: 600;
+    font-size: 13px;
+}
+
+.pm-wide {
+    grid-column: 1 / -1;
+}
+
+.pm-fields input:not([type="checkbox"]),
+.pm-fields select,
+.pm-fields textarea,
+.pm-block input,
+.pm-block textarea {
+    width: 100%;
+    min-width: 0;
+    padding: 12px 13px;
+    border: 1px solid #ded8ce;
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font-weight: 400;
+}
+
+.pm-fields input:focus,
+.pm-fields select:focus,
+.pm-fields textarea:focus,
+.pm-block textarea:focus {
+    outline: 2px solid #b79a6760;
+    border-color: var(--admin-accent);
+}
+
+.pm-fields small,
+.pm-help {
+    color: var(--admin-muted);
+    font-size: 12px;
+    font-weight: 400;
+}
+
+.pm-fieldset {
+    border: 1px solid var(--admin-border);
+    border-radius: 9px;
+    padding: 14px;
+}
+
+.pm-fieldset legend {
+    padding: 0 7px;
+    font-weight: 600;
+}
+
+.pm-checks {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.pm-checks label {
+    display: inline-flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    font-weight: 400;
+}
+
+.pm-checks input {
+    accent-color: var(--admin-accent);
+}
+
+.pm-images {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+}
+
+.pm-image-card {
+    width: 120px;
+    padding: 9px;
+    border: 1px solid var(--admin-border);
+    border-radius: 9px;
+    text-align: center;
+}
+
+.pm-image-card img {
+    width: 100%;
+    height: 105px;
+    object-fit: contain;
+}
+
+.pm-image-card p {
+    font-size: 11px;
+    color: var(--admin-muted);
+}
+
+.pm-image-card button {
+    margin-top: 5px;
+    font-size: 11px;
+    padding: 5px;
+}
+
+.pm-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 28px;
+    padding-top: 20px;
+    border-top: 1px solid var(--admin-border);
+}
+
+@media (max-width: 700px) {
+    .pm-fields {
+        grid-template-columns: 1fr;
+    }
+
+    .pm-wide {
+        grid-column: auto;
+    }
+
+    .pm-checks {
+        gap: 12px;
+    }
+
+    .pm-table {
+        min-width: 800px;
+    }
+}

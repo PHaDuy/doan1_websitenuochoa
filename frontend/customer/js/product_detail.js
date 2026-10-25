@@ -1,162 +1,311 @@
+
 "use strict";
-/* Demo frontend: thay PRODUCT bang du lieu API o job backend. */
+
 (function () {
-  const PRODUCT = {
-    id: 1,
-    name: "Versace Bright Crystal EDT",
-    price: 2650000,
-    brand: "Versace",
-    origin: "Ý",
-    gender: "Nữ",
-    family: "Hoa cỏ trái cây",
-    style: "Thanh lịch, nữ tính, nhẹ nhàng",
-    concentration: "Eau de Toilette (EDT)",
-    size: 90,
-    seasons: ["Xuân", "Hạ"],
-    suitable: ["Ban ngày"],
-    description: "Versace Bright Crystal EDT mang đến cảm giác tươi mát, nhẹ nhàng và thanh lịch. Hương thơm lấy cảm hứng từ sự rạng rỡ và nữ tính, phù hợp với phong cách sử dụng hằng ngày. Đây là nội dung minh họa giao diện TOPAZ, chưa phải mô tả được quản trị viên nhập từ PostgreSQL.",
-    images: [
-      "images/products/versace-bright-crystal-1.jpg",
-      "images/products/versace-bright-crystal-2.jpg",
-      "images/products/versace-bright-crystal-3.jpg",
-      "images/products/versace-bright-crystal-4.jpg"
-    ]
-  };
+    const $ = id => document.getElementById(id);
 
-  const $ = id => document.getElementById(id);
-  const text = (id, value) => { const e = $(id); if (e) e.textContent = value; };
-  const formatPrice = value => Number(value).toLocaleString("vi-VN") + " ₫";
-  const specs = [
-    ["Thương hiệu", PRODUCT.brand],
-    ["Xuất xứ", PRODUCT.origin],
-    ["Giới tính", PRODUCT.gender],
-    ["Nhóm hương", PRODUCT.family],
-    ["Phong cách", PRODUCT.style],
-    ["Nồng độ", PRODUCT.concentration],
-    ["Mùa phù hợp", PRODUCT.seasons.join(", ")],
-    ["Thích hợp", PRODUCT.suitable.join(", ")]
-  ];
+    let product = null;
 
-  function setQuantity(value) {
-    const input = $("detail-quantity");
-    const numeric = Number(value);
-    input.value = Number.isFinite(numeric)
-      ? Math.min(99, Math.max(1, Math.floor(numeric))) : 1;
-  }
+    const formatPrice = value =>
+        Number(value).toLocaleString("vi-VN") + " ₫";
 
-  function createGallery() {
-    const thumbnails = $("detail-thumbnails");
-    const main = $("detail-main-image");
-    const fallback = $("detail-image-fallback");
-    const zoom = $("detail-zoom");
-    const available = new Array(PRODUCT.images.length).fill(false);
-    let selected = 0;
+    function setText(id, value) {
+        const element = $(id);
 
-    function show(index) {
-      selected = index;
-      thumbnails.querySelectorAll("button").forEach((button, i) => {
-        button.setAttribute("aria-pressed", String(i === index));
-      });
-      if (available[index]) {
-        main.src = PRODUCT.images[index];
-        main.alt = PRODUCT.name + " - ảnh " + (index + 1);
-        main.hidden = false;
-        fallback.hidden = true;
-        zoom.hidden = false;
-      } else {
-        main.hidden = true;
-        main.removeAttribute("src");
-        fallback.hidden = false;
-        zoom.hidden = true;
-      }
+        if (element) {
+            element.textContent = value ?? "";
+        }
     }
 
-    PRODUCT.images.forEach((path, index) => {
-      const button = document.createElement("button");
-      button.type = "button";
-      button.className = "detail-thumbnail";
-      button.setAttribute("aria-label", "Chọn ảnh " + (index + 1));
-      button.setAttribute("aria-pressed", "false");
-      const placeholder = document.createElement("span");
-      placeholder.className = "detail-mini-bottle";
-      button.appendChild(placeholder);
-      const image = new Image();
-      image.alt = "";
-      image.loading = "lazy";
-      image.onload = () => {
-        available[index] = true;
-        button.replaceChildren(image);
-        if (selected === index) show(index);
-      };
-      image.onerror = () => {
-        available[index] = false;
-        if (selected === index) show(index);
-      };
-      image.src = path;
-      button.addEventListener("click", () => show(index));
-      thumbnails.appendChild(button);
-    });
+    function formatList(items) {
+        if (!Array.isArray(items) || items.length === 0) {
+            return "Đang cập nhật";
+        }
 
-    zoom.addEventListener("click", () => {
-      if (available[selected]) {
-        window.open(PRODUCT.images[selected], "_blank", "noopener,noreferrer");
-      }
-    });
-    show(0);
-  }
+        return items.join(", ");
+    }
 
-  function init() {
-    text("detail-name", PRODUCT.name);
-    text("crumb-product", PRODUCT.name);
-    text("detail-brand", PRODUCT.brand);
-    text("detail-price", formatPrice(PRODUCT.price));
-    text("detail-size", PRODUCT.size + "ml");
-    text("detail-description-text", PRODUCT.description);
-    document.title = PRODUCT.name + " | TOPAZ Perfumes";
+    function setQuantity(value) {
+        const input = $("detail-quantity");
 
-    const specList = $("detail-specs");
-    specs.forEach(([label, value]) => {
-      const row = document.createElement("div");
-      row.className = "detail-spec-row";
-      const dt = document.createElement("dt");
-      const dd = document.createElement("dd");
-      dt.textContent = label;
-      dd.textContent = value || "Đang cập nhật";
-      row.append(dt, dd);
-      specList.appendChild(row);
-    });
-
-    createGallery();
-    $("detail-decrease").addEventListener("click", () => {
-      setQuantity(Number($("detail-quantity").value) - 1);
-    });
-    $("detail-increase").addEventListener("click", () => {
-      setQuantity(Number($("detail-quantity").value) + 1);
-    });
-    $("detail-quantity").addEventListener("change", () => {
-      setQuantity($("detail-quantity").value);
-    });
-    $("detail-add-cart").addEventListener("click", () => {
-      setQuantity($("detail-quantity").value);
-      if (window.Topaz && typeof window.Topaz.addToCart === "function") {
-        window.Topaz.addToCart(
-          PRODUCT.name + " - " + PRODUCT.size + "ml",
-          Number($("detail-quantity").value)
+        const max = Math.max(
+            1,
+            Math.min(99, product?.stock ?? 99)
         );
-      } else {
-        alert("Giỏ hàng demo chưa được khởi tạo.");
-      }
-    });
-    $("detail-buy-now").addEventListener("click", () => {
-      if (window.Topaz && typeof window.Topaz.toast === "function") {
-        window.Topaz.toast(
-          "Chức năng Mua ngay sẽ kết nối với trang đặt hàng ở job tiếp theo.",
-          "info"
+
+        const number = Number(value);
+
+        input.value = Number.isFinite(number)
+            ? Math.max(1, Math.min(max, Math.floor(number)))
+            : 1;
+    }
+
+    // Tạo bảng thông số từ dữ liệu PostgreSQL.
+    function renderSpecs() {
+        const specs = [
+            ["Thương hiệu", product.brand],
+            ["Xuất xứ", product.origin],
+            ["Giới tính", product.gender],
+            ["Nhóm hương", formatList(product.groups)],
+            ["Phong cách", product.style],
+            ["Nồng độ", product.concentration],
+            ["Mùa phù hợp", formatList(product.seasons)],
+            ["Thích hợp", product.suitable]
+        ];
+
+        const container = $("detail-specs");
+        container.replaceChildren();
+
+        specs.forEach(([label, value]) => {
+            const row = document.createElement("div");
+            row.className = "detail-spec-row";
+
+            const dt = document.createElement("dt");
+            dt.textContent = label;
+
+            const dd = document.createElement("dd");
+            dd.textContent = value || "Đang cập nhật";
+
+            row.append(dt, dd);
+            container.appendChild(row);
+        });
+    }
+
+    // Hiển thị ảnh thật của sản phẩm.
+    function renderGallery() {
+        const thumbnails = $("detail-thumbnails");
+        const main = $("detail-main-image");
+        const fallback = $("detail-image-fallback");
+        const zoom = $("detail-zoom");
+
+        const images = Array.isArray(product.images)
+            ? product.images.filter(Boolean)
+            : [];
+
+        thumbnails.replaceChildren();
+
+        let currentImage = "";
+
+        function showImage(index) {
+            const path = images[index];
+            if (!path) return;
+
+            currentImage = path;
+
+            main.hidden = true;
+            fallback.hidden = false;
+            zoom.hidden = true;
+
+            main.onload = () => {
+                main.hidden = false;
+                fallback.hidden = true;
+                zoom.hidden = false;
+            };
+
+            main.onerror = () => {
+                main.hidden = true;
+                fallback.hidden = false;
+                zoom.hidden = true;
+            };
+
+            main.alt = product.name + " - ảnh " + (index + 1);
+            main.src = path;
+
+            thumbnails.querySelectorAll("button").forEach(
+                (button, position) => {
+                    button.setAttribute(
+                        "aria-pressed",
+                        String(position === index)
+                    );
+                }
+            );
+        }
+
+        images.forEach((path, index) => {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.className = "detail-thumbnail";
+            button.setAttribute(
+                "aria-label",
+                "Xem ảnh sản phẩm " + (index + 1)
+            );
+
+            const image = document.createElement("img");
+            image.src = path;
+            image.alt = "";
+            image.loading = "lazy";
+
+            button.appendChild(image);
+
+            button.addEventListener("click", () => {
+                showImage(index);
+            });
+
+            thumbnails.appendChild(button);
+        });
+
+        if (images.length > 0) {
+            showImage(0);
+        } else {
+            main.hidden = true;
+            fallback.hidden = false;
+            zoom.hidden = true;
+        }
+
+        zoom.onclick = () => {
+            if (currentImage && !main.hidden) {
+                window.open(
+                    currentImage,
+                    "_blank",
+                    "noopener,noreferrer"
+                );
+            }
+        };
+    }
+
+    function renderBreadcrumb() {
+        const gender = product.gender;
+
+        const categories = {
+            "Nam": ["nam", "Nước hoa nam"],
+            "Nữ": ["nu", "Nước hoa nữ"],
+            "Unisex": ["unisex", "Nước hoa unisex"]
+        };
+
+        const category = categories[gender];
+
+        const link = document.querySelector(
+            '.detail-breadcrumb a[href^="san_pham.html"]'
         );
-      } else {
-        alert("Chức năng Mua ngay đang được phát triển.");
-      }
+
+        if (link && category) {
+            link.href = "san_pham.html?cat=" + category[0];
+            link.textContent = category[1];
+        }
+    }
+
+    function renderProduct() {
+        setText("detail-name", product.name);
+        setText("crumb-product", product.name);
+        setText("detail-brand", product.brand);
+        setText("detail-price", formatPrice(product.price));
+        setText("detail-size", product.size + "ml");
+
+        setText(
+            "detail-description-text",
+            product.description || "Thông tin đang được cập nhật."
+        );
+
+        document.title = product.name + " | TOPAZ Perfumes";
+
+        renderSpecs();
+        renderGallery();
+        renderBreadcrumb();
+
+        const unavailable = product.stock <= 0;
+
+        $("detail-add-cart").disabled = unavailable;
+        $("detail-buy-now").disabled = unavailable;
+
+        if (unavailable) {
+            $("detail-add-cart").textContent = "Hết hàng";
+        }
+
+        $("detail-quantity").max = Math.max(
+            1,
+            Math.min(99, product.stock)
+        );
+    }
+
+    // Các nút số lượng và giỏ hàng.
+    function bindButtons() {
+        $("detail-decrease").addEventListener("click", () => {
+            setQuantity(Number($("detail-quantity").value) - 1);
+        });
+
+        $("detail-increase").addEventListener("click", () => {
+            setQuantity(Number($("detail-quantity").value) + 1);
+        });
+
+        $("detail-quantity").addEventListener("change", () => {
+            setQuantity($("detail-quantity").value);
+        });
+
+        $("detail-add-cart").addEventListener("click", () => {
+            if (!product || product.stock <= 0) return;
+
+            setQuantity($("detail-quantity").value);
+
+            const quantity = Number($("detail-quantity").value);
+
+            if (
+                window.Topaz &&
+                typeof window.Topaz.addToCart === "function"
+            ) {
+                window.Topaz.addToCart(
+                    product.name + " - " + product.size + "ml",
+                    quantity
+                );
+            } else {
+                alert("Chưa kết nối giỏ hàng demo.");
+            }
+        });
+
+        $("detail-buy-now").addEventListener("click", () => {
+            if (!product || product.stock <= 0) return;
+
+            alert(
+                "Chức năng Mua ngay sẽ được kết nối " +
+                "với hệ thống đặt hàng TOPAZ."
+            );
+        });
+    }
+
+    // Gọi API để lấy đúng sản phẩm theo ID.
+    async function loadProduct() {
+        const params = new URLSearchParams(location.search);
+        const id = Number(params.get("id"));
+
+        if (!Number.isSafeInteger(id) || id < 1) {
+            throw new Error("Thiếu ID sản phẩm hợp lệ trên URL");
+        }
+
+        const response = await fetch(
+            "/api/products/detail?id=" + encodeURIComponent(id),
+            {
+                credentials: "same-origin",
+                cache: "no-store"
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok || !result.success || !result.data) {
+            throw new Error(
+                result.message ||
+                "HTTP " + response.status
+            );
+        }
+
+        product = result.data;
+
+        renderProduct();
+    }
+
+    document.addEventListener("DOMContentLoaded", async () => {
+        bindButtons();
+
+        try {
+            await loadProduct();
+        } catch (error) {
+            console.error("TOPAZ product detail:", error);
+
+            setText("detail-name", "Không thể tải sản phẩm");
+            setText("detail-price", "");
+            setText("detail-description-text", error.message);
+
+            $("detail-add-cart").disabled = true;
+            $("detail-buy-now").disabled = true;
+        }
     });
-  }
-  document.addEventListener("DOMContentLoaded", init);
 })();

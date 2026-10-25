@@ -79,3 +79,21 @@
   .detail-benefits > div:last-child { border-bottom:0; }
   .detail-description { padding:20px; }
 }
+
+/* Dam bao thuoc tinh hidden an dung cac phan tu gallery */
+.detail-image-fallback[hidden],
+.detail-stage > img[hidden],
+.detail-zoom[hidden] {
+    display: none !important;
+}
+
+/* Trang thai nut khi san pham het hang */
+.detail-purchase button:disabled {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+/* Giữ nguyên xuống dòng trong mô tả sản phẩm */
+#detail-description-text {
+    white-space: pre-line;
+}
