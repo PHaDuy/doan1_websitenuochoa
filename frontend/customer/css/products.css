@@ -1,18 +1,4 @@
 /* TOPAZ - CSS trang danh sach san pham */
-.catalog-hero {
-    position: relative;
-    overflow: hidden;
-    background: linear-gradient(115deg,#292622,#543b43 65%,#927649);
-    color: #fff;
-}
-.catalog-hero {
-    display: none;
-}
-.catalog-hero .eyebrow { color: #dbc79e; margin-bottom: 14px; }
-.catalog-hero h1 {
-    margin: 0;
-    font: 500 clamp(30px,4vw,44px)/1.2 var(--font-heading);
-}
 .catalog-layout {
     display: grid;
     grid-template-columns: 255px minmax(0,1fr);

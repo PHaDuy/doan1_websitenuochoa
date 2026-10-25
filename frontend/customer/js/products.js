@@ -1,5 +1,5 @@
 "use strict";
-/* TOPAZ - Bo loc frontend demo; thay PRODUCTS bang API trong job backend. */
+/* TOPAZ - Danh sach, tim kiem, loc va sap xep san pham. */
 (function () {
     let PRODUCTS = [];
     const LABELS = {
