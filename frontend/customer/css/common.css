@@ -426,13 +426,12 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 .hero {
     display: flex;
     align-items: center;
-    min-height: 440px;
+    min-height: 320px;
     background: linear-gradient(115deg, #292622, #543b43 65%, #927649);
     color: #fff;
 }
-.hero-content { padding: 65px 0; }
-.hero h1 { max-width: 650px; font-size: clamp(38px, 5vw, 64px); }
-.hero-description { max-width: 510px; color: #eee8df; }
+.hero-content { padding: 36px 0; }
+.hero h1 { max-width: 900px; font-size: clamp(38px, 4.2vw, 58px); line-height: 1.17;  margin-bottom: 20px; }
 .eyebrow {
     margin-bottom: 14px;
     color: var(--color-accent-dark);
@@ -629,7 +628,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 .product-image.bottle { background: radial-gradient(circle, #fff, #ece5d8); }
 .best-layout {
     display: grid;
-    grid-template-columns: minmax(260px, .9fr) 2fr;
+    grid-template-columns: 1fr;
     gap: 24px;
 }
 .offer {
@@ -672,14 +671,6 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 }
 .carousel-btn.prev { left: -18px; }
 .carousel-btn.next { right: -18px; }
-.banner-new {
-    margin-bottom: 24px;
-    padding: 46px;
-    border-radius: var(--radius-lg);
-    background: linear-gradient(110deg, #1c2a6b, #2f55d4);
-    color: #fff;
-}
-.banner-new h3 { font: 500 32px var(--font-heading); }
 .showcase {
     padding: 90px 0;
     background: linear-gradient(180deg, #14110e, #2a1d12);
@@ -735,8 +726,14 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     .nav-link.active::after { display: none; }
     .footer-grid { grid-template-columns: 1fr; gap: 24px; }
     .form-row { grid-template-columns: 1fr; }
-    .hero { min-height: 390px; }
-    .hero h1 { font-size: 38px; }
+    .hero {min-height: 320px;}
+    .hero-content {
+        padding: 30px 0; }
+    .hero h1 {
+        max-width: 100%;
+        font-size: clamp(30px, 7vw, 38px);
+        line-height: 1.2;
+        margin-bottom: 20px; }
     .type-strip { grid-template-columns: repeat(2, 1fr); margin-top: -20px; }
     .category-grid { grid-template-columns: 1fr; }
     .product-grid, .catalog-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -746,7 +743,6 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     .carousel-track .product-card { flex-basis: 70%; }
     .carousel-btn { display: none; }
     .toolbar { grid-template-columns: 1fr; }
-    .banner-new { padding: 28px; }
     .toast-container { bottom: 76px; }
 }
 
