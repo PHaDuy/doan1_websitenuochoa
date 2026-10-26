@@ -254,14 +254,38 @@
             }
         });
 
-        $("detail-buy-now").addEventListener("click", () => {
-            if (!product || product.stock <= 0) return;
+        
+        // MUA NGAY: yêu cầu đăng nhập trước khi đặt hàng.
+        $("detail-buy-now").addEventListener("click", async () => {
 
-            alert(
-                "Chức năng Mua ngay sẽ được kết nối " +
-                "với hệ thống đặt hàng TOPAZ."
+            // 1. Kiểm tra sản phẩm còn hàng.
+            if (!product || product.stock <= 0) {
+                return;
+            }
+
+            // 2. Kiểm tra chức năng xác thực dùng chung.
+            if (
+                !window.Topaz ||
+                typeof window.Topaz.requireLoginForPurchase !== "function"
+            ) {
+                alert("Không thể xác thực tài khoản. Vui lòng tải lại trang.");
+                return;
+            }
+
+            // 3. Kiểm tra Session bằng API PHP.
+            const authenticated =
+                await window.Topaz.requireLoginForPurchase();
+            if (!authenticated) {
+                return;
+            }
+
+            // 4. Tạm thời chưa xử lý đặt hàng thật.
+            window.Topaz.toast(
+                "Chức năng Mua ngay đang được phát triển.",
+                "info"
             );
         });
+
     }
 
     // Gọi API để lấy đúng sản phẩm theo ID.

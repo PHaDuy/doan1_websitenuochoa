@@ -395,6 +395,39 @@
     }
 
     // 8. GIỎ HÀNG DEMO
+    // Kiểm tra Session thật trên PHP trước khi mua hàng.
+    async function requireLoginForPurchase() {
+        let status;
+        try {
+            const response = await fetch("/auth-status", {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    Accept: "application/json"
+                }
+            });
+            if (!response.ok) {
+                throw new Error("Không kiểm tra được Session.");
+            }
+            status = await response.json();
+        } catch (error) {
+            console.error("TOPAZ authentication:", error);
+            showToast(
+                "Không thể xác minh đăng nhập. Vui lòng thử lại.",
+                "error"
+            );
+            return false;
+        }
+        // Chỉ cho phép thao tác khi Session hợp lệ.
+        if (status.authenticated === true && status.user) {
+            return true;
+        }
+        // Chưa đăng nhập thì chuyển đến trang đăng nhập.
+        alert("Vui lòng đăng nhập để sử dụng chức năng mua hàng.");
+        window.location.assign("dang_nhap.html");
+        return false;
+    }
 
     function readCart() {
         try {
@@ -420,41 +453,98 @@
             );
         }, 0);
     }
-    function updateCartCount() {
+    
+    // Cập nhật số lượng giỏ theo trạng thái đăng nhập.
+    async function updateCartCount() {
         const count = document.getElementById("cart-count");
-        if (count) {
-            count.textContent = cartTotal();
+        if (!count) return;
+        // Mặc định không hiển thị giỏ khi chưa xác thực.
+        count.textContent = "0";
+        try {
+            const response = await fetch("/auth-status", {
+                method: "GET",
+                credentials: "same-origin",
+                cache: "no-store",
+                headers: {
+                    Accept: "application/json"
+                }
+            });
+            if (!response.ok) return;
+            const status = await response.json();
+            if (status.authenticated === true && status.user) {
+                count.textContent = String(cartTotal());
+            }
+        } catch (error) {
+            console.warn(
+                "TOPAZ: Không thể cập nhật số lượng giỏ hàng."
+            );
         }
     }
+
     
-    function addToCart(productName, quantity = 1) {
+    async function addToCart(productName, quantity = 1) {
+
+        // 1. Kiểm tra Session trước khi thêm giỏ.
+        const authenticated = await requireLoginForPurchase();
+        if (!authenticated) {
+            return;
+        }
+
+        // 2. Kiểm tra thông tin sản phẩm và số lượng.
         const qty = Number(quantity);
-        if (!productName || !Number.isInteger(qty) || qty < 1 || qty > 99) {
-            showToast("Sản phẩm hoặc số lượng không hợp lệ.", "error");
+        if (
+            !productName ||
+            !Number.isInteger(qty) ||
+            qty < 1 ||
+            qty > 99
+        ) {
+            showToast(
+                "Sản phẩm hoặc số lượng không hợp lệ.",
+                "error"
+            );
             return;
         }
+
+        // 3. Cập nhật giỏ hàng demo.
         const cart = readCart();
-        cart[productName] = (Number(cart[productName]) || 0) + qty;
+        cart[productName] =
+            (Number(cart[productName]) || 0) + qty;
         try {
-            localStorage.setItem(CART_KEY, JSON.stringify(cart));
+            localStorage.setItem(
+                CART_KEY,
+                JSON.stringify(cart)
+            );
         } catch (error) {
-            showToast("Không thể lưu giỏ hàng demo.", "error");
+            showToast(
+                "Không thể lưu giỏ hàng demo.",
+                "error"
+            );
             return;
         }
+
+        // 4. Cập nhật số lượng trên Header.
         updateCartCount();
+
+        // 5. Hiển thị kết quả.
         showToast(
-        "Đã thêm " + qty + " sản phẩm " + productName + " vào giỏ hàng demo.",
-        "success"
+            "Đã thêm " + qty + " sản phẩm " +
+            productName + " vào giỏ hàng demo.",
+            "success"
         );
     }
 
     function initCart() {
         const cartButton = document.getElementById("cart-button");
         if (cartButton) {
-            cartButton.addEventListener("click", function () {
-                showToast(
-                    "Giỏ hàng hiện đang ở chế độ demo.",
-                    "info"
+           cartButton.addEventListener("click", async function () {
+            // Chưa đăng nhập thì không được mở giỏ hàng.
+            const authenticated = await requireLoginForPurchase();
+            if (!authenticated) {
+                return;
+            }
+            showToast(
+                "Giỏ hàng hiện đang ở chế độ demo.",
+                "info"
                 );
             });
         }
@@ -753,12 +843,14 @@
         initCart();
         initCommonActions();
     });
-
-    // Cho phép các file JavaScript khác sử dụng.
+   
+    // Các chức năng dùng chung cho toàn bộ Customer.
     window.Topaz = {
         toast: showToast,
         addToCart: addToCart,
-        cartTotal: cartTotal
+        cartTotal: cartTotal,
+        requireLoginForPurchase: requireLoginForPurchase
     };
+
 
 })();
