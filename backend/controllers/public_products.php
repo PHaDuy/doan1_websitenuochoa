@@ -247,3 +247,109 @@ function handlePublicProductDetail(PDO $pdo): void
         ], JSON_UNESCAPED_UNICODE);
     }
 }
+
+function topazHomeCard(array $row): array
+{
+    return [
+        'id' => (int)$row['id'],
+        'name' => (string)$row['ten_san_pham'],
+        'brand' => (string)$row['ten_thuong_hieu'],
+        'gender' => (string)$row['gioi_tinh'],
+        'price' => (float)$row['gia_ban'],
+        'size' => (int)$row['dung_tich_ml'],
+        'stock' => (int)$row['so_luong'],
+        'description' => (string)($row['mo_ta'] ?? ''),
+        'image' => (string)($row['image'] ?? ''),
+        'sold' => (int)($row['units_sold'] ?? 0)
+    ];
+}
+
+function handleHomeProducts(PDO $pdo): void
+{
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    try {
+        // 1. Lấy 10 sản phẩm được thêm gần đây nhất.
+        $latestSql = <<<'SQL'
+            SELECT sp.id, sp.ten_san_pham, sp.gioi_tinh,
+                   sp.gia_ban, sp.dung_tich_ml, sp.so_luong, sp.mo_ta,
+                   th.ten_thuong_hieu,
+                   (
+                       SELECT ha.duong_dan_anh
+                       FROM public.hinh_anh_san_pham ha
+                       WHERE ha.san_pham_id = sp.id
+                       ORDER BY ha.anh_chinh DESC,
+                                ha.thu_tu_hien_thi ASC, ha.id ASC
+                       LIMIT 1
+                   ) AS image
+            FROM public.san_pham sp
+            JOIN public.thuong_hieu th
+                ON th.id = sp.thuong_hieu_id
+            WHERE sp.dang_kinh_doanh = TRUE
+              AND sp.so_luong > 0
+            ORDER BY sp.ngay_tao DESC, sp.id DESC
+            LIMIT 10
+        SQL;
+
+        // 2. Lấy 6 sản phẩm có số chai bán thành công cao nhất.
+        $bestSql = <<<'SQL'
+            SELECT sp.id, sp.ten_san_pham, sp.gioi_tinh,
+                   sp.gia_ban, sp.dung_tich_ml, sp.so_luong, sp.mo_ta,
+                   th.ten_thuong_hieu, sold.units_sold,
+                   (
+                       SELECT ha.duong_dan_anh
+                       FROM public.hinh_anh_san_pham ha
+                       WHERE ha.san_pham_id = sp.id
+                       ORDER BY ha.anh_chinh DESC,
+                                ha.thu_tu_hien_thi ASC, ha.id ASC
+                       LIMIT 1
+                   ) AS image
+            FROM (
+                SELECT ct.san_pham_id,
+                       SUM(ct.so_luong) AS units_sold
+                FROM public.chi_tiet_don_hang ct
+                JOIN public.don_hang dh
+                    ON dh.id = ct.don_hang_id
+                WHERE dh.trang_thai = 'DA_HOAN_THANH'
+                GROUP BY ct.san_pham_id
+            ) sold
+            JOIN public.san_pham sp
+                ON sp.id = sold.san_pham_id
+            JOIN public.thuong_hieu th
+                ON th.id = sp.thuong_hieu_id
+            WHERE sp.dang_kinh_doanh = TRUE
+              AND sp.so_luong > 0
+            ORDER BY sold.units_sold DESC,
+                     sp.ngay_tao DESC, sp.id DESC
+            LIMIT 6
+        SQL;
+
+        $newRows = $pdo->query($latestSql)
+            ->fetchAll(PDO::FETCH_ASSOC);
+        $bestRows = $pdo->query($bestSql)
+            ->fetchAll(PDO::FETCH_ASSOC);
+        $newArrivals = array_map('topazHomeCard', $newRows);
+        $bestSellers = array_map('topazHomeCard', $bestRows);
+        $hasSales = count($bestSellers) > 0;
+        echo json_encode([
+            'success' => true,
+            'data' => [
+                'best_sellers' => $bestSellers,
+                'new_arrivals' => $newArrivals,
+                'featured' => $hasSales
+                    ? $bestSellers
+                    : array_slice($newArrivals, 0, 6),
+                'featured_mode' => $hasSales
+                    ? 'best_seller'
+                    : 'newest'
+            ]
+        ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+    } catch (Throwable $e) {
+        error_log((string)$e);
+        http_response_code(500);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Không thể tải sản phẩm trang chủ'
+        ], JSON_UNESCAPED_UNICODE);
+    }
+}

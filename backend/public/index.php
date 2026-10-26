@@ -33,6 +33,7 @@ $allowedMethods = [
     '/admin/users/status' => ['POST'],
     '/admin/products/list' => ['GET'],
     '/api/products' => ['GET'],
+    '/api/home-products' => ['GET'],
     '/api/products/detail' => ['GET'],
     '/api/product-options' => ['GET'],
 
@@ -318,6 +319,26 @@ switch ($path) {
         ], JSON_UNESCAPED_UNICODE);
 
         break;
+
+    case '/api/home-products':
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+
+            handleHomeProducts($pdo);
+
+        } catch (Throwable $e) {
+            error_log((string)$e);
+
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
 
     case '/api/products':
         try {

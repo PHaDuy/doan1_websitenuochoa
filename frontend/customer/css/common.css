@@ -1460,3 +1460,117 @@ textarea.form-control { min-height: 110px; resize: vertical; }
         margin-top: -5px;
     }
 }
+
+/* Anh san pham that */
+#product-grid .product-image,
+#carousel-track .product-image {
+    object-fit: contain;
+    background: #f4f0e9;
+    padding: 8px;
+}
+
+/* Anh du phong */
+#product-grid .home-image-placeholder,
+#carousel-track .home-image-placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #97846c;
+    font-size: 13px;
+    text-align: center;
+}
+
+/* Ten san pham co the bam */
+#product-grid .product-info h3 a,
+#carousel-track .product-info h3 a {
+    color: inherit;
+    text-decoration: none;
+}
+
+#product-grid .product-info h3 a:hover,
+#carousel-track .product-info h3 a:hover {
+    color: var(--color-accent-dark);
+}
+
+/* Thong bao khi chua co san pham */
+.home-empty {
+    grid-column: 1 / -1;
+    width: 100%;
+    padding: 36px 20px;
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-md);
+    background: #fff;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+#carousel-track .home-empty {
+    flex: 0 0 100%;
+}
+
+/* Cac the san pham co cau truc cot */
+#products .product-card,
+#new .product-card {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+}
+
+/* Khu vuc thong tin tu gian de lap day the */
+#products .product-info,
+#new .product-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+/* Gia ban duoc day xuong cuoi */
+#products .product-price,
+#new .product-price {
+    margin-top: auto;
+    margin-bottom: 12px;
+}
+
+/* Nut them gio luon o vi tri cuoi */
+#products .add-to-cart,
+#new .add-to-cart {
+    width: 100%;
+    margin-top: 0;
+}
+
+/* Cac the trong carousel co cung chieu cao */
+#new .carousel-track {
+    align-items: stretch;
+}
+
+#new .carousel-track > .product-card {
+    display: flex;
+    flex-direction: column;
+    align-self: stretch;
+    height: auto;
+}
+
+/* Giu khu vuc anh khong bi co lai */
+#new .product-image-link {
+    flex-shrink: 0;
+}
+
+/* Phan thong tin chiem het khong gian con lai */
+#new .product-info {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+/* Gia luon nam cung vi tri gan cuoi the */
+#new .product-price {
+    margin-top: auto;
+    margin-bottom: 12px;
+}
+
+/* Tat ca nut Them vao gio nam ngang nhau */
+#new .add-to-cart {
+    width: 100%;
+    margin-top: 0;
+    flex-shrink: 0;
+}
