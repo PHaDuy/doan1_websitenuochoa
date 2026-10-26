@@ -187,10 +187,13 @@
     function renderProduct() {
         setText("detail-name", product.name);
         setText("crumb-product", product.name);
-        setText("detail-brand", product.brand);
         setText("detail-price", formatPrice(product.price));
+        const stock = Math.max(0, Number(product.stock) || 0);
+        setText(
+            "detail-stock",
+            stock > 0 ? `Còn: ${stock} sản phẩm` : "Hết hàng"
+        );
         setText("detail-size", product.size + "ml");
-
         setText(
             "detail-description-text",
             product.description || "Thông tin đang được cập nhật."

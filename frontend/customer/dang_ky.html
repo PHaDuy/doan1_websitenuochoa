@@ -9,37 +9,12 @@
     <link rel="stylesheet" href="css/auth.css">
     <script src="js/auth.js" defer></script>
 </head>
-<body class="auth-standalone">
+<body class="auth-standalone auth-register">
 
     <!-- 2. GIAO DIEN DANG KY -->
     <main id="main-content" class="auth-page">
         <div class="container">
             <div class="auth-layout">
-
-                <!-- GIOI THIEU TOPAZ -->
-                <section class="auth-showcase" aria-labelledby="showcase-title">
-                    <div class="auth-showcase-content">
-                        <p class="auth-eyebrow">JOIN TOPAZ PERFUMES</p>
-                        <h2 id="showcase-title">
-                            Hành trình hương thơm<br>
-                            bắt đầu từ bạn.
-                        </h2>
-                        <p>
-                            Tạo tài khoản TOPAZ để khám phá
-                            những bộ sưu tập nước hoa,
-                            tìm kiếm mùi hương yêu thích
-                            và trải nghiệm mua sắm thuận tiện.
-                        </p>
-                    </div>
-                    <img
-                        src="images/Topaz Logo.png"
-                        alt="Biểu tượng chai nước hoa TOPAZ"
-                        class="auth-showcase-logo"
-                    >
-                    <p class="auth-showcase-bottom">
-                        YOUR SCENT, YOUR SIGNATURE
-                    </p>
-                </section>
 
                 <!-- FORM DANG KY -->
                 <section class="auth-card" aria-labelledby="auth-title">
@@ -91,9 +66,7 @@
                                 aria-describedby="register-phone-hint register-phone-error"
                                 required
                             >
-                            <small class="form-hint" id="register-phone-hint">
-                                Chấp nhận số điện thoại Việt Nam dạng 0 hoặc +84.
-                            </small>
+                            
                             <p class="form-error" id="register-phone-error"
                                data-error="so_dien_thoai"></p>
                         </div>
@@ -141,7 +114,7 @@
                                 </button>
                             </div>
                             <small class="form-hint" id="register-password-hint">
-                                Mật khẩu phải có từ 8 đến 72 byte.
+                                Mật khẩu phải có từ 8 đến 72 ký tự.
                             </small>
                             <p class="form-error" id="register-password-error"
                                data-error="mat_khau"></p>

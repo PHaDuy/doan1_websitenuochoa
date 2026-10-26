@@ -140,14 +140,21 @@
     display: grid;
     place-items: center;
     position: relative;
-    min-height: 210px;
-    aspect-ratio: 4/4.6;
+    min-height: 0;
+    aspect-ratio: 1 / 1;
     margin: 7px;
     border-radius: 9px;
-    background: radial-gradient(circle at 55% 35%,#fff,#eee7dc 80%);
+    background: #ffffff;
     overflow: hidden;
 }
-.catalog-media img { width: 100%; height: 100%; object-fit: contain; }
+
+.catalog-media img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    background: #ffffff;
+}
 .catalog-bottle {
     position: relative;
     width: 42%;

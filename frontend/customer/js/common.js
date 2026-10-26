@@ -74,9 +74,13 @@
         const menu = NAV_ITEMS.map(function (item) {
             if (item.brands) {
                 const brandOptions = item.brands.map(function (name) {
+                    const brandUrl = "san_pham.html?brand=" +
+                        encodeURIComponent(name);
                     return `
                         <li>
-                            <span class="brand-option">${name}</span>
+                            <a class="brand-option" href="${brandUrl}">
+                                ${name}
+                            </a>
                         </li>
                     `;
                 }).join("");
