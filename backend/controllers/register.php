@@ -1,5 +1,5 @@
 <?php
-
+//Kiểm tra dữ liệu, băm mật khẩu, thêm tài khoản
 declare(strict_types=1);
 
 function handleRegister(PDO $pdo): void

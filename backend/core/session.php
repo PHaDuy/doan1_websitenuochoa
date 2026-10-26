@@ -1,5 +1,5 @@
 <?php
-
+//Khởi tạo và cấu hình PHP Session. nhận biết request thuộc cùng một phiên người dùng.
 declare(strict_types=1);
 
 if (session_status() !== PHP_SESSION_ACTIVE) {

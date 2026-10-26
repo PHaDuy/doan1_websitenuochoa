@@ -1,5 +1,5 @@
 <?php
-
+//Hủy dữ liệu phiên và cookie đăng nhập
 declare(strict_types=1);
 
 function handleLogout(): void

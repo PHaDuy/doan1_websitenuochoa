@@ -1,7 +1,7 @@
 <?php
 
 declare(strict_types=1);
-
+//Tạo và xác thực CSRF Token.
 // Tao va lay CSRF Token cua phien hien tai
 function csrfToken(): string
 {

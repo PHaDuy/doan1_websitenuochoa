@@ -1,5 +1,5 @@
 <?php
-
+//Xem, sửa hồ sơ và đổi mật khẩu
 declare(strict_types=1);
 
 // Lay thong tin ca nhan cua nguoi dung dang dang nhap

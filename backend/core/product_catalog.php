@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-
+//quản lý các danh mục tùy chọn dùng chung cho phần sản phẩm.
 function topazProductCatalog(): array
 {
     return [

@@ -1,5 +1,5 @@
 <?php
-
+//Tìm tài khoản, xác minh mật khẩu, tạo phiên đăng nhập
 declare(strict_types=1);
 
 function handleLogin(PDO $pdo): void

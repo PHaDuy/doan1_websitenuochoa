@@ -1,5 +1,5 @@
 <?php
-
+//Tiếp nhận URL ở PHP development server, phục vụ tài nguyên tĩnh hợp lệ hoặc chuyển yêu cầu sang index.php.
 declare(strict_types=1);
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';

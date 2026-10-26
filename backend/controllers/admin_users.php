@@ -1,5 +1,5 @@
 <?php
-
+//Danh sách, tìm kiếm, xem lịch sử, khóa/mở khóa khách hàng
 declare(strict_types=1);
 
 function handleAdminListUsers(PDO $pdo): void

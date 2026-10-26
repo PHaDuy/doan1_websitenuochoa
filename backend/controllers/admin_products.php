@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-
+//Thêm/sửa sản phẩm, tồn kho, ảnh và trạng thái kinh doanh
 function pmJson(int $status, string $message, mixed $data = null): never
 {
     http_response_code($status);

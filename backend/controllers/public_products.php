@@ -1,6 +1,6 @@
 <?php
 declare(strict_types=1);
-
+//Cung cấp dữ liệu sản phẩm cho frontend khách hàng
 function handlePublicProducts(PDO $pdo): void
 {
     header('Content-Type: application/json; charset=utf-8');
