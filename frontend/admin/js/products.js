@@ -9,6 +9,23 @@ document.addEventListener("DOMContentLoaded", () => {
     const table = $("pm-table-body");
     const panel = $("pm-form-panel");
     const imageContainer = $("pm-existing-images");
+    // Kiem tra co dang o trang them/sua rieng hay khong.
+    const isFormPage =
+        window.location.pathname === "/admin/product-form";
+
+    // Trang hien tai cua bang san pham.
+    const urlParams = new URLSearchParams(
+        window.location.search
+    );
+
+    let currentPage = Math.max(
+        1,
+        Number.parseInt(
+            urlParams.get("pm_page"),
+            10
+        ) || 1
+    );
+
 
     let csrfToken = null;
 
@@ -125,9 +142,101 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 
 
+    // TAO CAC NUT PHAN TRANG
+    function renderPagination(totalPages) {
+        const pagination = $("pm-pagination");
+
+        pagination.replaceChildren();
+        pagination.hidden = totalPages <= 1;
+
+        if (totalPages <= 1) return;
+
+        function addButton(
+            label,
+            page,
+            disabled = false,
+            active = false
+        ) {
+            const button = document.createElement("button");
+
+            button.type = "button";
+            button.textContent = label;
+            button.dataset.page = String(page);
+            button.disabled = disabled;
+
+            if (active) {
+                button.classList.add("is-active");
+                button.setAttribute("aria-current", "page");
+            }
+
+            pagination.appendChild(button);
+        }
+
+        // Nut trang truoc.
+        addButton(
+            "‹ Trước",
+            currentPage - 1,
+            currentPage <= 1
+        );
+
+        // Trang dau, trang cuoi va cac trang lan can.
+        const pages = new Set([1, totalPages]);
+
+        for (
+            let i = Math.max(1, currentPage - 2);
+            i <= Math.min(totalPages, currentPage + 2);
+            i++
+        ) {
+            pages.add(i);
+        }
+
+        let previous = 0;
+
+        [...pages].sort((a, b) => a - b)
+            .forEach(page => {
+
+                if (previous && page - previous > 1) {
+                    const dots = document.createElement("span");
+                    dots.className = "pm-dots";
+                    dots.textContent = "…";
+                    pagination.append(dots);
+                }
+
+                addButton(
+                    String(page),
+                    page,
+                    false,
+                    page === currentPage
+                );
+
+                previous = page;
+            });
+
+        // Nut trang sau.
+        addButton(
+            "Sau ›",
+            currentPage + 1,
+            currentPage >= totalPages
+        );
+    }
+
     // Hien thi bang danh sach san pham.
     async function loadList() {
-        const products = await api("/admin/products/list");
+
+        // Goi PostgreSQL voi so trang hien tai.
+        const data = await api(
+            "/admin/products/list?page=" + currentPage
+        );
+
+        // Backend tra ve danh sach va thong tin phan trang.
+        const products = data.products;
+
+        currentPage = Number(data.page);
+
+        // Hien thi nut trang.
+        renderPagination(Number(data.total_pages));
+
+
 
         if (!products.length) {
             table.innerHTML = `
@@ -191,6 +300,48 @@ document.addEventListener("DOMContentLoaded", () => {
         }).join("");
     }
 
+    // XU LY BAM NUT PHAN TRANG
+    $("pm-pagination").addEventListener("click", event => {
+
+        const button = event.target.closest(
+            "button[data-page]"
+        );
+
+        if (!button || button.disabled) return;
+
+        const page = Number(button.dataset.page);
+
+        if (!Number.isInteger(page) || page < 1) return;
+
+        // Cap nhat trang.
+        currentPage = page;
+
+        // Luu so trang tren URL.
+        const url = new URL(window.location.href);
+
+        url.searchParams.set(
+            "pm_page",
+            String(currentPage)
+        );
+
+        window.history.replaceState(
+            null,
+            "",
+            url.pathname + url.search + url.hash
+        );
+
+        // Lay du lieu cua trang moi.
+        loadList().catch(error => {
+            notify(error.message, true);
+        });
+
+        // Cuon len khu vuc danh sach.
+        $("pm-list-panel").scrollIntoView({
+            behavior: "smooth",
+            block: "start"
+        });
+    });
+
     // Mo form them moi.
     function openNew() {
         form.reset();
@@ -207,10 +358,26 @@ document.addEventListener("DOMContentLoaded", () => {
         });
     }
 
+    
+    // QUAY LAI DANH SACH SAN PHAM
     function closeForm() {
-        panel.hidden = true;
-        form.reset();
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const backPage = Math.max(
+            1,
+            Number.parseInt(
+                params.get("from_page"),
+                10
+            ) || 1
+        );
+
+        window.location.href =
+            "/admin?pm_page=" + backPage + "#san_pham";
     }
+
 
     // Hien thi anh da luu.
     function renderImages(images, id) {
@@ -313,7 +480,6 @@ document.addEventListener("DOMContentLoaded", () => {
             });
 
             await openEdit(productId);
-            await loadList();
 
             notify("Cập nhật ảnh thành công");
         } catch (error) {
@@ -333,7 +499,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
         try {
             if (button.dataset.action === "edit") {
-                await openEdit(id);
+
+                // Chuyen sang trang sua san pham rieng.
+                window.location.href =
+                    "/admin/product-form?id=" +
+                    encodeURIComponent(id) +
+                    "&from_page=" + currentPage;
+
+                return;
             }
 
             if (button.dataset.action === "status") {
@@ -370,9 +543,26 @@ document.addEventListener("DOMContentLoaded", () => {
                 body: new FormData(form)
             });
 
-            await loadList();
+            
+            // Nap lai danh muc va du lieu vua luu.
             await loadProductOptions();
             await openEdit(result.id);
+
+            // Sau khi them moi, URL chuyen sang trang sua.
+            // Giu nguyen from_page de quay ve dung trang.
+            const url = new URL(window.location.href);
+
+            url.searchParams.set(
+                "id",
+                String(result.id)
+            );
+
+            window.history.replaceState(
+                null,
+                "",
+                url.pathname + url.search
+            );
+
 
             $("pm-files").value = "";
 
@@ -384,7 +574,13 @@ document.addEventListener("DOMContentLoaded", () => {
         }
     });
 
-    $("pm-add").addEventListener("click", openNew);
+    // MO TRANG THEM SAN PHAM RIENG
+    $("pm-add").addEventListener("click", () => {
+
+        window.location.href =
+            "/admin/product-form?from_page=" + currentPage;
+    });
+
     $("pm-cancel").addEventListener("click", closeForm);
     $("pm-cancel-bottom").addEventListener("click", closeForm);
 
@@ -392,6 +588,63 @@ document.addEventListener("DOMContentLoaded", () => {
         loadList().catch(error => notify(error.message, true));
     });
 
-    Promise.all([loadProductOptions(), loadList()])
-        .catch(error => notify(error.message, true));
+    
+    // KHOI TAO TRANG QUAN LY SAN PHAM
+
+    if (isFormPage) {
+
+        // Che do trang them/sua san pham rieng.
+        document.body.classList.add("pm-form-mode");
+
+        // Khong hien danh sach san pham.
+        $("pm-list-panel").hidden = true;
+
+        // Khong hien nut Them san pham tren trang form.
+        $("pm-add").hidden = true;
+
+        // Hien thi bieu mau.
+        panel.hidden = false;
+
+        const params = new URLSearchParams(
+            window.location.search
+        );
+
+        const id = params.get("id");
+
+        // Thay tieu de cua trang.
+        const heading = section.querySelector(
+            ".pm-heading h2"
+        );
+
+        heading.textContent = id
+            ? "Chỉnh sửa sản phẩm"
+            : "Thêm sản phẩm";
+
+        // Nap danh muc truoc khi nap chi tiet san pham.
+        loadProductOptions()
+            .then(async () => {
+
+                if (id) {
+                    // Co ID: nap du lieu cu de sua.
+                    await openEdit(id);
+                } else {
+                    // Khong co ID: tao san pham moi.
+                    openNew();
+                }
+
+            })
+            .catch(error => {
+                notify(error.message, true);
+            });
+
+    } else {
+
+        // Che do danh sach san pham Admin.
+        panel.hidden = true;
+
+        loadList().catch(error => {
+            notify(error.message, true);
+        });
+    }
+
 });

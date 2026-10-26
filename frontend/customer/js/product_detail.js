@@ -244,11 +244,9 @@
             if (
                 window.Topaz &&
                 typeof window.Topaz.addToCart === "function"
-            ) {
-                window.Topaz.addToCart(
-                    product.name + " - " + product.size + "ml",
-                    quantity
-                );
+            ) {               
+            // Gui ID va so luong cua san pham dang xem.
+            window.Topaz.addToCart(product.id, quantity);
             } else {
                 alert("Chưa kết nối giỏ hàng demo.");
             }

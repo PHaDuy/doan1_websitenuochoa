@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Lịch sử và theo dõi đơn hàng TOPAZ Perfumes">
+
+    <title>Đơn hàng của tôi | TOPAZ Perfumes</title>
+
+    <!-- CSS -->
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/cart.css">
+    <link rel="stylesheet" href="css/orders.css">
+
+    <!-- JAVASCRIPT -->
+    <script src="js/common.js" defer></script>
+    <script src="js/account.js" defer></script>
+    <script src="js/orders.js" defer></script>
+</head>
+
+<body class="orders-page">
+
+    <!-- HEADER DUNG CHUNG -->
+    <div data-site-header></div>
+
+    <main id="main-content">
+
+        <!-- 1. BANNER DON HANG -->
+        <section class="cart-banner">
+            <div class="container">
+                <p class="cart-eyebrow">
+                    TOPAZ PERFUMES · MY ORDERS
+                </p>
+
+                <h1>Đơn hàng của tôi</h1>
+
+                
+            </div>
+        </section>
+
+        <!-- 2. LICH SU DON HANG -->
+        <section class="container orders-content"
+                 aria-label="Lịch sử đơn hàng">
+
+            <div class="orders-heading">
+                <div>
+                    <h2>Lịch sử đặt hàng</h2>
+                    
+                </div>
+
+                <!-- BO LOC TRANG THAI -->
+                <label for="orders-filter">
+                    Trạng thái
+
+                    <select id="orders-filter">
+                        <option value="">Tất cả</option>
+                        <option value="DANG_XU_LY">
+                            Đang xử lý
+                        </option>
+                        <option value="DANG_CHUAN_BI">
+                            Đang chuẩn bị
+                        </option>
+                        <option value="DANG_GIAO">
+                            Đang giao hàng
+                        </option>
+                        <option value="DA_HOAN_THANH">
+                            Đã hoàn thành
+                        </option>
+                        <option value="DA_HUY">
+                            Đã hủy
+                        </option>
+                        <option value="HOAN_HANG">
+                            Hoàn hàng
+                        </option>
+                    </select>
+                </label>
+            </div>
+
+            <!-- THONG BAO -->
+            <p id="orders-message"
+               class="orders-message"
+               role="status"
+               aria-live="polite"
+               hidden></p>
+
+            <!-- DANH SACH TU POSTGRESQL -->
+            <div id="orders-list" aria-live="polite"></div>
+
+            <!-- PHAN TRANG -->
+            <nav id="orders-pagination"
+                 class="orders-pagination"
+                 aria-label="Phân trang đơn hàng"></nav>
+
+            <a class="orders-back" href="san_pham.html">
+                ← Tiếp tục mua sắm
+            </a>
+        </section>
+    </main>
+
+    <!-- 3. HOP XEM CHI TIET DON -->
+    <dialog id="orders-modal"
+            class="orders-modal"
+            aria-label="Chi tiết đơn hàng">
+
+        <div class="orders-modal-top">
+            <h2>Chi tiết đơn hàng</h2>
+
+            <button id="orders-close"
+                    type="button"
+                    aria-label="Đóng chi tiết">
+                ✕
+            </button>
+        </div>
+
+        <div id="orders-detail"></div>
+    </dialog>
+
+</body>
+</html>

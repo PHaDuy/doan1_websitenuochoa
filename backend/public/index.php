@@ -11,6 +11,9 @@ require_once __DIR__ . '/../controllers/admin_users.php';
 require_once __DIR__ . '/../controllers/admin_products.php';
 require_once __DIR__ . '/../controllers/public_products.php';
 require_once __DIR__ . '/../core/product_catalog.php';
+require_once __DIR__ . '/../controllers/cart.php';
+require_once __DIR__ . '/../controllers/checkout.php';
+require_once __DIR__ . '/../controllers/orders.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
@@ -22,6 +25,7 @@ $allowedMethods = [
     '/auth-status' => ['GET'],
     '/health' => ['GET'],
     '/admin' => ['GET'],
+    '/admin/product-form' => ['GET'],
     '/register' => ['POST'],
     '/login' => ['POST'],
     '/logout' => ['POST'],
@@ -33,6 +37,8 @@ $allowedMethods = [
     '/admin/users/status' => ['POST'],
     '/admin/products/list' => ['GET'],
     '/api/products' => ['GET'],
+    '/api/catalog-products' => ['GET'],
+    '/api/catalog-options' => ['GET'],
     '/api/home-products' => ['GET'],
     '/api/products/detail' => ['GET'],
     '/api/product-options' => ['GET'],
@@ -43,6 +49,13 @@ $allowedMethods = [
     '/admin/products/status' => ['POST'],
     '/admin/products/cover' => ['POST'],
     '/admin/products/delete-image' => ['POST'],
+
+    '/api/cart' => ['GET', 'POST'],
+    '/api/checkout' => ['GET', 'POST'],
+
+    '/api/orders' => ['GET'],
+    '/api/orders/detail' => ['GET'],
+    '/api/orders/cancel' => ['POST'],
 ];
 if (
     isset($allowedMethods[$path]) &&
@@ -89,6 +102,7 @@ switch ($path) {
     
 
     case '/admin':
+    case '/admin/product-form':
         header('Content-Type: text/html; charset=utf-8');
         header('Cache-Control: private, no-store');
         try {
@@ -339,6 +353,40 @@ switch ($path) {
         }
         break;
 
+    case '/api/catalog-products':
+            try {
+                $pdo = require __DIR__ . '/../config/database.php';
+
+                handleCatalogProducts($pdo);
+            } catch (Throwable $e) {
+                error_log((string)$e);
+                http_response_code(500);
+                header('Content-Type: application/json; charset=utf-8');
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Lỗi máy chủ'
+                ], JSON_UNESCAPED_UNICODE);
+            }
+            break;
+
+        // API danh muc phuc vu bo loc.
+        case '/api/catalog-options':
+            try {
+                $pdo = require __DIR__ . '/../config/database.php';
+
+                handleCatalogOptions($pdo);
+            } catch (Throwable $e) {
+                error_log((string)$e);
+                http_response_code(500);
+                header('Content-Type: application/json; charset=utf-8');
+
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Lỗi máy chủ'
+                ], JSON_UNESCAPED_UNICODE);
+            }
+            break;
 
     case '/api/products':
         try {
@@ -397,6 +445,47 @@ switch ($path) {
         }
         break;
 
+        case '/api/cart':
+            try {
+                $pdo = require __DIR__ . '/../config/database.php';
+                // GET: Xem gio hang.
+                // POST: Them, doi so luong, xoa san pham.
+                handleCart($pdo);
+            } catch (Throwable $e) {
+                error_log((string) $e);
+                http_response_code(500);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Lỗi máy chủ giỏ hàng.'
+                ], JSON_UNESCAPED_UNICODE);
+            }
+            break;
+
+    case '/api/checkout':
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+            handleCheckout($pdo);
+        } catch (Throwable $e) {
+            error_log((string) $e);
+            checkoutJson(500, [
+                'success' => false,
+                'message' => 'Lỗi máy chủ thanh toán.'
+            ]);
+        }
+        break;
+
+    case '/api/orders':
+    case '/api/orders/detail':
+    case '/api/orders/cancel':
+        $pdo = require __DIR__ . '/../config/database.php';
+        $action = [
+            '/api/orders' => 'list',
+            '/api/orders/detail' => 'detail',
+            '/api/orders/cancel' => 'cancel'
+        ][$path];
+        handleOrders($pdo, $action);
+        break;
 
     default:
         http_response_code(404);

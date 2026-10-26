@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <!-- 1. THÔNG TIN TRANG -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Giỏ hàng của bạn tại TOPAZ Perfumes">
+    <title>Giỏ hàng | TOPAZ Perfumes</title>
+
+    <!-- 2. CSS -->
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/cart.css">
+
+    <!-- 3. JAVASCRIPT -->
+    <script src="js/common.js" defer></script>
+    <script src="js/account.js" defer></script>
+    <script src="js/cart.js" defer></script>
+</head>
+
+<body class="cart-page cart-standalone">
+
+    <!-- 4. HEADER DÙNG CHUNG -->
+    <main id="main-content">
+
+        <!-- 5. BANNER GIỎ HÀNG -->
+        <section class="cart-banner">
+            <div class="container">
+                <p class="cart-eyebrow">
+                    TOPAZ PERFUMES · MY SHOPPING BAG
+                </p>
+                <h1>Giỏ hàng của bạn</h1>
+                <p>
+                    Kiểm tra sản phẩm trước khi tiến hành đặt hàng.
+                </p>
+            </div>
+        </section>
+
+        <!-- 6. NỘI DUNG GIỎ HÀNG -->
+        <section class="container cart-content">
+
+            <!-- Thông báo kết quả thao tác -->
+            <p id="cart-message"
+               class="cart-message"
+               role="status"
+               aria-live="polite"
+               hidden>
+            </p>
+            <div class="cart-layout">
+
+                <!-- CỘT TRÁI: SẢN PHẨM -->
+                <section class="cart-panel"
+                         aria-labelledby="cart-list-title">
+                    <div class="cart-panel-header">
+                        <div>
+                            <h2 id="cart-list-title">
+                                Sản phẩm trong giỏ
+                            </h2>
+                            <p id="cart-item-count">
+                                Đang tải giỏ hàng...
+                            </p>
+                        </div>
+                       
+                    </div>
+
+                    <!-- JavaScript sẽ hiển thị sản phẩm tại đây -->
+                    <div id="cart-list"></div>
+
+                    <!-- Khi chưa có sản phẩm -->
+                    <div id="cart-empty"
+                         class="cart-empty"
+                         hidden>
+                        
+                        <h3>Giỏ hàng của bạn đang trống</h3>
+                        
+                        <a href="san_pham.html"
+                           class="button button-primary">
+                            Khám phá sản phẩm
+                        </a>
+                    </div>
+                </section>
+                <!-- CỘT PHẢI: TÓM TẮT GIỎ HÀNG -->
+                <aside class="cart-panel cart-summary"
+                       aria-labelledby="cart-summary-title">
+                    <h2 id="cart-summary-title">
+                        Tóm tắt đơn hàng
+                    </h2>
+                    <div class="cart-summary-line">
+                        <span>Số lượng sản phẩm</span>
+                        <strong id="summary-count">0</strong>
+                    </div>
+                    <div class="cart-summary-line">
+                        <span>Tạm tính</span>
+                        <strong id="summary-subtotal">0 ₫</strong>
+                    </div>
+                    <div class="cart-summary-line">
+                        <span>Phí giao hàng</span>
+                        <strong id="cart-fixed-shipping">30.000 ₫</strong>
+                    </div>
+                    
+                    <!-- TỔNG TIỀN HÀNG -->
+                    <div class="cart-summary-line">
+                        <span>Tổng tiền hàng</span>
+                        <strong id="summary-total">0 ₫</strong>
+                    </div>
+
+                    <!-- TỔNG THANH TOÁN ĐÃ BAO GỒM PHÍ GIAO HÀNG -->
+                    <div class="cart-summary-total">
+                        <span>Tổng thanh toán COD</span>
+                        <strong id="cart-grand-total">0 ₫</strong>
+                    </div>
+
+                    <!-- Sẽ kích hoạt khi làm trang thanh toán -->
+                    <button id="checkout-button"
+                            class="button button-primary cart-checkout"
+                            type="button"
+                            disabled>
+                        Tiến hành thanh toán
+                    </button>
+                   <!-- Chỉ hiện thông báo khi có sản phẩm không hợp lệ -->
+                    <p id="checkout-hint"
+                    class="cart-summary-note"
+                    hidden></p>
+
+                    <a href="san_pham.html"
+                       class="cart-summary-back">
+                        ← Tiếp tục mua sắm
+                    </a>
+                </aside>
+            </div>
+        </section>
+    </main>
+
+</body>
+</html>

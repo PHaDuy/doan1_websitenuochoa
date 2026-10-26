@@ -109,15 +109,11 @@ document.addEventListener("DOMContentLoaded", () => {
             "button button-outline add-to-cart",
             "Thêm vào giỏ"
         );
-
-        addButton.type = "button";
-
-        addButton.dataset.product =
-            product.name + " - " + product.size + "ml";
-
+        addButton.type = "button"; 
+        // Luu ID san pham de gui cho Backend.
+        addButton.dataset.productId = String(product.id);
         info.appendChild(addButton);
         card.appendChild(info);
-
         return card;
     }
 

@@ -245,3 +245,72 @@
         min-width: 800px;
     }
 }
+
+/* ==========================================
+   PHAN TRANG QUAN LY SAN PHAM ADMIN
+   ========================================== */
+
+.pm-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+.pm-pagination[hidden] {
+    display: none;
+}
+
+.pm-pagination button {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 13px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--admin-text);
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.pm-pagination button:hover:not(:disabled) {
+    background: var(--admin-accent-light);
+    border-color: var(--admin-accent);
+}
+
+.pm-pagination button.is-active {
+    background: var(--admin-accent);
+    border-color: var(--admin-accent);
+    color: #fff;
+}
+
+.pm-pagination button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.pm-pagination .pm-dots {
+    color: var(--admin-muted);
+    padding: 0 4px;
+}
+
+/* Khi dang o trang them/sua san pham rieng */
+.pm-form-mode .pm-form-panel {
+    margin-top: 0;
+}
+
+@media (max-width: 600px) {
+    .pm-pagination {
+        gap: 5px;
+    }
+
+    .pm-pagination button {
+        min-width: 34px;
+        height: 36px;
+        padding: 0 9px;
+        font-size: 12px;
+    }
+}

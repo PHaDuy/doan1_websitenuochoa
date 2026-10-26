@@ -353,3 +353,413 @@ function handleHomeProducts(PDO $pdo): void
         ], JSON_UNESCAPED_UNICODE);
     }
 }
+
+/**
+ * API danh sach san pham co phan trang.
+ * Moi trang toi da 16 san pham.
+ * Loc va sap xep tai PostgreSQL.
+ */
+function handleCatalogProducts(PDO $pdo): void
+{
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+
+    try {
+        // 1. THIET LAP PHAN TRANG
+        $perPage = 16;
+
+        $page = filter_var(
+            $_GET['page'] ?? '1',
+            FILTER_VALIDATE_INT,
+            ['options' => ['min_range' => 1]]
+        ) ?: 1;
+
+        $page = min($page, 100000);
+
+        $where = ['s.dang_kinh_doanh = TRUE'];
+        $values = [];
+
+        // 2. DOC CAC GIA TRI BO LOC
+        $getValues = static function (string $name): array {
+            $raw = $_GET[$name] ?? [];
+
+            if (!is_array($raw)) {
+                $raw = [$raw];
+            }
+
+            return array_slice(
+                array_values(
+                    array_unique(
+                        array_filter(
+                            array_map(
+                                static fn($v) =>
+                                    is_string($v) ? trim($v) : '',
+                                $raw
+                            ),
+                            static fn($v) => $v !== ''
+                        )
+                    )
+                ),
+                0,
+                30
+            );
+        };
+
+        // Them dieu kien SQL IN voi tham so an toan.
+        $addIn = static function (
+            string $column,
+            array $items
+        ) use (&$where, &$values): void {
+            if (!$items) {
+                return;
+            }
+
+            $marks = implode(
+                ',',
+                array_fill(0, count($items), '?')
+            );
+
+            $where[] = "$column IN ($marks)";
+
+            array_push($values, ...$items);
+        };
+
+        // 3. LOC GIOI TINH
+        $genders = $getValues('gender');
+
+        if (
+            !$genders &&
+            isset($_GET['cat']) &&
+            is_string($_GET['cat'])
+        ) {
+            $genders = [$_GET['cat']];
+        }
+
+        $genderMap = [
+            'nam' => 'Nam',
+            'nu' => 'Nữ',
+            'unisex' => 'Unisex'
+        ];
+
+        $genders = array_values(
+            array_unique(
+                array_filter(
+                    array_map(
+                        static fn($v) =>
+                            $genderMap[$v] ?? null,
+                        $genders
+                    )
+                )
+            )
+        );
+
+        $addIn('s.gioi_tinh', $genders);
+
+        // 4. THUONG HIEU, NONG DO, XUAT XU
+        $addIn(
+            't.ten_thuong_hieu',
+            $getValues('brand')
+        );
+
+        $addIn(
+            's.nong_do',
+            $getValues('concentration')
+        );
+
+        $addIn(
+            's.xuat_xu',
+            $getValues('origin')
+        );
+
+        // 5. MUA PHU HOP
+        $seasons = $getValues('seasons');
+
+        if ($seasons) {
+            $marks = implode(
+                ',',
+                array_fill(0, count($seasons), '?')
+            );
+
+            $where[] = "
+                EXISTS (
+                    SELECT 1
+                    FROM public.san_pham_mua sm
+                    JOIN public.mua m
+                        ON m.id = sm.mua_id
+                    WHERE sm.san_pham_id = s.id
+                      AND m.ten_mua IN ($marks)
+                )
+            ";
+
+            array_push($values, ...$seasons);
+        }
+
+        // 6. NOTE HUONG
+        $notes = $getValues('notes');
+
+        if ($notes) {
+            $marks = implode(
+                ',',
+                array_fill(0, count($notes), '?')
+            );
+
+            $where[] = "
+                EXISTS (
+                    SELECT 1
+                    FROM public.san_pham_note_huong n
+                    WHERE n.san_pham_id = s.id
+                      AND LOWER(TRIM(n.ten_note_huong))
+                          IN ($marks)
+                )
+            ";
+
+            array_push(
+                $values,
+                ...array_map(
+                    static fn($v) =>
+                        mb_strtolower(trim($v), 'UTF-8'),
+                    $notes
+                )
+            );
+        }
+
+        // 7. LOC GIA BAN
+        $ranges = [
+            'under-2' => '(s.gia_ban < 2000000)',
+            '2-4' =>
+                '(s.gia_ban >= 2000000 AND s.gia_ban < 4000000)',
+            '4-6' =>
+                '(s.gia_ban >= 4000000 AND s.gia_ban < 6000000)',
+            'over-6' => '(s.gia_ban >= 6000000)'
+        ];
+
+        $prices = array_intersect_key(
+            $ranges,
+            array_flip($getValues('price'))
+        );
+
+        if ($prices) {
+            $where[] = '(' . implode(' OR ', $prices) . ')';
+        }
+
+        // 8. TIM KIEM THEO TU KHOA
+        $q = trim((string)($_GET['q'] ?? ''));
+
+        if ($q !== '') {
+            $q = mb_substr($q, 0, 100, 'UTF-8');
+
+            $where[] = "
+                (
+                    s.ten_san_pham ILIKE ?
+                    OR t.ten_thuong_hieu ILIKE ?
+                    OR EXISTS (
+                        SELECT 1
+                        FROM public.san_pham_note_huong qn
+                        WHERE qn.san_pham_id = s.id
+                          AND qn.ten_note_huong ILIKE ?
+                    )
+                )
+            ";
+
+            array_push(
+                $values,
+                "%$q%",
+                "%$q%",
+                "%$q%"
+            );
+        }
+
+        // 9. CAU TRUC TRUY VAN CHUNG
+        $from = '
+            FROM public.san_pham s
+            JOIN public.thuong_hieu t
+                ON t.id = s.thuong_hieu_id
+            WHERE ' . implode(' AND ', $where);
+
+        // 10. DEM TONG SO SAN PHAM PHU HOP
+        $stmt = $pdo->prepare(
+            'SELECT COUNT(*)' . $from
+        );
+
+        $stmt->execute($values);
+
+        $total = (int)$stmt->fetchColumn();
+
+        $pages = max(
+            1,
+            (int)ceil($total / $perPage)
+        );
+
+        $page = min($page, $pages);
+
+        // 11. SAP XEP
+        $order = match ($_GET['sort'] ?? 'default') {
+            'price-asc' =>
+                's.gia_ban ASC, s.id DESC',
+            'price-desc' =>
+                's.gia_ban DESC, s.id DESC',
+            default =>
+                's.id DESC'
+        };
+
+        // 12. LAY SAN PHAM CUA TRANG HIEN TAI
+        $sql = <<<'SQL'
+            SELECT
+                s.id,
+                s.ten_san_pham,
+                s.gioi_tinh,
+                s.gia_ban,
+                s.nong_do,
+                s.xuat_xu,
+                t.ten_thuong_hieu,
+
+                (
+                    SELECT h.duong_dan_anh
+                    FROM public.hinh_anh_san_pham h
+                    WHERE h.san_pham_id = s.id
+                    ORDER BY
+                        h.anh_chinh DESC,
+                        h.thu_tu_hien_thi,
+                        h.id
+                    LIMIT 1
+                ) AS image
+        SQL;
+
+        $sql .= $from .
+            " ORDER BY $order LIMIT ? OFFSET ?";
+
+        $stmt = $pdo->prepare($sql);
+
+        foreach ($values as $i => $value) {
+            $stmt->bindValue(
+                $i + 1,
+                $value,
+                PDO::PARAM_STR
+            );
+        }
+
+        $stmt->bindValue(
+            count($values) + 1,
+            $perPage,
+            PDO::PARAM_INT
+        );
+
+        $stmt->bindValue(
+            count($values) + 2,
+            ($page - 1) * $perPage,
+            PDO::PARAM_INT
+        );
+
+        $stmt->execute();
+
+        // 13. CHUYEN DU LIEU SANG JSON
+        $products = [];
+
+        foreach (
+            $stmt->fetchAll(PDO::FETCH_ASSOC) as $row
+        ) {
+            $products[] = [
+                'id' => (int)$row['id'],
+                'name' => $row['ten_san_pham'],
+                'brand' => $row['ten_thuong_hieu'],
+
+                'gender' => match ($row['gioi_tinh']) {
+                    'Nam' => 'nam',
+                    'Nữ' => 'nu',
+                    default => 'unisex'
+                },
+
+                'price' => (float)$row['gia_ban'],
+                'image' => $row['image'] ?? '',
+                'color' => '#b79a67'
+            ];
+        }
+
+        echo json_encode([
+            'success' => true,
+            'data' => [
+                'products' => $products,
+                'total' => $total,
+                'page' => $page,
+                'pages' => $pages,
+                'per_page' => $perPage
+            ]
+        ], JSON_UNESCAPED_UNICODE |
+           JSON_INVALID_UTF8_SUBSTITUTE);
+
+    } catch (Throwable $e) {
+        error_log((string)$e);
+
+        http_response_code(500);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Không thể tải danh sách sản phẩm'
+        ], JSON_UNESCAPED_UNICODE);
+    }
+}
+
+/**
+ * Tra danh muc bo loc tren TOAN BO CSDL,
+ * khong chi lay tu 16 san pham cua trang dau.
+ */
+function handleCatalogOptions(PDO $pdo): void
+{
+    header('Content-Type: application/json; charset=utf-8');
+
+    try {
+        // Thuong hieu va xuat xu co dinh.
+        $options = topazProductCatalog();
+
+        // Note huong lay tu cac san pham dang ban.
+        $notes = $pdo->query("
+            SELECT DISTINCT n.ten_note_huong
+            FROM public.san_pham_note_huong n
+            JOIN public.san_pham s
+                ON s.id = n.san_pham_id
+            WHERE s.dang_kinh_doanh = TRUE
+            ORDER BY n.ten_note_huong
+        ")->fetchAll(PDO::FETCH_COLUMN);
+
+        // Chuan hoa de tranh trung note huong.
+        $normalized = [];
+
+        foreach ($notes as $note) {
+            $label = topazNormalizeNote((string)$note);
+
+            if ($label !== '') {
+                $normalized[
+                    mb_strtolower($label, 'UTF-8')
+                ] = $label;
+            }
+        }
+
+        $options['notes'] = array_values($normalized);
+
+        // Nong do lay tu san pham dang ban.
+        $options['concentrations'] = $pdo->query("
+            SELECT DISTINCT nong_do
+            FROM public.san_pham
+            WHERE dang_kinh_doanh = TRUE
+              AND nong_do IS NOT NULL
+              AND BTRIM(nong_do) <> ''
+            ORDER BY nong_do
+        ")->fetchAll(PDO::FETCH_COLUMN);
+
+        echo json_encode([
+            'success' => true,
+            'data' => $options
+        ], JSON_UNESCAPED_UNICODE |
+           JSON_INVALID_UTF8_SUBSTITUTE);
+
+    } catch (Throwable $e) {
+        error_log((string)$e);
+
+        http_response_code(500);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Không thể tải bộ lọc'
+        ], JSON_UNESCAPED_UNICODE);
+    }
+}

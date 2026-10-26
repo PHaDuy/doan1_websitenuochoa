@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="vi">
+
+<head>
+    <!-- 1. THONG TIN TRANG -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Thanh toán đơn hàng TOPAZ Perfumes">
+    <title>Thanh toán | TOPAZ Perfumes</title>
+
+    <!-- 2. CSS -->
+    <link rel="stylesheet" href="css/common.css">
+    <link rel="stylesheet" href="css/cart.css">
+    <link rel="stylesheet" href="css/checkout.css">
+
+    <!-- 3. JAVASCRIPT -->
+    <script src="js/common.js" defer></script>
+    <script src="js/account.js" defer></script>
+    <script src="js/checkout.js" defer></script>
+</head>
+
+<body class="checkout-page checkout-standalone">
+
+    <!-- 4. HEADER TOPAZ -->
+
+    <main id="main-content">
+
+        <!-- 5. BANNER THANH TOAN -->
+        <section class="cart-banner">
+            <div class="container">
+                <p class="cart-eyebrow">
+                    TOPAZ PERFUMES · CHECKOUT
+                </p>
+
+                <h1>Thanh toán</h1>
+
+                <p>
+                    Hoàn tất thông tin để đặt hàng tại TOPAZ.
+                </p>
+            </div>
+        </section>
+
+        <section class="container cart-content checkout-section">
+
+            <!-- 6. THONG BAO LOI -->
+            <p id="checkout-message"
+               class="cart-message"
+               role="alert"
+               hidden>
+            </p>
+
+            <!-- 7. GIAO DIEN THANH TOAN -->
+            <div id="checkout-main" class="checkout-grid">
+
+                <!-- COT TRAI: THONG TIN NHAN HANG -->
+                <section class="cart-panel checkout-delivery">
+
+                    <h2>Thông tin nhận hàng</h2>
+
+                    <p class="checkout-description">
+                        Vui lòng kiểm tra thông tin trước khi đặt hàng.
+                    </p>
+
+                    <form id="checkout-form">
+
+                        
+                        <!-- 1. HO TEN NGUOI NHAN -->
+                        <div class="checkout-field">
+                            <label for="receiver-name">
+                                Họ và tên người nhận
+                                <span class="required">*</span>
+                            </label>
+                            <input
+                                id="receiver-name"
+                                name="name"
+                                type="text"
+                                minlength="2"
+                                maxlength="50"
+                                autocomplete="name"
+                                placeholder="Nhập họ và tên"
+                                required
+                            >
+                        </div>
+
+                        <!-- 2. SO DIEN THOAI -->
+                        <div class="checkout-field">
+                            <label for="receiver-phone">
+                                Số điện thoại nhận hàng
+                                <span class="required">*</span>
+                            </label>
+                            <input
+                                id="receiver-phone"
+                                name="phone"
+                                type="tel"
+                                inputmode="numeric"
+                                pattern="0[0-9]{9,11}"
+                                minlength="10"
+                                maxlength="12"
+                                autocomplete="tel"
+                                placeholder="Nhập số điện thoại"
+                                required
+                            >
+                        </div>
+
+                        <!-- 3. EMAIL KHONG BAT BUOC -->
+                        <div class="checkout-field">
+                            <label for="receiver-email">
+                                Email (không bắt buộc)
+                            </label>
+                            <input
+                                id="receiver-email"
+                                name="email"
+                                type="email"
+                                maxlength="100"
+                                autocomplete="email"
+                                placeholder="example@gmail.com"
+                            >
+                        </div>
+
+                        <!-- 4. TINH THANH VA PHUONG XA -->
+                        <div class="checkout-location-row">
+
+                            <div class="checkout-field">
+                                <label for="receiver-province">
+                                    Tỉnh / Thành phố
+                                    <span class="required">*</span>
+                                </label>
+
+                                <input
+                                    id="receiver-province"
+                                    name="province"
+                                    type="text"
+                                    list="province-options"
+                                    placeholder="Chọn tỉnh/thành phố"
+                                    autocomplete="off"
+                                    maxlength="100"
+                                    required
+                                >
+
+                                <datalist id="province-options"></datalist>
+                            </div>
+
+                            <div class="checkout-field">
+                                <label for="receiver-ward">
+                                    Phường / Xã
+                                    <span class="required">*</span>
+                                </label>
+
+                                <input
+                                    id="receiver-ward"
+                                    name="ward"
+                                    type="text"
+                                    list="ward-options"
+                                    placeholder="Chọn phường/xã"
+                                    autocomplete="off"
+                                    maxlength="100"
+                                    disabled
+                                    required
+                                >
+
+                                <datalist id="ward-options"></datalist>
+                            </div>
+
+                        </div>
+
+                        <!-- 5. DIA CHI CHI TIET -->
+                        <div class="checkout-field">
+                            <label for="receiver-street">
+                                Địa chỉ giao hàng chi tiết
+                                <span class="required">*</span>
+                            </label>
+
+                            <textarea
+                                id="receiver-street"
+                                name="street"
+                                rows="2"
+                                minlength="5"
+                                maxlength="200"
+                                placeholder="Số nhà, tên đường, tên ấp hoặc khu vực"
+                                required
+                            ></textarea>
+                        </div>
+
+                        <!-- 6. GHI CHU DON HANG -->
+                        <div class="checkout-field">
+                            <label for="receiver-note">
+                                Ghi chú đơn hàng (không bắt buộc)
+                            </label>
+
+                            <textarea
+                                id="receiver-note"
+                                name="note"
+                                rows="3"
+                                maxlength="500"
+                                placeholder="Ví dụ: Gọi điện trước khi giao hàng"
+                            ></textarea>
+                        </div>
+
+                        <!-- PHUONG THUC THANH TOAN -->
+                        <div class="checkout-payment">
+
+                            <h2>Phương thức thanh toán</h2>
+
+                            <div class="checkout-cod">
+                                <span class="checkout-radio"
+                                      aria-hidden="true"></span>
+
+                                <div>
+                                    <strong>
+                                        Thanh toán khi nhận hàng (COD)
+                                    </strong>
+
+                                    <p>
+                                        Thanh toán cho nhân viên giao hàng
+                                        khi nhận sản phẩm.
+                                    </p>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </form>
+
+                </section>
+
+                <!-- COT PHAI: TOM TAT DON HANG -->
+                <aside class="cart-panel checkout-summary">
+
+                    <h2>Đơn hàng của bạn</h2>
+
+                    <!-- SAN PHAM SE DUOC JS HIEN THI -->
+                    <div id="checkout-products"
+                         aria-live="polite">
+                        Đang tải đơn hàng...
+                    </div>
+
+                    <div class="checkout-divider"></div>
+
+                    <div class="checkout-row">
+                        <span>Số lượng</span>
+                        <strong id="checkout-quantity">0</strong>
+                    </div>
+
+                    <div class="checkout-row">
+                        <span>Tạm tính</span>
+                        <strong id="checkout-subtotal">0 ₫</strong>
+                    </div>
+
+                    <div class="checkout-row">
+                        <span>Phí giao hàng</span>
+                        <strong id="checkout-shipping">0 ₫</strong>
+                    </div>
+
+                    <div class="checkout-total">
+                        <span>Tổng thanh toán COD</span>
+                        <strong id="checkout-total">0 ₫</strong>
+                    </div>
+
+                    <!-- NUT DAT HANG THUOC FORM BEN TRAI -->
+                    <button
+                        id="checkout-submit"
+                        form="checkout-form"
+                        type="submit"
+                        class="button button-primary checkout-button"
+                        disabled
+                    >
+                        Xác nhận đặt hàng
+                    </button>
+
+                    <p class="checkout-note">
+                        Đơn hàng sẽ được ghi nhận sau khi bạn xác nhận.
+                    </p>
+
+                    <a class="checkout-back" href="gio_hang.html">
+                        ← Quay lại giỏ hàng
+                    </a>
+
+                </aside>
+
+            </div>
+
+            <!-- 8. THONG BAO DAT HANG THANH CONG -->
+            <section id="checkout-success"
+                     class="cart-panel checkout-success"
+                     hidden>
+
+                <div class="checkout-success-icon"
+                     aria-hidden="true">
+                    ✓
+                </div>
+
+                <h2>Đặt hàng thành công!</h2>
+
+                <p>
+                    Cảm ơn bạn đã mua sắm tại TOPAZ Perfumes.
+                </p>
+
+                <p>
+                    Mã đơn hàng:
+                    <strong id="success-code"></strong>
+                </p>
+
+                <p>
+                    Tổng tiền COD:
+                    <strong id="success-total"></strong>
+                </p>
+
+                <p>
+                    Đơn hàng đang chờ xử lý.
+                    Bạn sẽ thanh toán khi nhận hàng.
+                </p>
+
+                <!-- CHUYEN DEN TRANG THEO DOI DON HANG -->
+                <a href="don_hang.html"
+                class="button button-primary">
+                    Xem đơn hàng của tôi
+                </a>
+
+                <a href="index.html"
+                   class="button button-primary">
+                    Quay về trang chủ
+                </a>
+            </section>
+
+        </section>
+
+    </main>
+
+</body>
+</html>

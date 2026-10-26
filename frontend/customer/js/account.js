@@ -54,12 +54,29 @@ document.addEventListener("DOMContentLoaded", async function () {
     profileLink.className = "account-profile-link";
     profileLink.textContent = "Hồ sơ của tôi";
 
+    // Nut chuyen den trang lich su va theo doi don hang.
+    const ordersLink = document.createElement("a");
+    ordersLink.href = "don_hang.html";
+    ordersLink.className = "account-profile-link account-menu-center";
+    ordersLink.textContent = "Đơn hàng";
+
     // Nút đăng xuất giữ nguyên chức năng cũ
     const logoutButton = document.createElement("button");
     logoutButton.type = "button";
     logoutButton.className = "account-logout";
     logoutButton.textContent = "Đăng xuất";
-    menu.append(greeting, role, profileLink, logoutButton);
+    
+    // Hien thi thong tin chung cho moi tai khoan.
+    menu.append(greeting, role, profileLink);
+
+    // Chi khach hang moi duoc hien nut Don hang.
+    if (user.vai_tro === "CUSTOMER") {
+        menu.append(ordersLink);
+    }
+
+    // Nut Dang xuat hien thi cho ca CUSTOMER va ADMIN.
+    menu.append(logoutButton);
+
     actions.appendChild(menu);
     const profileItem = Array.from(menu.querySelectorAll("a, button"))
         .find(item => item.textContent.trim() === "Hồ sơ của tôi");

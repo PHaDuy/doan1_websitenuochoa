@@ -1,7 +1,15 @@
 "use strict";
 /* TOPAZ - Danh sach, tim kiem, loc va sap xep san pham. */
 (function () {
+    // Danh sach san pham cua trang hien tai.
     let PRODUCTS = [];
+
+    // Quan ly yeu cau API.
+    let currentRequest = 0;
+
+    // Tong san pham va tong so trang do PostgreSQL tra ve.
+    let totalProducts = 0;
+    let totalPages = 1;
     const LABELS = {
         gender:"Giới tính",brand:"Thương hiệu",price:"Giá bán",
         seasons:"Mùa thích hợp",notes:"Note hương",
@@ -34,8 +42,14 @@
         selected.gender.add(params.get("cat"));
     }
     const state = {
-        query:params.get("q")||"",
-        sort:params.get("sort")||"default"
+        query: params.get("q") || "",
+        sort: params.get("sort") || "default",
+
+        // Lay so trang tu URL, mac dinh la trang 1.
+        page: Math.max(
+            1,
+            parseInt(params.get("page"), 10) || 1
+        )
     };
     const grid=document.getElementById("products-grid");
     const filters=document.getElementById("catalog-filters");
@@ -225,7 +239,7 @@
                         <button
                             type="button"
                             class="catalog-cart-btn add-to-cart"
-                            data-product="${esc(product.name)}"
+                            data-product-id="${Number(product.id)}"
                             aria-label="Thêm ${esc(product.name)} vào giỏ">
                             🛒
                         </button>
@@ -296,168 +310,379 @@
             selected[key].forEach(value=>p.append(key,value));
         }
         if (state.sort!=="default") p.set("sort",state.sort);
+        // Ghi so trang len URL khi khong phai trang 1.
+        if (state.page > 1) {
+            p.set("page", String(state.page));
+        }
         history.replaceState(null,"",
             location.pathname+(p.size?"?"+p.toString():"")+location.hash);
     }
 
+    // HIEN THI SAN PHAM CUA TRANG HIEN TAI
     function render() {
-        const result=PRODUCTS.filter(matches);
-        if (state.sort==="price-desc") {
-            result.sort((a,b)=>b.price-a.price||a.id-b.id);
-        }
-        if (state.sort==="price-asc") {
-            result.sort((a,b)=>a.price-b.price||a.id-b.id);
-        }
-        grid.innerHTML=result.map(card).join("");
-        document.getElementById("products-count").textContent=
-            `Hiển thị ${result.length} sản phẩm`;
-        document.getElementById("catalog-empty").hidden=result.length>0;
+
+        // Backend da loc va chia trang.
+        // Chi render danh sach PostgreSQL tra ve.
+        grid.innerHTML = PRODUCTS.map(card).join("");
+        document.getElementById("products-count").textContent =
+            `Hiển thị ${PRODUCTS.length}/${totalProducts} sản phẩm`;
+        document.getElementById("catalog-empty").hidden =
+            totalProducts > 0;
         updateTitle();
         renderChips();
+        renderPages();
     }
 
+    // TAO THANH PHAN TRANG
+    function renderPages() {
+        const nav = document.getElementById(
+            "catalog-pagination"
+        );
+        nav.replaceChildren();
+
+        // Chi co mot trang thi khong hien phan trang.
+        nav.hidden = totalPages <= 1;
+
+        if (totalPages <= 1) return;
+
+        // Ham tao nut chuyen trang.
+        function makeButton(
+            text,
+            page,
+            disabled = false,
+            active = false
+        ) {
+            const button = document.createElement("button");
+            button.type = "button";
+            button.textContent = text;
+            button.disabled = disabled;
+            button.dataset.page = String(page);
+            if (active) {
+                button.classList.add("is-active");
+                button.setAttribute("aria-current", "page");
+            }
+            nav.append(button);
+        }
+
+        // Nut quay ve trang truoc.
+        makeButton(
+            "‹ Trước",
+            state.page - 1,
+            state.page === 1
+        );
+
+        // Trang dau, trang cuoi va cac trang gan trang hien tai.
+        const numbers = new Set([1, totalPages]);
+
+        for (
+            let i = Math.max(1, state.page - 2);
+            i <= Math.min(totalPages, state.page + 2);
+            i++
+        ) {
+            numbers.add(i);
+        }
+
+        let previous = 0;
+
+        for (
+            const number of [...numbers].sort((a, b) => a - b)
+        ) {
+            if (previous && number - previous > 1) {
+                const dots = document.createElement("span");
+                dots.textContent = "…";
+                dots.className = "catalog-page-dots";
+                nav.append(dots);
+            }
+
+            makeButton(
+                String(number),
+                number,
+                false,
+                number === state.page
+            );
+
+            previous = number;
+        }
+
+        // Nut chuyen sang trang tiep theo.
+        makeButton(
+            "Sau ›",
+            state.page + 1,
+            state.page === totalPages
+        );
+    }
+
+    // XU LY KHI KHACH BAM CHUYEN TRANG
+    document.getElementById("catalog-pagination")
+        .addEventListener("click", event => {
+
+            const btn = event.target.closest(
+                "button[data-page]"
+            );
+
+            if (!btn || btn.disabled) return;
+
+            // Cap nhat so trang moi.
+            state.page = Number(btn.dataset.page);
+
+            // Cap nhat URL.
+            updateUrl();
+
+            // Tai san pham cua trang moi tu PostgreSQL.
+            refresh();
+
+            // Cuon len dau khu vuc san pham.
+            document.querySelector(".catalog-toolbar")
+                .scrollIntoView({
+                    behavior: "smooth",
+                    block: "start"
+                });
+        });
+
+    
+    // XOA TOAN BO BO LOC
     function resetFilters() {
-        Object.values(selected).forEach(set=>set.clear());
-        state.query="";
-        state.sort="default";
-        sorter.value="default";
-        const input=document.getElementById("search-input");
-        if (input) input.value="";
+        Object.values(selected).forEach(set => set.clear());
+
+        state.query = "";
+        state.sort = "default";
+        state.page = 1;
+
+        sorter.value = "default";
+
+        const input = document.getElementById("search-input");
+        if (input) input.value = "";
+
         renderFilters();
         updateUrl();
-        render();
+        refresh();
     }
 
-    filters.addEventListener("change",event=>{
-        const input=event.target.closest("input[data-filter]");
+    // KHACH CHON GIOI TINH, THUONG HIEU, MUA...
+    filters.addEventListener("change", event => {
+        const input = event.target.closest(
+            "input[data-filter]"
+        );
+
         if (!input) return;
-        const set=selected[input.dataset.filter];
-        if (input.checked) set.add(input.value);
-        else set.delete(input.value);
-        updateUrl();
-        render();
-    });
 
-    document.getElementById("active-filters").addEventListener("click",event=>{
-        const button=event.target.closest("button[data-remove]");
-        if (!button) return;
-        if (button.dataset.remove==="q") {
-            state.query="";
-            const input=document.getElementById("search-input");
-            if (input) input.value="";
+        const set = selected[input.dataset.filter];
+
+        if (input.checked) {
+            set.add(input.value);
         } else {
-            selected[button.dataset.remove].delete(button.dataset.value);
+            set.delete(input.value);
         }
-        renderFilters();
+
+        // Moi khi thay doi bo loc, quay ve trang 1.
+        state.page = 1;
+
         updateUrl();
-        render();
+        refresh();
     });
 
-    sorter.addEventListener("change",()=>{
-        state.sort=sorter.value;
-        updateUrl();
-        render();
-    });
-    document.getElementById("clear-filters").addEventListener("click",resetFilters);
-    document.getElementById("empty-reset").addEventListener("click",resetFilters);
+    // KHACH XOA MOT BO LOC DANG CHON
+    document.getElementById("active-filters")
+        .addEventListener("click", event => {
 
-    const toggle=document.getElementById("toggle-filters");
-    toggle.addEventListener("click",()=>{
-        const open=document.getElementById("catalog-sidebar")
+            const button = event.target.closest(
+                "button[data-remove]"
+            );
+
+            if (!button) return;
+
+            if (button.dataset.remove === "q") {
+                state.query = "";
+
+                const input = document.getElementById(
+                    "search-input"
+                );
+
+                if (input) input.value = "";
+            } else {
+                selected[button.dataset.remove].delete(
+                    button.dataset.value
+                );
+            }
+
+            state.page = 1;
+
+            renderFilters();
+            updateUrl();
+            refresh();
+        });
+
+    // KHACH DOI CACH SAP XEP GIA
+    sorter.addEventListener("change", () => {
+        state.sort = sorter.value;
+        state.page = 1;
+
+        updateUrl();
+        refresh();
+    });
+
+    // NUT XOA TAT CA
+    document.getElementById("clear-filters")
+        .addEventListener("click", resetFilters);
+
+    document.getElementById("empty-reset")
+        .addEventListener("click", resetFilters);
+
+    // BO LOC TREN DIEN THOAI
+    const toggle = document.getElementById("toggle-filters");
+
+    toggle.addEventListener("click", () => {
+        const open = document.getElementById("catalog-sidebar")
             .classList.toggle("is-open");
-        toggle.setAttribute("aria-expanded",String(open));
+
+        toggle.setAttribute(
+            "aria-expanded",
+            String(open)
+        );
     });
 
-    document.addEventListener("topaz:search",event=>{
+    // NHAN SU KIEN TIM KIEM TU THANH HEADER
+    document.addEventListener("topaz:search", event => {
         event.preventDefault();
-        state.query=event.detail.query.trim();
+
+        state.query = event.detail.query.trim();
+        state.page = 1;
+
         updateUrl();
-        render();
+        refresh();
     });
 
-    async function loadProducts() {
-        document.getElementById("products-count").textContent =
-        "Đang tải sản phẩm từ hệ thống...";
+    
+    // 1. LAY DANH MUC BO LOC TU POSTGRESQL
+    async function loadOptions() {
+        const response = await fetch(
+            "/api/catalog-options",
+            { cache: "no-store" }
+        );
 
-        // Lấy dữ liệu sản phẩm và danh mục song song.
-        const [productsResponse, optionsResponse] = await Promise.all([
-            fetch("/api/products", {
-                cache: "no-store"
-            }),
+        if (!response.ok) {
+            throw new Error("Không tải được danh mục lọc.");
+        }
 
-            fetch("/api/product-options", {
-                cache: "no-store"
-            })
-        ]);
+        const json = await response.json();
+        const data = json.data;
 
-        if (!productsResponse.ok) {
+        if (
+            !json.success ||
+            !Array.isArray(data?.brands) ||
+            !Array.isArray(data?.origins) ||
+            !Array.isArray(data?.notes) ||
+            !Array.isArray(data?.concentrations)
+        ) {
             throw new Error(
-                "API sản phẩm trả HTTP " + productsResponse.status
+                "Dữ liệu danh mục không hợp lệ."
             );
         }
 
-        if (!optionsResponse.ok) {
-            throw new Error(
-                "API danh mục trả HTTP " + optionsResponse.status
-            );
-        }
+        // Danh muc khong phu thuoc trang 1, 2, 3...
+        OPTIONS.brand = data.brands.map(toOption);
+        OPTIONS.origin = data.origins.map(toOption);
 
-        const productsResult = await productsResponse.json();
-        const optionsResult = await optionsResponse.json();
+        // Note huong da duoc chuan hoa, tranh trung.
+        OPTIONS.notes = [
+            ...new Set(data.notes.map(noteLabel))
+        ].map(toOption);
 
-        if (
-            !productsResult.success ||
-            !Array.isArray(productsResult.data)
-        ) {
-            throw new Error("Dữ liệu sản phẩm không hợp lệ");
-        }
+        OPTIONS.concentration =
+            data.concentrations.map(toOption);
 
-        if (
-            !optionsResult.success ||
-            !Array.isArray(optionsResult.data?.brands) ||
-            !Array.isArray(optionsResult.data?.origins)
-        ) {
-            throw new Error("Dữ liệu danh mục không hợp lệ");
-        }
-
-        // Sản phẩm thật từ PostgreSQL.
-        PRODUCTS = productsResult.data;
-
-        // Danh mục cố định, không phụ thuộc sản phẩm.
-        OPTIONS.brand = optionsResult.data.brands.map(toOption);
-        OPTIONS.origin = optionsResult.data.origins.map(toOption);
-
-        // Các danh mục còn lại lấy từ sản phẩm thực tế.
-        OPTIONS.notes = unique("notes");
-        OPTIONS.concentration = unique("concentration");
-
-        // Chuẩn hóa những note cũ đang lưu trên URL.
         selected.notes = new Set(
             [...selected.notes].map(noteLabel)
         );
 
-        // Loại bỏ điều kiện lọc không còn hợp lệ.
         removeInvalidFilters();
 
-        // Cập nhật URL và giao diện.
-        updateUrl();
         renderFilters();
+        updateUrl();
+    }
+
+    // 2. TAI DANH SACH SAN PHAM CO PHAN TRANG
+    async function loadProducts() {
+        const request = ++currentRequest;
+
+        document.getElementById("products-count")
+            .textContent = "Đang tải...";
+
+        // Luu tat ca bo loc va so trang tren URL.
+        const query = new URLSearchParams(location.search);
+
+        query.set("page", String(state.page));
+
+        const response = await fetch(
+            "/api/catalog-products?" + query.toString(),
+            { cache: "no-store" }
+        );
+
+        if (!response.ok) {
+            throw new Error(
+                "API trả HTTP " + response.status
+            );
+        }
+
+        const json = await response.json();
+
+        if (
+            !json.success ||
+            !Array.isArray(json.data?.products)
+        ) {
+            throw new Error(
+                json.message ||
+                "Dữ liệu sản phẩm không hợp lệ."
+            );
+        }
+
+        // Bo qua du lieu cua yeu cau cu khi loc qua nhanh.
+        if (request !== currentRequest) return;
+
+        // Backend chi tra ve toi da 16 san pham.
+        PRODUCTS = json.data.products;
+
+        // Nhan thong tin phan trang.
+        totalProducts = Number(json.data.total);
+        totalPages = Number(json.data.pages);
+        state.page = Number(json.data.page);
+
+        updateUrl();
         render();
     }
 
-    loadProducts().catch(error => {
-        console.error("TOPAZ products:", error);
-        document.getElementById("products-count").textContent =
-            "Không thể tải sản phẩm";
+    // 3. HIEN THI THONG BAO KHI API BI LOI
+    function showError(error) {
+        console.error("TOPAZ catalog:", error);
+
+        document.getElementById("products-count")
+            .textContent = "Không thể tải sản phẩm";
+
         grid.replaceChildren();
+
+        document.getElementById("catalog-pagination")
+            .replaceChildren();
+
         const empty = document.getElementById("catalog-empty");
+
         empty.hidden = false;
 
         empty.querySelector("h2").textContent =
             "Lỗi tải dữ liệu sản phẩm";
 
         empty.querySelector("p").textContent =
-            "Không thể kết nối API. Hãy kiểm tra PHP server và /api/products.";
-    });
+            "Vui lòng kiểm tra PHP server và /api/catalog-products.";
+    }
+
+    // 4. TAI LAI SAN PHAM KHI THAY DOI BO LOC
+    function refresh() {
+        loadProducts().catch(showError);
+    }
+
+    // 5. KHOI DONG TRANG
+    // Tai danh muc truoc, sau do tai trang san pham.
+    loadOptions()
+        .then(refresh)
+        .catch(showError);
 
 })();

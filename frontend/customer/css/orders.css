@@ -1,0 +1,261 @@
+/* TOPAZ - LICH SU VA THEO DOI DON HANG */
+
+.orders-content {
+    padding-top: 40px;
+    padding-bottom: 80px;
+}
+
+.orders-heading {
+    display: flex;
+    align-items: end;
+    justify-content: space-between;
+    gap: 20px;
+    margin-bottom: 22px;
+}
+
+.orders-heading h2 {
+    font-size: 30px;
+    margin-bottom: 5px;
+}
+
+.orders-heading p {
+    font-size: 14px;
+    color: var(--color-muted);
+    margin: 0;
+}
+
+.orders-heading label {
+    display: grid;
+    gap: 5px;
+    font-size: 13px;
+    color: var(--color-muted);
+}
+
+.orders-heading select {
+    min-width: 190px;
+    padding: 9px;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    background: #fff;
+}
+
+/* THE DON HANG */
+
+.orders-card {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 22px 25px;
+    margin-bottom: 14px;
+    box-shadow: var(--shadow-card);
+}
+
+.orders-card-head,
+.orders-meta,
+.orders-actions,
+.orders-pagination,
+.orders-modal-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 13px;
+}
+
+.orders-code {
+    font-size: 17px;
+    overflow-wrap: anywhere;
+}
+
+.orders-meta {
+    margin: 15px 0;
+    color: var(--color-muted);
+    font-size: 14px;
+}
+
+.orders-price,
+.orders-final-total {
+    color: var(--color-accent-dark);
+    font-weight: 700;
+    font-size: 18px;
+}
+
+.orders-actions {
+    justify-content: flex-end;
+}
+
+/* TRANG THAI DON */
+
+.orders-status {
+    display: inline-block;
+    padding: 5px 11px;
+    font-weight: 700;
+    font-size: 12px;
+    border-radius: 100px;
+    background: #f4eee4;
+    color: #7d623b;
+}
+
+.orders-status[data-status="DA_HOAN_THANH"] {
+    background: #e5f4ec;
+    color: #22724b;
+}
+
+.orders-status[data-status="DA_HUY"],
+.orders-status[data-status="HOAN_HANG"] {
+    background: #fff0ed;
+    color: #a13c35;
+}
+
+/* CAC NUT CHUC NANG */
+
+.orders-btn {
+    padding: 9px 15px;
+    border: 1px solid #d2bea0;
+    border-radius: 7px;
+    background: #fff;
+    color: #6b502e;
+    font-weight: 600;
+}
+
+.orders-btn:hover:not(:disabled) {
+    background: #f8f1e6;
+}
+
+.orders-danger {
+    border-color: #ebc9c5;
+    color: #a13c35;
+}
+
+.orders-btn:disabled {
+    opacity: .45;
+}
+
+.orders-pagination {
+    justify-content: center;
+    margin: 24px 0;
+}
+
+.orders-message,
+.orders-empty,
+.orders-loading {
+    padding: 18px;
+    border-radius: 8px;
+    background: #eaf7ed;
+    color: #256d48;
+}
+
+.orders-message.is-error,
+.orders-error {
+    background: #fff1ee;
+    color: #a13c35;
+}
+
+.orders-empty,
+.orders-loading {
+    background: #fff;
+    color: var(--color-muted);
+    text-align: center;
+}
+
+.orders-back {
+    display: inline-block;
+    margin-top: 15px;
+    color: var(--color-accent-dark);
+}
+
+/* HOP CHI TIET DON HANG */
+
+.orders-modal {
+    border: 1px solid var(--color-border);
+    border-radius: 14px;
+    padding: 26px;
+    width: min(680px, 94vw);
+    max-height: 85vh;
+    background: #fff;
+    color: var(--color-text);
+    box-shadow: 0 18px 65px #0003;
+}
+
+.orders-modal::backdrop {
+    background: #16120db3;
+}
+
+.orders-modal-top {
+    margin-bottom: 19px;
+    border-bottom: 1px solid var(--color-border);
+    padding-bottom: 12px;
+}
+
+.orders-modal-top h2 {
+    margin: 0;
+}
+
+.orders-modal-top button {
+    border: 0;
+    background: transparent;
+    font-size: 20px;
+}
+
+.orders-modal h3 {
+    margin-top: 20px;
+}
+
+.orders-modal p {
+    margin-bottom: 9px;
+    overflow-wrap: anywhere;
+}
+
+.orders-items,
+.orders-timeline {
+    padding-left: 23px;
+}
+
+.orders-items li,
+.orders-timeline li {
+    padding: 5px 0;
+    overflow-wrap: anywhere;
+}
+
+/* GIAO DIEN DIEN THOAI */
+
+@media (max-width: 650px) {
+    .orders-heading {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .orders-meta {
+        align-items: start;
+        flex-direction: column;
+    }
+
+    .orders-card {
+        padding: 18px;
+    }
+}
+.orders-products-preview {
+    margin: 12px 0 16px;
+    padding: 12px 14px;
+    background: #fcfaf6;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+}
+
+.orders-products-title {
+    margin: 0 0 8px;
+    font-weight: 700;
+    color: var(--color-text);
+    font-size: 14px;
+}
+
+.orders-products-list {
+    margin: 0;
+    padding-left: 18px;
+    color: var(--color-muted);
+}
+
+.orders-products-list li {
+    margin-bottom: 5px;
+    line-height: 1.5;
+}

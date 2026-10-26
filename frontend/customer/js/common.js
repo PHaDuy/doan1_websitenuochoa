@@ -7,7 +7,6 @@
 (function () {
     // 1. CẤU HÌNH CHUNG
 
-    const CART_KEY = "topaz_cart_v1";
     const SEARCH_PAGE = "san_pham.html";
     const BRAND_NAMES = [
         "Armaf",
@@ -394,178 +393,178 @@
         setTimeout(removeToast, 3200);
     }
 
-    // 8. GIỎ HÀNG DEMO
-    // Kiểm tra Session thật trên PHP trước khi mua hàng.
-    async function requireLoginForPurchase() {
-        let status;
-        try {
-            const response = await fetch("/auth-status", {
-                method: "GET",
-                credentials: "same-origin",
-                cache: "no-store",
-                headers: {
-                    Accept: "application/json"
-                }
-            });
-            if (!response.ok) {
-                throw new Error("Không kiểm tra được Session.");
-            }
-            status = await response.json();
-        } catch (error) {
-            console.error("TOPAZ authentication:", error);
-            showToast(
-                "Không thể xác minh đăng nhập. Vui lòng thử lại.",
-                "error"
-            );
-            return false;
+// 8. GIO HANG THAT - POSTGRESQL
+// Luu so luong tam thoi de hien thi tren Header.
+// Du lieu chinh thuc van duoc lay tu Backend.
+let cartItemCount = 0;
+
+// 8.1. KIEM TRA DANG NHAP
+async function requireLoginForPurchase() {
+    try {
+        const response = await fetch("/auth-status", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+        if (!response.ok) {
+            throw new Error("Không kiểm tra được phiên đăng nhập.");
         }
-        // Chỉ cho phép thao tác khi Session hợp lệ.
-        if (status.authenticated === true && status.user) {
+        const status = await response.json();
+        if (status.authenticated && status.user) {
             return true;
         }
-        // Chưa đăng nhập thì chuyển đến trang đăng nhập.
-        alert("Vui lòng đăng nhập để sử dụng chức năng mua hàng.");
+        alert("Vui lòng đăng nhập để tiếp tục mua hàng.");
         window.location.assign("dang_nhap.html");
+        return false;
+    } catch (error) {
+        showToast(error.message, "error");
+        return false;
+    }
+}
+
+// 8.2. LAY SO LUONG SAN PHAM TRONG GIO
+function cartTotal() {
+    return cartItemCount;
+}
+
+// 8.3. CAP NHAT SO LUONG GIO HANG TREN HEADER
+async function updateCartCount() {
+    const badge = document.getElementById("cart-count");
+    if (!badge) return;
+    badge.textContent = "0";
+    cartItemCount = 0;
+
+    try {
+        const response = await fetch("/api/cart", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+
+        // Khach chua dang nhap se co gio bang 0.
+        if (response.status === 401) return;
+        if (!response.ok) {
+            throw new Error("Không tải được giỏ hàng.");
+        }
+        const result = await response.json();
+        if (result.success && result.data) {
+            cartItemCount = Number(result.data.count) || 0;
+            badge.textContent = String(cartItemCount);
+        }
+    } catch (error) {
+        console.warn("TOPAZ CART:", error);
+    }
+}
+
+// 8.4. THEM SAN PHAM VAO POSTGRESQL
+async function addToCart(productId, quantity = 1) {
+    const id = Number(productId);
+    const qty = Number(quantity);
+
+    // Khong su dung ten san pham lam khoa.
+    if (
+        !Number.isSafeInteger(id) ||
+        id <= 0 ||
+        !Number.isInteger(qty) ||
+        qty < 1 ||
+        qty > 99
+    ) {
+        showToast("Sản phẩm hoặc số lượng không hợp lệ.", "error");
         return false;
     }
 
-    function readCart() {
-        try {
-            const data = JSON.parse(
-                localStorage.getItem(CART_KEY)
-            );
-            if (data && typeof data === "object" && !Array.isArray(data)) {
-                return data;
-            }
-            return {};
-        } catch (error) {
-            return {};
+    // Kiem tra dang nhap.
+    const authenticated = await requireLoginForPurchase();
+    if (!authenticated) return false;
+    try {
+        // Lay CSRF token.
+        const csrfResponse = await fetch("/csrf-token", {
+            credentials: "same-origin",
+            cache: "no-store"
+        });
+        if (!csrfResponse.ok) {
+            throw new Error("Không lấy được CSRF token.");
         }
-    }
-    function cartTotal() {
-        const cart = readCart();
-        return Object.values(cart).reduce(function (total, quantity) {
-            const amount = Number(quantity);
-            return total + (
-                Number.isFinite(amount) && amount > 0
-                    ? amount
-                    : 0
-            );
-        }, 0);
-    }
-    
-    // Cập nhật số lượng giỏ theo trạng thái đăng nhập.
-    async function updateCartCount() {
-        const count = document.getElementById("cart-count");
-        if (!count) return;
-        // Mặc định không hiển thị giỏ khi chưa xác thực.
-        count.textContent = "0";
-        try {
-            const response = await fetch("/auth-status", {
-                method: "GET",
-                credentials: "same-origin",
-                cache: "no-store",
-                headers: {
-                    Accept: "application/json"
-                }
-            });
-            if (!response.ok) return;
-            const status = await response.json();
-            if (status.authenticated === true && status.user) {
-                count.textContent = String(cartTotal());
-            }
-        } catch (error) {
-            console.warn(
-                "TOPAZ: Không thể cập nhật số lượng giỏ hàng."
+        const csrf = await csrfResponse.json();
+
+        // Gui san pham len PHP.
+        const response = await fetch("/api/cart", {
+            method: "POST",
+            credentials: "same-origin",
+            headers: {
+                "Content-Type": "application/json",
+                "X-CSRF-Token": csrf.csrf_token
+            },
+            body: JSON.stringify({
+                action: "add",
+                product_id: id,
+                quantity: qty
+            })
+        });
+
+        if (response.status === 401) {
+            window.location.assign("dang_nhap.html");
+            return false;
+        }
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result?.success) {
+            throw new Error(
+                result?.message || "Không thể thêm vào giỏ hàng."
             );
         }
-    }
 
-    
-    async function addToCart(productName, quantity = 1) {
-
-        // 1. Kiểm tra Session trước khi thêm giỏ.
-        const authenticated = await requireLoginForPurchase();
-        if (!authenticated) {
-            return;
+        // Cap nhat so luong that tu Backend.
+        cartItemCount = Number(result.data.count) || 0;
+        const badge = document.getElementById("cart-count");
+        if (badge) {
+            badge.textContent = String(cartItemCount);
         }
-
-        // 2. Kiểm tra thông tin sản phẩm và số lượng.
-        const qty = Number(quantity);
-        if (
-            !productName ||
-            !Number.isInteger(qty) ||
-            qty < 1 ||
-            qty > 99
-        ) {
-            showToast(
-                "Sản phẩm hoặc số lượng không hợp lệ.",
-                "error"
-            );
-            return;
-        }
-
-        // 3. Cập nhật giỏ hàng demo.
-        const cart = readCart();
-        cart[productName] =
-            (Number(cart[productName]) || 0) + qty;
-        try {
-            localStorage.setItem(
-                CART_KEY,
-                JSON.stringify(cart)
-            );
-        } catch (error) {
-            showToast(
-                "Không thể lưu giỏ hàng demo.",
-                "error"
-            );
-            return;
-        }
-
-        // 4. Cập nhật số lượng trên Header.
-        updateCartCount();
-
-        // 5. Hiển thị kết quả.
         showToast(
-            "Đã thêm " + qty + " sản phẩm " +
-            productName + " vào giỏ hàng demo.",
+            `Đã thêm ${qty} sản phẩm vào giỏ hàng.`,
             "success"
         );
+        return true;
+    } catch (error) {
+        console.error("TOPAZ ADD CART:", error);
+        showToast(error.message, "error");
+        return false;
     }
+}
 
-    function initCart() {
-        const cartButton = document.getElementById("cart-button");
-        if (cartButton) {
-           cartButton.addEventListener("click", async function () {
-            // Chưa đăng nhập thì không được mở giỏ hàng.
+// 8.5. KET NOI CAC NUT GIO HANG TREN WEBSITE
+function initCart() {
+
+    // NUT GIO HANG TREN HEADER
+    const cartButton = document.getElementById("cart-button");
+    if (cartButton) {
+        cartButton.addEventListener("click", async () => {
             const authenticated = await requireLoginForPurchase();
-            if (!authenticated) {
-                return;
-            }
-            showToast(
-                "Giỏ hàng hiện đang ở chế độ demo.",
-                "info"
-                );
-            });
-        }
-        document.addEventListener("click", function (event) {
-            const button = event.target.closest(".add-to-cart");
-            if (button) {
-                addToCart(button.dataset.product);
-            }
-        });
-        window.addEventListener("storage", function (event) {
+            if (!authenticated) return;
 
-            if (event.key === CART_KEY) {
-                updateCartCount();
-            }
+            // Mo trang gio hang rieng.
+            window.location.assign("gio_hang.html");
         });
-        updateCartCount();
     }
 
-    // ========================================
+    // CAC NUT THEM GIO TREN DANH SACH SAN PHAM.
+    document.addEventListener("click", async event => {
+        const button = event.target.closest(".add-to-cart");
+        if (!button || button.disabled) return;
+
+        // ID do Frontend nhan tu API san pham.
+        const productId = button.dataset.productId;
+        button.disabled = true;
+        try {
+            await addToCart(productId, 1);
+        } finally {
+            button.disabled = false;
+        }
+    });
+
+    // Cap nhat gio khi quay lai tab hoac trang.
+    window.addEventListener("pageshow", updateCartCount);
+    updateCartCount();
+}
+
     // 9. XỬ LÝ TÌM KIẾM
-    // ========================================
 
     function initSearch() {
 
@@ -849,8 +848,8 @@
         toast: showToast,
         addToCart: addToCart,
         cartTotal: cartTotal,
+        updateCartCount: updateCartCount,
         requireLoginForPurchase: requireLoginForPurchase
     };
-
 
 })();

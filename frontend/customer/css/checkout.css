@@ -1,0 +1,295 @@
+/* TOPAZ PERFUMES - THANH TOAN COD */
+/* 1. BO CUC HAI COT */
+.checkout-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.55fr) minmax(300px, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+
+.checkout-delivery h2,
+.checkout-summary h2 {
+    font-size: 26px;
+    margin-bottom: 13px;
+}
+
+.checkout-description {
+    color: var(--color-muted);
+    font-size: 13px;
+    margin-bottom: 26px;
+}
+
+/* 2. FORM THONG TIN NHAN HANG */
+.checkout-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.checkout-field label {
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.checkout-field .required {
+    color: #a13c35;
+}
+
+.checkout-field input,
+.checkout-field textarea {
+    width: 100%;
+    padding: 13px 15px;
+    border: 1px solid var(--color-border);
+    border-radius: 7px;
+    background: #fff;
+    color: var(--color-text);
+    font-size: 14px;
+}
+
+.checkout-field textarea {
+    resize: vertical;
+    min-height: 90px;
+}
+
+.checkout-field input:focus,
+.checkout-field textarea:focus {
+    border-color: var(--color-accent);
+    outline: 2px solid rgba(183, 154, 103, .18);
+}
+
+/* 3. PHUONG THUC THANH TOAN */
+.checkout-payment {
+    margin-top: 30px;
+    padding-top: 24px;
+    border-top: 1px solid var(--color-border);
+}
+
+.checkout-cod {
+    display: flex;
+    align-items: flex-start;
+    gap: 15px;
+    padding: 20px;
+    border: 1px solid var(--color-accent);
+    border-radius: 9px;
+    background: #faf7f0;
+}
+
+.checkout-radio {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    border: 5px solid var(--color-accent-dark);
+    border-radius: 50%;
+    background: #fff;
+    margin-top: 3px;
+}
+
+.checkout-cod strong {
+    font-size: 14px;
+}
+
+.checkout-cod p {
+    font-size: 12px;
+    color: var(--color-muted);
+    margin: 7px 0 0;
+}
+
+/* 4. TOM TAT DON HANG */
+.checkout-summary {
+    position: sticky;
+    top: 20px;
+}
+
+.checkout-summary h2 {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--color-border);
+}
+
+.checkout-product {
+    display: flex;
+    justify-content: space-between;
+    align-items: start;
+    gap: 18px;
+    padding: 13px 0;
+    font-size: 13px;
+}
+
+.checkout-product-text {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.checkout-product-text strong {
+    font-weight: 600;
+    line-height: 1.4;
+}
+
+.checkout-product-text small {
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.checkout-product > strong {
+    white-space: nowrap;
+    color: var(--color-accent-dark);
+}
+
+.checkout-divider {
+    height: 1px;
+    background: var(--color-border);
+    margin: 18px 0;
+}
+
+.checkout-row,
+.checkout-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+}
+
+.checkout-row {
+    padding: 10px 0;
+    font-size: 14px;
+}
+
+.checkout-total {
+    border-top: 1px solid var(--color-border);
+    margin-top: 15px;
+    padding-top: 23px;
+    font-weight: 700;
+}
+
+.checkout-total strong {
+    color: var(--color-accent-dark);
+    font-size: 21px;
+    white-space: nowrap;
+}
+
+.checkout-button {
+    width: 100%;
+    margin-top: 26px;
+}
+
+.checkout-note {
+    color: var(--color-muted);
+    text-align: center;
+    font-size: 12px;
+    margin: 13px 0 18px;
+}
+
+.checkout-back {
+    display: block;
+    color: var(--color-accent-dark);
+    font-size: 13px;
+    text-align: center;
+}
+
+.checkout-back:hover {
+    text-decoration: underline;
+}
+
+/* 5. DAT HANG THANH CONG */
+.checkout-success {
+    max-width: 640px;
+    margin: 0 auto;
+    text-align: center;
+    padding: 55px 35px;
+}
+
+.checkout-success-icon {
+    display: grid;
+    place-items: center;
+    margin: 0 auto 22px;
+    width: 64px;
+    height: 64px;
+    border-radius: 50%;
+    background: #e9f6ec;
+    color: #2e7654;
+    font-size: 30px;
+}
+
+.checkout-success h2 {
+    font-size: 30px;
+}
+
+.checkout-success p {
+    color: var(--color-muted);
+    font-size: 14px;
+    margin: 13px 0;
+}
+
+.checkout-success .button {
+    margin-top: 24px;
+}
+
+/* 6. RESPONSIVE */
+@media (max-width: 900px) {
+    .checkout-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .checkout-summary {
+        position: static;
+    }
+}
+
+@media (max-width: 600px) {
+    .checkout-delivery h2,
+    .checkout-summary h2 {
+        font-size: 23px;
+    }
+
+    .checkout-product {
+        flex-wrap: wrap;
+    }
+
+    .checkout-success {
+        padding: 35px 18px;
+    }
+}
+
+/* TRANG THANH TOAN DOC LAP */
+
+body.checkout-standalone {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+body.checkout-standalone main {
+    flex: 1;
+}
+
+/* TINH THANH - PHUONG XA */
+
+.checkout-location-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+}
+
+.checkout-location-row .checkout-field {
+    min-width: 0;
+}
+
+.checkout-field input:disabled {
+    background: #f4f1eb;
+    color: #81776b;
+    cursor: not-allowed;
+}
+
+.checkout-field input:focus-visible,
+.checkout-field textarea:focus-visible {
+    outline: 2px solid rgba(183, 154, 103, 0.25);
+    border-color: var(--color-accent);
+}
+
+@media (max-width: 600px) {
+    .checkout-location-row {
+        grid-template-columns: 1fr;
+        gap: 0;
+    }
+}

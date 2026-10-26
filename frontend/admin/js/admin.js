@@ -135,6 +135,17 @@ document.addEventListener("DOMContentLoaded", function () {
 
             const selectedPage = link.dataset.page;
             if (!Object.hasOwn(PAGE_TITLES, selectedPage)) return;
+            // Neu dang o trang form rieng,
+            // chuyen ve Dashboard khi chon menu khac.
+            if (
+                window.location.pathname ===
+                "/admin/product-form"
+            ) {
+                window.location.href =
+                    "/admin#" + selectedPage;
+                return;
+            }
+
 
             showPage(selectedPage);
 
@@ -143,12 +154,26 @@ document.addEventListener("DOMContentLoaded", function () {
             }
         });
     });
-
-    // 6. XU LY NUT BACK / FORWARD CUA TRINH DUYET
+    
+    // DONG BO TRANG ADMIN THEO URL
     function syncPageFromURL() {
-        const pageName = window.location.hash.slice(1) || "dashboard";
+
+        // Trang them/sua san pham rieng.
+        if (
+            window.location.pathname ===
+            "/admin/product-form"
+        ) {
+            showPage("san_pham");
+            return;
+        }
+
+        // Cac trang Admin thong thuong.
+        const pageName =
+            window.location.hash.slice(1) || "dashboard";
+
         showPage(pageName);
     }
+
 
     window.addEventListener("popstate", syncPageFromURL);
     window.addEventListener("hashchange", syncPageFromURL);

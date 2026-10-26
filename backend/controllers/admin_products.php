@@ -476,12 +476,47 @@ function handleAdminProducts(PDO $pdo, string $action): void
             requireValidCsrfToken();
         }
 
-        // Lay danh sach san pham.
+        
+        // DANH SACH SAN PHAM - PHAN TRANG 15 SP/TRANG
         if ($action === 'list') {
+
+            // So san pham moi trang.
+            $perPage = 15;
+
+            // Lay so trang tu URL.
+            $page = filter_var(
+                $_GET['page'] ?? 1,
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1]]
+            ) ?: 1;
+
+            // Dem toan bo san pham, ke ca san pham da an.
+            $total = (int) $pdo->query("
+                SELECT COUNT(*)
+                FROM public.san_pham
+            ")->fetchColumn();
+
+            // Tinh tong so trang.
+            $totalPages = max(
+                1,
+                (int) ceil($total / $perPage)
+            );
+
+            // Khong cho vuot qua trang cuoi.
+            $page = min($page, $totalPages);
+
+            // Vi tri bat dau lay du lieu.
+            $offset = ($page - 1) * $perPage;
+
+            // Truy van danh sach san pham.
             $sql = "
                 SELECT
-                    s.id, s.ten_san_pham, s.dung_tich_ml,
-                    s.gia_ban, s.so_luong, s.dang_kinh_doanh,
+                    s.id,
+                    s.ten_san_pham,
+                    s.dung_tich_ml,
+                    s.gia_ban,
+                    s.so_luong,
+                    s.dang_kinh_doanh,
                     t.ten_thuong_hieu,
                     (
                         SELECT h.duong_dan_anh
@@ -497,15 +532,39 @@ function handleAdminProducts(PDO $pdo, string $action): void
                 JOIN public.thuong_hieu t
                     ON t.id = s.thuong_hieu_id
                 ORDER BY s.id DESC
-                LIMIT 100
+                LIMIT :limit OFFSET :offset
             ";
 
-            pmJson(
-                200,
-                'Danh sách sản phẩm',
-                $pdo->query($sql)->fetchAll()
+            $stmt = $pdo->prepare($sql);
+
+            $stmt->bindValue(
+                ':limit',
+                $perPage,
+                PDO::PARAM_INT
             );
+
+            $stmt->bindValue(
+                ':offset',
+                $offset,
+                PDO::PARAM_INT
+            );
+
+            $stmt->execute();
+
+            // Danh sach cua trang hien tai.
+            $products = $stmt->fetchAll(
+                PDO::FETCH_ASSOC
+            );
+
+            pmJson(200, 'Danh sách sản phẩm', [
+                'products' => $products,
+                'total' => $total,
+                'page' => $page,
+                'total_pages' => $totalPages,
+                'per_page' => $perPage
+            ]);
         }
+
 
         // Danh sach thuong hieu de goi y nhap.
         if ($action === 'catalogs') {

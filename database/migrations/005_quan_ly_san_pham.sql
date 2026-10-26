@@ -18,4 +18,3 @@ VALUES
     ('Đông')
 ON CONFLICT (ten_mua) DO NOTHING;
 COMMIT;
-
