@@ -332,43 +332,156 @@
         });
     }
 
-    // 7. THÔNG BÁO DÙNG CHUNG
+    // 7. THONG BAO TOAST DUNG CHUNG CHO TOPAZ
+    function showToast(message, type = "info", options = {}) {
+        const titles = {
+            success: "Thành công!",
+            error: "Có lỗi xảy ra",
+            warning: "Lưu ý",
+            info: "Thông báo"
+        };
 
-    function showToast(message, type = "info") {
-        const validTypes = ["success", "error", "warning", "info"];
-        if (!validTypes.includes(type)) {
-            type = "info";
-        }
+        const icons = {
+            success: "✓",
+            error: "!",
+            warning: "!",
+            info: "i"
+        };
+
+        if (!titles[type]) type = "info";
+
+        // Tao container neu chua ton tai.
         let container = document.querySelector(".toast-container");
+
         if (!container) {
             container = document.createElement("div");
             container.className = "toast-container";
-            container.setAttribute("role", "status");
             container.setAttribute("aria-live", "polite");
             document.body.appendChild(container);
         }
+
+        // Khong de qua nhieu thong bao chen len nhau.
+        if (container.children.length >= 3) {
+            container.firstElementChild.remove();
+        }
+
         const toast = document.createElement("div");
         toast.className = `toast toast--${type}`;
-        const text = document.createElement("span");
-        text.className = "toast-text";
-        text.textContent = message;
+        toast.setAttribute("role", "status");
+
+        const icon = document.createElement("span");
+        icon.className = "toast-icon";
+        icon.textContent = icons[type];
+        icon.setAttribute("aria-hidden", "true");
+
+        const content = document.createElement("div");
+        content.className = "toast-content";
+
+        const title = document.createElement("strong");
+        title.className = "toast-title";
+        title.textContent = options.title || titles[type];
+
+        const description = document.createElement("p");
+        description.className = "toast-text";
+        description.textContent = message;
+
+        content.append(title, description);
+
+        // Nut xem gio hang neu thong bao co hanh dong.
+        if (options.actionHref && options.actionLabel) {
+            const action = document.createElement("a");
+            action.className = "toast-action";
+            action.href = options.actionHref;
+            action.textContent = options.actionLabel + " →";
+
+            content.appendChild(action);
+        }
+
         const close = document.createElement("button");
         close.type = "button";
         close.className = "toast-close";
         close.textContent = "×";
         close.setAttribute("aria-label", "Đóng thông báo");
-        function removeToast() {
-            if (toast.isConnected) {
-                toast.remove();
-            }
-        }
-        close.addEventListener("click", removeToast);
-        toast.appendChild(text);
-        toast.appendChild(close);
-        container.appendChild(toast);
-        setTimeout(removeToast, 3200);
-    }
 
+        let timer;
+
+        function dismiss() {
+            clearTimeout(timer);
+            toast.remove();
+        }
+
+        close.addEventListener("click", dismiss);
+
+        toast.append(icon, content, close);
+        container.appendChild(toast);
+
+        timer = setTimeout(dismiss, 4500);
+    }
+// HOP THOAI XAC NHAN DUNG CHUNG
+function confirmAction(options = {}) {
+    return new Promise(resolve => {
+        const dialog = document.createElement("dialog");
+        dialog.className = "topaz-confirm";
+
+        const header = document.createElement("div");
+        header.className = "topaz-confirm-header";
+
+        const icon = document.createElement("span");
+        icon.className = "topaz-confirm-icon";
+        icon.textContent = "!";
+        icon.setAttribute("aria-hidden", "true");
+
+        const title = document.createElement("h2");
+        title.textContent = options.title || "Xác nhận thao tác";
+
+        header.append(icon, title);
+
+        const description = document.createElement("p");
+        description.className = "topaz-confirm-description";
+        description.textContent =
+            options.message || "Bạn có chắc chắn muốn tiếp tục?";
+
+        const actions = document.createElement("div");
+        actions.className = "topaz-confirm-actions";
+
+        const cancel = document.createElement("button");
+        cancel.type = "button";
+        cancel.className = "topaz-confirm-cancel";
+        cancel.textContent = options.cancelText || "Giữ lại";
+
+        const confirm = document.createElement("button");
+        confirm.type = "button";
+        confirm.className = "topaz-confirm-submit";
+        confirm.textContent = options.confirmText || "Xác nhận";
+
+        actions.append(cancel, confirm);
+        dialog.append(header, description, actions);
+        document.body.appendChild(dialog);
+
+        let finished = false;
+
+        function finish(accepted) {
+            if (finished) return;
+            finished = true;
+
+            dialog.close();
+            dialog.remove();
+            resolve(accepted);
+        }
+
+        cancel.addEventListener("click", () => finish(false));
+        confirm.addEventListener("click", () => finish(true));
+
+        // Nhan Escape cung co nghia la khong dong y.
+        dialog.addEventListener("cancel", event => {
+            event.preventDefault();
+            finish(false);
+        });
+
+        dialog.showModal();
+        cancel.focus();
+    });
+}
 // 8. GIO HANG THAT - POSTGRESQL
 // Luu so luong tam thoi de hien thi tren Header.
 // Du lieu chinh thuc van duoc lay tu Backend.
@@ -495,7 +608,10 @@ async function addToCart(productId, quantity = 1) {
         }
         showToast(
             `Đã thêm ${qty} sản phẩm vào giỏ hàng.`,
-            "success"
+            "success",
+            {
+                title: "Đã thêm vào giỏ hàng!",
+            }
         );
         return true;
     } catch (error) {
@@ -871,6 +987,7 @@ function initCart() {
     // Các chức năng dùng chung cho toàn bộ Customer.
     window.Topaz = {
         toast: showToast,
+        confirmAction: confirmAction,
         addToCart: addToCart,
         cartTotal: cartTotal,
         updateCartCount: updateCartCount,

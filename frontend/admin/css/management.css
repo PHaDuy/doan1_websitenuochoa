@@ -1,0 +1,154 @@
+/* TOPAZ ADMIN - DON HANG VA TAI KHOAN */
+
+/* 1. THANH TIM KIEM VA LOC */
+.am-toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin: 22px 0 15px;
+}
+
+.am-input {
+    flex: 1 1 190px;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 13px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--admin-text);
+    font: inherit;
+}
+
+.am-input:focus {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 1px;
+}
+
+/* 2. NUT BAM */
+.am-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 39px;
+    padding: 9px 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--admin-text);
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.am-btn:hover {
+    background: #f7f3eb;
+}
+
+.am-btn:disabled {
+    opacity: 0.45;
+    cursor: not-allowed;
+}
+
+.am-primary,
+.am-selected {
+    background: var(--admin-accent);
+    border-color: var(--admin-accent);
+    color: #fff;
+}
+
+.am-primary:hover,
+.am-selected:hover {
+    background: #a68a58;
+}
+
+.am-danger {
+    color: #b5362e;
+    border-color: #eed3d0;
+    background: #fff8f7;
+}
+
+/* 3. THONG TIN VA THAO TAC TRONG BANG */
+.am-count {
+    margin: 0 0 16px;
+    color: var(--admin-muted);
+    font-size: 13px;
+}
+
+.am-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.am-message {
+    padding: 11px 14px;
+    margin: 12px 0;
+    border: 1px solid #cbe7d8;
+    border-radius: 8px;
+    background: #eaf7ef;
+    color: #236743;
+}
+
+.am-message.am-error {
+    border-color: #f2cbc7;
+    background: #fff0ee;
+    color: #a32d25;
+}
+
+/* 4. PHAN TRANG */
+.am-pagination {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    margin-top: 24px;
+}
+
+/* 5. CHI TIET KHACH HANG / DON HANG */
+.am-detail {
+    margin-top: 25px;
+    padding: 24px;
+    border: 1px solid var(--admin-border);
+    border-radius: 10px;
+    background: #faf8f4;
+}
+
+.am-detail h3 {
+    font-size: 22px;
+    margin-bottom: 18px;
+}
+
+.am-detail h4 {
+    margin: 22px 0 12px;
+    font-size: 16px;
+}
+
+.am-detail p {
+    margin: 9px 0;
+    overflow-wrap: anywhere;
+    line-height: 1.7;
+}
+
+.am-detail .am-actions {
+    margin-top: 22px;
+}
+
+@media (max-width: 600px) {
+    .am-toolbar {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .am-input,
+    .am-toolbar .am-btn {
+        width: 100%;
+        flex: 0 0 auto;
+    }
+
+    .am-detail {
+        padding: 16px;
+    }
+}

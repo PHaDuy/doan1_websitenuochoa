@@ -373,9 +373,15 @@ document.addEventListener("DOMContentLoaded", () => {
         }
 
         // Xac nhan truoc khi xoa.
-        const confirmed = window.confirm(
-            `Xóa vĩnh viễn nhóm hương "${group.ten_nhom_huong}"?`
-        );
+        
+        const confirmed = await window.TopazAdmin.confirmAction({
+            title: "Xóa nhóm hương?",
+
+            message:
+                `Xóa vĩnh viễn nhóm hương "${group.ten_nhom_huong}"?`,
+
+            confirmText: "Xóa nhóm hương"
+        });
 
         if (!confirmed) return;
 

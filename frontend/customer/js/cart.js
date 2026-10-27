@@ -208,10 +208,17 @@ document.addEventListener("DOMContentLoaded", () => {
         const remove = element("button", "cart-remove", "Xóa sản phẩm");
         remove.type = "button";
 
-        remove.addEventListener("click", () => {
-            if (confirm("Xóa sản phẩm này khỏi giỏ hàng?")) {
-                changeCart("remove", item.id);
-            }
+        remove.addEventListener("click", async () => {
+            const accepted = await window.Topaz.confirmAction({
+                title: "Xóa sản phẩm?",
+                message: `Bạn có chắc muốn xóa "${item.name}" khỏi giỏ hàng?`,
+                confirmText: "Xóa sản phẩm",
+                cancelText: "Giữ lại"
+            });
+
+            if (!accepted) return;
+
+            await changeCart("remove", item.id);
         });
 
         actions.append(quantityBox, lineTotal, remove);
@@ -244,7 +251,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         document.getElementById("summary-subtotal").textContent =
             formatMoney(data.subtotal);
-            
+
         // 1. Tong tien san pham lay tu PostgreSQL.
         const subtotal = Number(data.subtotal || 0);
 

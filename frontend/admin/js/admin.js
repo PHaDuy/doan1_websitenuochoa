@@ -1,5 +1,117 @@
 "use strict";
 
+window.TopazAdmin = window.TopazAdmin || {};
+
+window.TopazAdmin.confirmAction = function (options = {}) {
+    return new Promise(resolve => {
+
+        if (document.querySelector("dialog.topaz-admin-confirm")) {
+            resolve(false);
+            return;
+        }
+
+        const previousFocus = document.activeElement;
+
+        const dialog = document.createElement("dialog");
+        dialog.className = "topaz-admin-confirm";
+
+        dialog.setAttribute(
+            "aria-labelledby",
+            "topaz-admin-confirm-title"
+        );
+
+        dialog.setAttribute(
+            "aria-describedby",
+            "topaz-admin-confirm-message"
+        );
+
+        const header = document.createElement("div");
+        header.className = "topaz-admin-confirm-header";
+
+        const icon = document.createElement("span");
+        icon.className = "topaz-admin-confirm-icon";
+        icon.setAttribute("aria-hidden", "true");
+        icon.textContent = "!";
+
+        const title = document.createElement("h2");
+        title.id = "topaz-admin-confirm-title";
+        title.textContent = options.title || "Xác nhận thao tác";
+
+        header.append(icon, title);
+
+        const description = document.createElement("p");
+        description.id = "topaz-admin-confirm-message";
+        description.className = "topaz-admin-confirm-description";
+
+        description.textContent =
+            options.message || "Bạn có chắc chắn muốn tiếp tục?";
+
+        const actions = document.createElement("div");
+        actions.className = "topaz-admin-confirm-actions";
+
+        const cancelButton = document.createElement("button");
+        cancelButton.type = "button";
+        cancelButton.className = "topaz-admin-confirm-cancel";
+
+        cancelButton.textContent =
+            options.cancelText || "Giữ lại";
+
+        const acceptButton = document.createElement("button");
+        acceptButton.type = "button";
+        acceptButton.className = "topaz-admin-confirm-submit";
+
+        acceptButton.textContent =
+            options.confirmText || "Xác nhận";
+
+        if (options.tone === "primary") {
+            acceptButton.classList.add("is-primary");
+        }
+
+        actions.append(cancelButton, acceptButton);
+
+        dialog.append(header, description, actions);
+
+        document.body.appendChild(dialog);
+
+        let finished = false;
+
+        function finish(accepted) {
+            if (finished) return;
+
+            finished = true;
+
+            dialog.close();
+            dialog.remove();
+
+            if (
+                previousFocus &&
+                previousFocus.isConnected &&
+                typeof previousFocus.focus === "function"
+            ) {
+                previousFocus.focus();
+            }
+
+            resolve(accepted);
+        }
+
+        cancelButton.addEventListener("click", () => {
+            finish(false);
+        });
+
+        acceptButton.addEventListener("click", () => {
+            finish(true);
+        });
+
+        dialog.addEventListener("cancel", event => {
+            event.preventDefault();
+            finish(false);
+        });
+
+        dialog.showModal();
+        cancelButton.focus();
+    });
+};
+
 /* TOPAZ PERFUMES - ADMIN JAVASCRIPT */
 document.addEventListener("DOMContentLoaded", function () {
     // 1. LAY CAC THANH PHAN GIAO DIEN

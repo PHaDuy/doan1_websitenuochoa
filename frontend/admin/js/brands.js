@@ -319,11 +319,24 @@ document.addEventListener("DOMContentLoaded", () => {
         const active = Number(brand.trang_thai) === 1;
         const action = active ? "ẩn" : "hiển thị";
 
-        if (!window.confirm(
-            `Bạn muốn ${action} thương hiệu "${brand.ten_thuong_hieu}"?`
-        )) {
-            return;
-        }
+        
+        const accepted = await window.TopazAdmin.confirmAction({
+            title: active
+                ? "Ẩn thương hiệu?"
+                : "Hiển thị thương hiệu?",
+
+            message:
+                `Bạn muốn ${action} thương hiệu "${brand.ten_thuong_hieu}"?`,
+
+            confirmText: active
+                ? "Ẩn thương hiệu"
+                : "Hiển thị",
+
+            tone: active ? "danger" : "primary"
+        });
+
+        if (!accepted) return;
+
 
         const body = new FormData();
         body.set("id", String(brand.id));

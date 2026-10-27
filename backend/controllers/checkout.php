@@ -45,11 +45,110 @@ function handleCheckout(PDO $pdo): void
             $_SESSION['checkout_nonce'] =
                 bin2hex(random_bytes(24));
         }
+
+        // XAC DINH GIO HANG THANH TOAN MAC DINH
+        $checkoutCart = cartSnapshot($pdo, $userId);
+
+        // NEU KHACH CHON MUA NGAY
+        if (isset($_GET['buy_now'])) {
+
+            $productId = filter_var(
+                $_GET['buy_now'],
+                FILTER_VALIDATE_INT,
+                ['options' => ['min_range' => 1]]
+            );
+
+            $quantity = filter_var(
+                $_GET['quantity'] ?? '1',
+                FILTER_VALIDATE_INT,
+                ['options' => [
+                    'min_range' => 1,
+                    'max_range' => 99
+                ]]
+            );
+
+            if ($productId === false || $quantity === false) {
+                checkoutJson(422, [
+                    'success' => false,
+                    'message' => 'Sản phẩm hoặc số lượng không hợp lệ.'
+                ]);
+                return;
+            }
+
+            // Lay san pham that tu PostgreSQL.
+            $stmt = $pdo->prepare(<<<'SQL'
+                SELECT
+                    sp.id,
+                    sp.ten_san_pham AS name,
+                    sp.dung_tich_ml AS size,
+                    sp.gia_ban AS price,
+                    sp.so_luong AS stock,
+                    CASE
+                        WHEN sp.dang_kinh_doanh THEN 1
+                        ELSE 0
+                    END AS active,
+                    th.ten_thuong_hieu AS brand
+                FROM public.san_pham sp
+                JOIN public.thuong_hieu th
+                    ON th.id = sp.thuong_hieu_id
+                WHERE sp.id = :id
+                LIMIT 1
+            SQL);
+
+            $stmt->execute(['id' => $productId]);
+            $item = $stmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$item) {
+                checkoutJson(404, [
+                    'success' => false,
+                    'message' => 'Không tìm thấy sản phẩm.'
+                ]);
+                return;
+            }
+
+            $price = (int) $item['price'];
+            $stock = (int) $item['stock'];
+
+            $available =
+                (int) $item['active'] === 1 &&
+                $stock >= $quantity;
+
+            // Snapshot chi chua san pham duoc mua ngay.
+            $checkoutCart = [
+                'items' => [[
+                    'id' => (int) $item['id'],
+                    'name' => $item['name'],
+                    'brand' => $item['brand'],
+                    'size' => (int) $item['size'],
+                    'price' => $price,
+                    'stock' => $stock,
+                    'quantity' => $quantity,
+                    'image' => '',
+                    'available' => $available,
+                    'line_total' => $price * $quantity
+                ]],
+                'count' => $quantity,
+                'subtotal' => $price * $quantity
+            ];
+
+            // Luu lua chon tren server.
+            // Khong tin product_id do client gui khi POST.
+            $_SESSION['checkout_direct'] = [
+                'product_id' => $productId,
+                'quantity' => $quantity,
+                'nonce' => $_SESSION['checkout_nonce']
+            ];
+
+        } else {
+
+            // Thanh toan gio hang binh thuong.
+            unset($_SESSION['checkout_direct']);
+        }
         checkoutJson(200, [
             'success' => true,
             'data' => [
                 'profile' => $profile,
-                'cart' => cartSnapshot($pdo, $userId),
+                'cart' => $checkoutCart,
                 'checkout_nonce' => $_SESSION['checkout_nonce'],
                 'shipping_fee' => 30000
             ]
@@ -244,38 +343,75 @@ function handleCheckout(PDO $pdo): void
         // 7. BAT DAU TRANSACTION
         $pdo->beginTransaction();
 
-        // Khoa gio hang cua nguoi dung.
-        $stmt = $pdo->prepare(
-            'SELECT id
-             FROM public.gio_hang
-             WHERE nguoi_dung_id = :id
-             FOR UPDATE'
-        );
+        // MUA NGAY VA THANH TOAN GIO DUNG CHUNG
+        // QUY TRINH KIEM TRA GIA VA TRU TON KHO.
 
-        $stmt->execute(['id' => $userId]);
-        $cartId = $stmt->fetchColumn();
-        if ($cartId === false) {
-            throw new DomainException(
-                'Giỏ hàng đang trống.'
+        $cartId = null;
+
+        $direct = $_SESSION['checkout_direct'] ?? null;
+
+        if ($direct !== null) {
+
+            // Xac nhan lua chon mua ngay thuoc dung lan checkout.
+            if (
+                !is_array($direct) ||
+                ($direct['nonce'] ?? null) !== $nonce ||
+                !isset($direct['product_id'], $direct['quantity']) ||
+                !is_int($direct['product_id']) ||
+                !is_int($direct['quantity']) ||
+                $direct['product_id'] < 1 ||
+                $direct['quantity'] < 1 ||
+                $direct['quantity'] > 99
+            ) {
+                throw new DomainException(
+                    'Phiên mua ngay không hợp lệ. Vui lòng tải lại trang.'
+                );
+            }
+
+            // Chi dat san pham da chon.
+            $cartItems = [[
+                'san_pham_id' => $direct['product_id'],
+                'so_luong' => $direct['quantity']
+            ]];
+
+        } else {
+
+            // LUONG THANH TOAN GIO HANG CU.
+
+            // Khoa gio hang cua nguoi dung.
+            $stmt = $pdo->prepare(
+                'SELECT id
+                FROM public.gio_hang
+                WHERE nguoi_dung_id = :id
+                FOR UPDATE'
             );
-        }
 
-        // Khoa chi tiet gio va lay san pham theo ID tang dan.
-        $stmt = $pdo->prepare(
-            'SELECT san_pham_id, so_luong
-             FROM public.chi_tiet_gio_hang
-             WHERE gio_hang_id = :cart_id
-             ORDER BY san_pham_id ASC
-             FOR UPDATE'
-        );
+            $stmt->execute(['id' => $userId]);
+            $cartId = $stmt->fetchColumn();
 
-        $stmt->execute(['cart_id' => $cartId]);
-        $cartItems = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            if ($cartId === false) {
+                throw new DomainException(
+                    'Giỏ hàng đang trống.'
+                );
+            }
 
-        if (!$cartItems) {
-            throw new DomainException(
-                'Giỏ hàng đang trống.'
+            // Khoa chi tiet gio hang.
+            $stmt = $pdo->prepare(
+                'SELECT san_pham_id, so_luong
+                FROM public.chi_tiet_gio_hang
+                WHERE gio_hang_id = :cart_id
+                ORDER BY san_pham_id ASC
+                FOR UPDATE'
             );
+
+            $stmt->execute(['cart_id' => $cartId]);
+            $cartItems = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+            if (!$cartItems) {
+                throw new DomainException(
+                    'Giỏ hàng đang trống.'
+                );
+            }
         }
 
         // 8. KIEM TRA GIA BAN VA TON KHO THUC TE
@@ -518,21 +654,27 @@ function handleCheckout(PDO $pdo): void
             'note' => 'Đặt hàng mới - COD'
         ]);
 
-        // 13. XOA GIO HANG SAU KHI DAT THANH CONG
-        $clear = $pdo->prepare(
-            'DELETE FROM public.chi_tiet_gio_hang
-             WHERE gio_hang_id = :cart_id'
-        );
+        // CHI XOA GIO KHI THANH TOAN TOAN BO GIO HANG
+        if ($direct === null && $cartId !== null) {
 
-        $clear->execute([
-            'cart_id' => $cartId
-        ]);
+            $clear = $pdo->prepare(
+                'DELETE FROM public.chi_tiet_gio_hang
+                WHERE gio_hang_id = :cart_id'
+            );
+
+            $clear->execute([
+                'cart_id' => $cartId
+            ]);
+        }
 
         // 14. COMMIT - XAC NHAN GIAO DICH
         $pdo->commit();
 
-        // Token dat hang chi duoc su dung mot lan.
-        unset($_SESSION['checkout_nonce']);
+        // Hoan tat checkout va xoa lua chon tam thoi.
+        unset(
+            $_SESSION['checkout_nonce'],
+            $_SESSION['checkout_direct']
+        );
 
         checkoutJson(201, [
             'success' => true,

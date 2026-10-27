@@ -460,9 +460,16 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 9. HUY DON HANG
     async function cancelOrder(id) {
-        if (!window.confirm(
-            "Bạn có chắc chắn muốn hủy đơn này?"
-        )) {
+        const accepted = await window.Topaz.confirmAction({
+            title: "Xác nhận hủy đơn hàng",
+            message:
+                "Bạn có chắc chắn muốn hủy đơn hàng này? " +
+                "Đơn hàng sẽ chuyển sang trạng thái Đã hủy.",
+            confirmText: "Hủy đơn hàng",
+            cancelText: "Giữ đơn hàng"
+        });
+
+        if (!accepted) {
             return false;
         }
 

@@ -113,8 +113,29 @@ $adminAssets = [
     '/frontend/admin/js/groups.js' => [
         'file' => __DIR__ . '/../../frontend/admin/js/groups.js',
         'mime' => 'text/javascript; charset=utf-8'
-    ]
+    ],
 
+    // CSS QUAN LY TAI KHOAN VA DON HANG
+    '/frontend/admin/css/management.css' => [
+        'file' => __DIR__ . '/../../frontend/admin/css/management.css',
+        'mime' => 'text/css; charset=utf-8'
+    ],
+
+    // JAVASCRIPT QUAN LY TAI KHOAN VA DON HANG
+    '/frontend/admin/js/management.js' => [
+        'file' => __DIR__ . '/../../frontend/admin/js/management.js',
+        'mime' => 'text/javascript; charset=utf-8'
+    ],
+    
+    '/frontend/admin/css/dashboard.css' => [
+    'file' => __DIR__ . '/../../frontend/admin/css/dashboard.css',
+    'mime' => 'text/css; charset=utf-8'
+    ],
+
+    '/frontend/admin/js/dashboard.js' => [
+        'file' => __DIR__ . '/../../frontend/admin/js/dashboard.js',
+        'mime' => 'text/javascript; charset=utf-8'
+    ],
 
 ];
 

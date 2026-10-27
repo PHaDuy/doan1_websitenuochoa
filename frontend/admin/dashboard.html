@@ -17,11 +17,26 @@
     <!-- CSS QUAN LY NHOM HUONG -->
     <link rel="stylesheet" href="/frontend/admin/css/groups.css">
 
+    <link rel="stylesheet" href="/frontend/admin/css/dashboard.css">
+
+    <!-- CSS QUAN LY TAI KHOAN VA DON HANG -->
+    <link rel="stylesheet" href="/frontend/admin/css/management.css">
+
     <!-- JAVASCRIPT -->
     <script src="/frontend/admin/js/admin.js" defer></script>
     <script src="/frontend/admin/js/products.js" defer></script>
     <script src="/frontend/admin/js/brands.js" defer></script>
     <script src="/frontend/admin/js/groups.js" defer></script>
+    <script src="/frontend/admin/js/management.js" defer></script>
+    <script
+        src="https://cdn.jsdelivr.net/npm/chart.js@4.6.1/dist/chart.umd.min.js"
+        defer>
+    </script>
+
+    <script
+        src="/frontend/admin/js/dashboard.js"
+        defer>
+    </script>
 </head>
 <body>
     <div class="admin-layout" id="admin-layout">
@@ -85,7 +100,6 @@
                     <span class="nav-icon">↗</span>
                     <span class="nav-text">Về trang bán hàng</span>
                 </a>
-                <p class="sidebar-version">TOPAZ Admin · v1.0</p>
             </div>
         </aside>
 
@@ -115,81 +129,219 @@
 
             <!-- 3. DASHBOARD -->
             <main class="admin-content">
-                <section class="admin-page" id="dashboard"
-                    data-admin-page="dashboard">
-                    <div class="page-heading">
-                        <div>
-                            <p class="page-eyebrow">TỔNG QUAN HỆ THỐNG</p>
-                            <h2>Xin chào, Quản trị viên!</h2>
+            <section class="admin-page" id="dashboard"
+                data-admin-page="dashboard">
+
+                <!-- TIEU DE VA BO LOC -->
+                <div class="page-heading tz-heading">
+                    <div>
+                        <p class="page-eyebrow">TOPAZ BUSINESS INTELLIGENCE</p>
+                        <h2>Tổng quan kinh doanh</h2>
+                        <p>Theo dõi hoạt động và hiệu quả bán hàng.</p>
+                    </div>
+
+                    <div class="tz-actions">
+                        <label for="tz-period">Biểu đồ theo</label>
+                        <select id="tz-period">
+                            <option value="month">Tháng này</option>
+                            <option value="quarter">Quý này</option>
+                            <option value="year" selected>Năm nay</option>
+                        </select>
+
+                        <button type="button" id="tz-refresh"
+                            class="tz-button">
+                            ↻ Làm mới
+                        </button>
+                    </div>
+                </div>
+
+                <p id="tz-notice" class="tz-notice"
+                    role="status" hidden></p>
+
+                <!-- BON CHI SO KPI TOAN THOI GIAN -->
+                <div class="stats-grid tz-stats-grid">
+
+                    <article class="stat-card tz-stat">
+                        <div class="stat-top">
+                            <span>Tổng sản phẩm</span>
+                            <span class="stat-icon">◈</span>
                         </div>
-                    </div>
+                        <strong id="tz-products" class="stat-value">—</strong>
+                        <p id="tz-products-note">Toàn hệ thống</p>
+                    </article>
 
-                    <!-- CAC THE THONG KE -->
-                    <div class="stats-grid">
-                        <article class="stat-card">
-                            <div class="stat-top">
-                                <span>Tổng sản phẩm</span>
-                                <span class="stat-icon">◈</span>
-                            </div>
-                            <strong class="stat-value">—</strong>
-                            <p>Chờ dữ liệu từ hệ thống</p>
-                        </article>
-                        <article class="stat-card">
-                            <div class="stat-top">
-                                <span>Tổng đơn hàng</span>
-                                <span class="stat-icon">▤</span>
-                            </div>
-                            <strong class="stat-value">—</strong>
-                            <p>Chờ dữ liệu từ hệ thống</p>
-                        </article>
-                        <article class="stat-card">
-                            <div class="stat-top">
-                                <span>Khách hàng</span>
-                                <span class="stat-icon">♙</span>
-                            </div>
-                            <strong class="stat-value">—</strong>
-                            <p>Chờ dữ liệu từ hệ thống</p>
-                        </article>
-                        <article class="stat-card">
-                            <div class="stat-top">
-                                <span>Doanh thu</span>
-                                <span class="stat-icon">₫</span>
-                            </div>
-                            <strong class="stat-value">—</strong>
-                            <p>Chờ dữ liệu từ hệ thống</p>
-                        </article>
-                    </div>
+                    <article class="stat-card tz-stat">
+                        <div class="stat-top">
+                            <span>Tổng đơn hàng</span>
+                            <span class="stat-icon">▤</span>
+                        </div>
+                        <strong id="tz-orders" class="stat-value">—</strong>
+                        <p>Tất cả trạng thái đơn hàng</p>
+                    </article>
 
-                    <!-- BANG DON HANG GAN DAY -->
-                    <section class="admin-card">
+                    <article class="stat-card tz-stat">
+                        <div class="stat-top">
+                            <span>Khách hàng</span>
+                            <span class="stat-icon">♙</span>
+                        </div>
+                        <strong id="tz-customers" class="stat-value">—</strong>
+                        <p>Tổng tài khoản CUSTOMER</p>
+                    </article>
+
+                    <article class="stat-card tz-stat tz-revenue-stat">
+                        <div class="stat-top">
+                            <span>Doanh thu sản phẩm</span>
+                            <span class="stat-icon">₫</span>
+                        </div>
+                        <strong id="tz-revenue" class="stat-value">—</strong>
+                        <p>Đơn đã hoàn thành · Toàn thời gian</p>
+                    </article>
+
+                </div>
+
+                <!-- HAI BIEU DO CHINH -->
+                <div class="tz-chart-grid">
+
+                    <section class="admin-card tz-chart-card">
                         <div class="card-heading">
                             <div>
-                                <h3>Đơn hàng gần đây</h3>
-                                <p>Theo dõi các đơn hàng mới trong hệ thống.</p>
+                                <h3>Phân tích doanh thu</h3>
+                                <p>Tiền sản phẩm từ các đơn đã hoàn thành.</p>
+                            </div>
+                            <span class="tz-card-symbol">↗</span>
+                        </div>
+
+                        <div class="tz-period-summary">
+                            <span>Doanh thu trong kỳ</span>
+                            <strong id="tz-period-revenue">—</strong>
+                        </div>
+
+                        <div class="tz-canvas-wrap tz-line-wrap">
+                            <canvas id="tz-revenue-chart"
+                                aria-label="Biểu đồ doanh thu theo thời gian"
+                                role="img"></canvas>
+                        </div>
+
+                        <p id="tz-revenue-empty"
+                            class="tz-empty" hidden>
+                            Chưa có doanh thu hoàn thành trong kỳ.
+                        </p>
+                    </section>
+
+                    <section class="admin-card tz-chart-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Trạng thái đơn hàng</h3>
+                                <p>Cơ cấu tất cả đơn hàng.</p>
+                            </div>
+                            <span class="tz-card-symbol">◎</span>
+                        </div>
+
+                        <div class="tz-canvas-wrap tz-donut-wrap">
+                            <canvas id="tz-status-chart"
+                                aria-label="Biểu đồ trạng thái đơn hàng"
+                                role="img"></canvas>
+                        </div>
+
+                        <p id="tz-status-empty"
+                            class="tz-empty" hidden>
+                            Chưa phát sinh đơn hàng.
+                        </p>
+
+                        <div id="tz-status-legend"
+                            class="tz-status-legend"></div>
+                    </section>
+
+                </div>
+
+                <!-- BAN CHAY VA TON KHO -->
+                <div class="tz-chart-grid tz-bottom-grid">
+
+                    <section class="admin-card tz-chart-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Top 5 nước hoa bán chạy</h3>
+                                <p>Xếp theo số chai của đơn hoàn thành.</p>
+                            </div>
+                            <span class="tz-card-symbol">★</span>
+                        </div>
+
+                        <div class="tz-canvas-wrap tz-bar-wrap">
+                            <canvas id="tz-products-chart"
+                                aria-label="Biểu đồ sản phẩm bán chạy"
+                                role="img"></canvas>
+                        </div>
+
+                        <p id="tz-products-empty"
+                            class="tz-empty" hidden>
+                            Chưa có sản phẩm bán thành công.
+                        </p>
+                    </section>
+
+                    <section class="admin-card tz-chart-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Cảnh báo tồn kho</h3>
+                                <p>Sản phẩm kinh doanh cần chú ý.</p>
+                            </div>
+                            <span class="tz-card-symbol">!</span>
+                        </div>
+
+                        <div class="tz-stock-summary">
+                            <div>
+                                <span>Hết hàng</span>
+                                <strong id="tz-out-stock">—</strong>
+                            </div>
+                            <div>
+                                <span>Sắp hết hàng</span>
+                                <strong id="tz-low-stock">—</strong>
                             </div>
                         </div>
-                        <div class="table-responsive">
-                            <table class="admin-table">
-                                <thead>
-                                    <tr>
-                                        <th>Mã đơn hàng</th>
-                                        <th>Khách hàng</th>
-                                        <th>Ngày đặt</th>
-                                        <th>Tổng tiền</th>
-                                        <th>Trạng thái</th>
-                                    </tr>
-                                </thead>
-                                <tbody>
-                                    <tr>
-                                        <td colspan="5" class="empty-table">
-                                            Chưa kết nối dữ liệu đơn hàng.
-                                        </td>
-                                    </tr>
-                                </tbody>
-                            </table>
+
+                        <div id="tz-stock-list" class="tz-stock-list">
+                            <p class="tz-empty">Đang tải dữ liệu...</p>
                         </div>
                     </section>
+
+                </div>
+
+                <!-- DON HANG GAN NHAT -->
+                <section class="admin-card tz-recent-card">
+                    <div class="card-heading">
+                        <div>
+                            <h3>Đơn hàng gần đây</h3>
+                            <p>6 đơn hàng mới nhất trong hệ thống.</p>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>Mã đơn hàng</th>
+                                    <th>Khách hàng</th>
+                                    <th>Ngày đặt</th>
+                                    <th>Tổng cộng</th>
+                                    <th>Trạng thái</th>
+                                </tr>
+                            </thead>
+
+                            <tbody id="tz-recent-body">
+                                <tr>
+                                    <td colspan="5" class="empty-table">
+                                        Đang tải dữ liệu...
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
                 </section>
+
+                <p class="tz-data-note">
+                    Nguồn dữ liệu: PostgreSQL · Doanh thu sản phẩm
+                    không bao gồm phí giao hàng.
+                </p>
+            </section>
 
 
                 <!-- 4. QUAN LY SAN PHAM -->
@@ -714,41 +866,203 @@
                 </section>
 
 
-                <!-- 7. QUAN LY DON HANG -->
-                <section class="admin-page" id="don_hang"
-                    data-admin-page="don_hang" hidden>
+                
+                <!-- 7. QUAN LY DON HANG ADMIN -->
+                <section
+                    class="admin-page"
+                    id="don_hang"
+                    data-admin-page="don_hang"
+                    hidden
+                >
                     <div class="page-heading">
                         <div>
                             <p class="page-eyebrow">QUẢN LÝ GIAO DỊCH</p>
                             <h2>Quản lý đơn hàng</h2>
-                            <p>Theo dõi đơn hàng và trạng thái xử lý.</p>
+                            <p>Theo dõi và cập nhật tiến trình đơn hàng.</p>
                         </div>
                     </div>
                     <div class="admin-card">
                         <h3>Danh sách đơn hàng</h3>
-                        <div class="module-placeholder">
-                            Chưa kết nối dữ liệu đơn hàng.
+
+                        <!-- TIM KIEM VA LOC -->
+                        <form id="orders-admin-filter" class="am-toolbar">
+                            <input
+                                id="orders-admin-query"
+                                type="search"
+                                class="am-input"
+                                placeholder="Mã đơn, tên khách, số điện thoại..."
+                                aria-label="Tìm kiếm đơn hàng"
+                                maxlength="100"
+                            >
+                            <select
+                                id="orders-admin-status"
+                                class="am-input"
+                                aria-label="Lọc trạng thái đơn hàng"
+                            >
+                                <option value="">Tất cả trạng thái</option>
+                                <option value="DANG_XU_LY">Đang xử lý</option>
+                                <option value="DANG_CHUAN_BI">Đang chuẩn bị</option>
+                                <option value="DANG_GIAO">Đang giao</option>
+                                <option value="DA_HOAN_THANH">Đã hoàn thành</option>
+                                <option value="DA_HUY">Đã hủy</option>
+                                <option value="HOAN_HANG">Hoàn hàng</option>
+                            </select>
+                            <button class="am-btn am-primary" type="submit">
+                                Tìm kiếm
+                            </button>
+                            <button
+                                class="am-btn"
+                                id="orders-admin-reset"
+                                type="button"
+                            >
+                                Xóa lọc
+                            </button>
+                        </form>
+                        <p id="orders-admin-count" class="am-count">
+                            Đang tải danh sách...
+                        </p>
+                        <p
+                            id="orders-admin-message"
+                            class="am-message"
+                            role="status"
+                            aria-live="polite"
+                            hidden
+                        ></p>
+
+                        <!-- BANG DON HANG -->
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Mã đơn hàng</th>
+                                        <th>Khách hàng</th>
+                                        <th>Ngày đặt</th>
+                                        <th>Số lượng</th>
+                                        <th>Tổng COD</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="orders-admin-body">
+                                    <tr>
+                                        <td colspan="7" class="empty-table">
+                                            Đang tải dữ liệu...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
+
+                        <!-- PHAN TRANG 25 DON/TRANG -->
+                        <nav
+                            id="orders-admin-pagination"
+                            class="am-pagination"
+                            aria-label="Phân trang đơn hàng"
+                            hidden
+                        ></nav>
+
+                        <!-- CHI TIET DON HANG -->
+                        <section
+                            id="orders-admin-detail"
+                            class="am-detail"
+                            aria-label="Chi tiết đơn hàng"
+                            hidden
+                        ></section>
                     </div>
                 </section>
 
-                <!-- 8. QUAN LY TAI KHOAN -->
-                <section class="admin-page" id="tai_khoan"
-                    data-admin-page="tai_khoan" hidden>
+
+                
+                <!-- 8. QUAN LY TAI KHOAN KHACH HANG -->
+                <section
+                    class="admin-page"
+                    id="tai_khoan"
+                    data-admin-page="tai_khoan"
+                    hidden
+                >
                     <div class="page-heading">
                         <div>
                             <p class="page-eyebrow">QUẢN LÝ NGƯỜI DÙNG</p>
-                            <h2>Quản lý tài khoản</h2>
-                            <p>Theo dõi tài khoản và vai trò người dùng.</p>
+                            <h2>Quản lý tài khoản khách hàng</h2>
+                            <p>Tra cứu thông tin và quản lý trạng thái tài khoản.</p>
                         </div>
                     </div>
                     <div class="admin-card">
                         <h3>Danh sách tài khoản</h3>
-                        <div class="module-placeholder">
-                            Chưa kết nối dữ liệu tài khoản.
+
+                        <!-- TIM KIEM TAI KHOAN -->
+                        <form id="users-filter" class="am-toolbar">
+                            <input
+                                id="users-query"
+                                type="search"
+                                class="am-input"
+                                placeholder="Tìm họ tên, email hoặc số điện thoại..."
+                                aria-label="Tìm kiếm tài khoản"
+                                maxlength="100"
+                            >
+                            <button class="am-btn am-primary" type="submit">
+                                Tìm kiếm
+                            </button>
+                            <button
+                                class="am-btn"
+                                type="button"
+                                id="users-reset"
+                            >
+                                Xóa lọc
+                            </button>
+                        </form>
+                        <p id="users-count" class="am-count">
+                            Đang tải danh sách...
+                        </p>
+                        <p
+                            id="users-message"
+                            class="am-message"
+                            role="status"
+                            aria-live="polite"
+                            hidden
+                        ></p>
+
+                        <!-- BANG TAI KHOAN -->
+                        <div class="table-responsive">
+                            <table class="admin-table">
+                                <thead>
+                                    <tr>
+                                        <th>Họ và tên</th>
+                                        <th>Email</th>
+                                        <th>Số điện thoại</th>
+                                        <th>Trạng thái</th>
+                                        <th>Ngày tạo</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="users-table-body">
+                                    <tr>
+                                        <td colspan="6" class="empty-table">
+                                            Đang tải dữ liệu...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
                         </div>
+
+                        <!-- PHAN TRANG 20 TAI KHOAN/TRANG -->
+                        <nav
+                            id="users-pagination"
+                            class="am-pagination"
+                            aria-label="Phân trang tài khoản"
+                            hidden
+                        ></nav>
+
+                        <!-- XEM HO SO VA LICH SU MUA HANG -->
+                        <section
+                            id="users-detail"
+                            class="am-detail"
+                            aria-label="Chi tiết khách hàng"
+                            hidden
+                        ></section>
                     </div>
                 </section>
+
             </main>
 
             <!-- 9. FOOTER ADMIN -->

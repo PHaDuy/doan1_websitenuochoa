@@ -8,6 +8,7 @@ require_once __DIR__ . '/../controllers/login.php';
 require_once __DIR__ . '/../controllers/logout.php';
 require_once __DIR__ . '/../controllers/profile.php';
 require_once __DIR__ . '/../controllers/admin_users.php';
+require_once __DIR__ . '/../controllers/admin_orders.php';
 require_once __DIR__ . '/../controllers/admin_products.php';
 require_once __DIR__ . '/../controllers/public_products.php';
 require_once __DIR__ . '/../core/product_catalog.php';
@@ -16,6 +17,8 @@ require_once __DIR__ . '/../controllers/checkout.php';
 require_once __DIR__ . '/../controllers/orders.php';
 require_once __DIR__ . '/../controllers/admin_brands.php';
 require_once __DIR__ . '/../controllers/admin_groups.php';
+require_once __DIR__ . '/../controllers/dashboard.php';
+
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
@@ -27,6 +30,7 @@ $allowedMethods = [
     '/auth-status' => ['GET'],
     '/health' => ['GET'],
     '/admin' => ['GET'],
+    '/admin/dashboard/stats' => ['GET'],
     '/admin/product-form' => ['GET'],
     '/register' => ['POST'],
     '/login' => ['POST'],
@@ -64,6 +68,10 @@ $allowedMethods = [
     '/api/orders' => ['GET'],
     '/api/orders/detail' => ['GET'],
     '/api/orders/cancel' => ['POST'],
+
+    '/admin/orders/list' => ['GET'],
+    '/admin/orders/detail' => ['GET'],
+    '/admin/orders/status' => ['POST'],
 ];
 if (
     isset($allowedMethods[$path]) &&
@@ -108,6 +116,29 @@ switch ($path) {
         }
         break;
     
+    case '/admin/dashboard/stats':
+        header('Content-Type: application/json; charset=utf-8');
+        header('Cache-Control: private, no-store');
+
+        try {
+            // Ket noi PostgreSQL.
+            $pdo = require __DIR__ . '/../config/database.php';
+
+            // Controller se kiem tra quyen ADMIN va truy van.
+            handleAdminDashboard($pdo);
+
+        } catch (Throwable $e) {
+            error_log((string) $e);
+
+            http_response_code(500);
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Không thể tải dữ liệu Dashboard.'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+
+        break;
 
     case '/admin':
     case '/admin/product-form':
@@ -308,6 +339,38 @@ switch ($path) {
             echo json_encode([
                 'success' => false,
                 'message' => 'Lỗi máy chủ'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
+    case '/admin/orders/list':
+    case '/admin/orders/detail':
+    case '/admin/orders/status':
+
+        try {
+            // Ket noi PostgreSQL.
+            $pdo = require __DIR__ . '/../config/database.php';
+
+            // Xac dinh chuc nang tu URL.
+            $actions = [
+                '/admin/orders/list' => 'list',
+                '/admin/orders/detail' => 'detail',
+                '/admin/orders/status' => 'status'
+            ];
+
+            // Goi controller don hang Admin.
+            handleAdminOrders(
+                $pdo,
+                $actions[$path]
+            );
+
+        } catch (Throwable $e) {
+            error_log((string) $e);
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ.'
             ], JSON_UNESCAPED_UNICODE);
         }
         break;

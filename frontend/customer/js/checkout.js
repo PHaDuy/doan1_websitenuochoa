@@ -20,6 +20,22 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // Du lieu gio hang tu PostgreSQL.
     let cart = null;
+    // XAC DINH CHE DO MUA NGAY HAY THANH TOAN GIO HANG
+    const checkoutParams = new URLSearchParams(window.location.search);
+
+    const buyNowId = checkoutParams.get("buy_now");
+    const buyNowQuantity = checkoutParams.get("quantity") || "1";
+
+    const isBuyNow = buyNowId !== null;
+
+    // API rieng cho che do mua ngay.
+    // Van su dung chung endpoint PHP checkout.
+    const checkoutUrl = isBuyNow
+        ? "/api/checkout?" + new URLSearchParams({
+            buy_now: buyNowId,
+            quantity: buyNowQuantity
+        }).toString()
+        : "/api/checkout";
 
     // Phi giao hang lay tu Backend.
     let shippingFee = 0;
@@ -292,7 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
         notify("");
 
         try {
-            const data = await api("/api/checkout");
+            const data = await api(checkoutUrl);
 
             nonce = data.checkout_nonce;
             cart = data.cart;

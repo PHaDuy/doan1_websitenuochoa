@@ -2,32 +2,90 @@
 //Danh sách, tìm kiếm, xem lịch sử, khóa/mở khóa khách hàng
 declare(strict_types=1);
 
+
 function handleAdminListUsers(PDO $pdo): void
 {
+    // 1. CHI ADMIN DUOC XEM DANH SACH KHACH HANG
     requireRole($pdo, 'ADMIN');
+
     header('Content-Type: application/json; charset=utf-8');
-    $keyword = $_GET['q'] ?? '';
-    if (!is_string($keyword)) {
+    header('Cache-Control: private, no-store');
+
+    // 2. NHAN TU KHOA TIM KIEM
+    $q = $_GET['q'] ?? '';
+
+    if (
+        !is_string($q) ||
+        mb_strlen(trim($q), 'UTF-8') > 100
+    ) {
         http_response_code(422);
+
         echo json_encode([
             'success' => false,
-            'message' => 'Tu khoa khong hop le'
+            'message' => 'Từ khóa không hợp lệ.'
         ], JSON_UNESCAPED_UNICODE);
         return;
     }
 
-    $keyword = trim($keyword);
-    if (mb_strlen($keyword, 'UTF-8') > 100) {
-        http_response_code(422);
-        echo json_encode([
-            'success' => false,
-            'message' => 'Tu khoa qua dai'
-        ], JSON_UNESCAPED_UNICODE);
-        return;
+    $q = trim($q);
+
+    // 3. MOI TRANG 20 KHACH HANG
+    $rawPage = $_GET['page'] ?? '1';
+
+    $page = filter_var(
+        $rawPage,
+        FILTER_VALIDATE_INT,
+        ['options' => ['min_range' => 1]]
+    );
+
+    $page = $page === false
+        ? 1
+        : min($page, 100000);
+
+    $limit = 20;
+
+    // 4. CHI LAY TAI KHOAN CUSTOMER
+    $where = "vai_tro = 'CUSTOMER'";
+    $params = [];
+
+    if ($q !== '') {
+        $where .= "
+            AND (
+                ho_ten ILIKE :name
+                OR email ILIKE :email
+                OR so_dien_thoai LIKE :phone
+            )
+        ";
+
+        $like = '%' . $q . '%';
+
+        $params = [
+            'name' => $like,
+            'email' => $like,
+            'phone' => $like
+        ];
     }
 
-    //Chi lay tai khoan CUSTOMER
-    $sql = "
+    // 5. DEM TONG SO KHACH HANG PHU HOP
+    $countStmt = $pdo->prepare("
+        SELECT COUNT(*)
+        FROM public.nguoi_dung
+        WHERE $where
+    ");
+
+    $countStmt->execute($params);
+
+    $total = (int) $countStmt->fetchColumn();
+
+    // 6. TINH TONG SO TRANG
+    $pages = max(1, (int) ceil($total / $limit));
+
+    $page = min($page, $pages);
+
+    $offset = ($page - 1) * $limit;
+
+    // 7. TRUY VAN DUNG 20 KHACH HANG
+    $stmt = $pdo->prepare("
         SELECT
             id,
             ho_ten,
@@ -36,43 +94,43 @@ function handleAdminListUsers(PDO $pdo): void
             trang_thai,
             ngay_tao
         FROM public.nguoi_dung
-        WHERE vai_tro = 'CUSTOMER'
-    ";
-    $params = [];
+        WHERE $where
+        ORDER BY id DESC
+        LIMIT :limit OFFSET :offset
+    ");
 
-    //Tim kiem neu co tu khoa
-    if ($keyword !== '') {
-        $sql .= "
-            AND (
-                ho_ten ILIKE :ho_ten
-                OR email ILIKE :email
-                OR so_dien_thoai LIKE :so_dien_thoai
-            )
-        ";
-        $params = [
-            'ho_ten' => '%' . $keyword . '%',
-            'email' => '%' . $keyword . '%',
-            'so_dien_thoai' => '%' . $keyword . '%'
-        ];
+    foreach ($params as $key => $value) {
+        $stmt->bindValue(
+            ':' . $key,
+            $value,
+            PDO::PARAM_STR
+        );
     }
 
-    //Sap xep tai khoan moi nhat
-    $sql .= " ORDER BY id DESC LIMIT 50";
+    $stmt->bindValue(
+        ':limit',
+        $limit,
+        PDO::PARAM_INT
+    );
 
-    //Truy van PostgreSQL
-    $stmt = $pdo->prepare($sql);
-    $stmt->execute($params);
+    $stmt->bindValue(
+        ':offset',
+        $offset,
+        PDO::PARAM_INT
+    );
 
-    $users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $stmt->execute();
 
-    //Tra ve danh sach
-    http_response_code(200);
-
+    // 8. TRA KET QUA CHO JAVASCRIPT
     echo json_encode([
         'success' => true,
-        'message' => 'Lay danh sach khach hang thanh cong',
-        'total_returned' => count($users),
-        'data' => $users
+        'data' => [
+            'users' => $stmt->fetchAll(PDO::FETCH_ASSOC),
+            'page' => $page,
+            'pages' => $pages,
+            'total' => $total,
+            'per_page' => $limit
+        ]
     ], JSON_UNESCAPED_UNICODE);
 }
 

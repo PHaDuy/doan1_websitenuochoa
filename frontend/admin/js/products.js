@@ -516,11 +516,22 @@ document.addEventListener("DOMContentLoaded", () => {
             del.className = "pm-btn";
             del.textContent = "Xóa ảnh";
 
-            del.addEventListener("click", () => {
-                if (confirm("Xóa ảnh này khỏi sản phẩm?")) {
-                    changeImage("delete-image", id, image.id);
+            
+            del.addEventListener("click", async () => {
+
+                const accepted = await window.TopazAdmin.confirmAction({
+                    title: "Xóa ảnh sản phẩm?",
+
+                    message: "Xóa ảnh này khỏi sản phẩm?",
+
+                    confirmText: "Xóa ảnh"
+                });
+
+                if (accepted) {
+                    await changeImage("delete-image", id, image.id);
                 }
             });
+
 
             card.append(preview, caption, main, del);
             imageContainer.appendChild(card);
@@ -622,9 +633,20 @@ document.addEventListener("DOMContentLoaded", () => {
             }
 
             if (button.dataset.action === "status") {
-                if (!confirm(
-                    "Đổi trạng thái kinh doanh của sản phẩm này?"
-                )) return;
+                
+            const accepted = await window.TopazAdmin.confirmAction({
+                title: "Đổi trạng thái sản phẩm?",
+
+                message:
+                    "Đổi trạng thái kinh doanh của sản phẩm này?",
+
+                confirmText: "Xác nhận thay đổi",
+
+                tone: "primary"
+            });
+
+            if (!accepted) return;
+
 
                 const body = new FormData();
                 body.set("id", id);

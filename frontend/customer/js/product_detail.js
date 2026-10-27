@@ -255,33 +255,46 @@
         
         // MUA NGAY: yêu cầu đăng nhập trước khi đặt hàng.
         $("detail-buy-now").addEventListener("click", async () => {
+            if (!product || product.stock <= 0) return;
 
-            // 1. Kiểm tra sản phẩm còn hàng.
-            if (!product || product.stock <= 0) {
-                return;
-            }
+            // Chuan hoa so luong truoc khi mua.
+            setQuantity($("detail-quantity").value);
 
-            // 2. Kiểm tra chức năng xác thực dùng chung.
+            const quantity = Number($("detail-quantity").value);
+
+            // Kiem tra dang nhap qua PHP Session.
             if (
                 !window.Topaz ||
                 typeof window.Topaz.requireLoginForPurchase !== "function"
             ) {
-                alert("Không thể xác thực tài khoản. Vui lòng tải lại trang.");
+                window.Topaz?.toast(
+                    "Không thể kiểm tra tài khoản.",
+                    "error"
+                );
                 return;
             }
 
-            // 3. Kiểm tra Session bằng API PHP.
-            const authenticated =
-                await window.Topaz.requireLoginForPurchase();
-            if (!authenticated) {
-                return;
-            }
+            const button = $("detail-buy-now");
+            button.disabled = true;
 
-            // 4. Tạm thời chưa xử lý đặt hàng thật.
-            window.Topaz.toast(
-                "Chức năng Mua ngay đang được phát triển.",
-                "info"
-            );
+            try {
+                const authenticated =
+                    await window.Topaz.requireLoginForPurchase();
+
+                if (!authenticated) return;
+
+                // Chuyen dung ID va so luong sang trang thanh toan.
+                const params = new URLSearchParams({
+                    buy_now: String(product.id),
+                    quantity: String(quantity)
+                });
+
+                window.location.assign(
+                    "thanh_toan.html?" + params.toString()
+                );
+            } finally {
+                button.disabled = false;
+            }
         });
 
     }
