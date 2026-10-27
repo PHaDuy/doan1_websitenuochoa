@@ -86,40 +86,56 @@
 
         let currentImage = "";
 
-        function showImage(index) {
-            const path = images[index];
-            if (!path) return;
+        
+    function showImage(index) {
+        const path = images[index];
 
-            currentImage = path;
+        if (!path) {
+            return Promise.resolve();
+        }
 
-            main.hidden = true;
-            fallback.hidden = false;
-            zoom.hidden = true;
+        currentImage = path;
 
-            main.onload = () => {
-                main.hidden = false;
-                fallback.hidden = true;
-                zoom.hidden = false;
-            };
+        main.hidden = true;
+        fallback.hidden = false;
+        zoom.hidden = true;
 
-            main.onerror = () => {
-                main.hidden = true;
-                fallback.hidden = false;
-                zoom.hidden = true;
-            };
+        thumbnails.querySelectorAll("button").forEach(
+            (button, position) => {
+                button.setAttribute(
+                    "aria-pressed",
+                    String(position === index)
+                );
+            }
+        );
+
+        return new Promise(resolve => {
+            let finished = false;
+
+            function finish(loaded) {
+                if (finished) return;
+
+                finished = true;
+
+                main.hidden = !loaded;
+                fallback.hidden = loaded;
+                zoom.hidden = !loaded;
+
+                resolve();
+            }
+
+            main.onload = () => finish(true);
+            main.onerror = () => finish(false);
 
             main.alt = product.name + " - ảnh " + (index + 1);
             main.src = path;
 
-            thumbnails.querySelectorAll("button").forEach(
-                (button, position) => {
-                    button.setAttribute(
-                        "aria-pressed",
-                        String(position === index)
-                    );
-                }
-            );
-        }
+            if (main.complete) {
+                finish(main.naturalWidth > 0);
+            }
+        });
+    }
+
 
         images.forEach((path, index) => {
             const button = document.createElement("button");
@@ -144,13 +160,17 @@
             thumbnails.appendChild(button);
         });
 
-        if (images.length > 0) {
-            showImage(0);
-        } else {
+        
+        const firstImageReady = images.length > 0
+            ? showImage(0)
+            : Promise.resolve();
+
+        if (images.length === 0) {
             main.hidden = true;
             fallback.hidden = false;
             zoom.hidden = true;
         }
+
 
         zoom.onclick = () => {
             if (currentImage && !main.hidden) {
@@ -161,6 +181,7 @@
                 );
             }
         };
+        return firstImageReady;
     }
 
     function renderBreadcrumb() {
@@ -202,7 +223,7 @@
         document.title = product.name + " | TOPAZ Perfumes";
 
         renderSpecs();
-        renderGallery();
+        const firstImageReady = renderGallery();
         renderBreadcrumb();
 
         const unavailable = product.stock <= 0;
@@ -218,6 +239,7 @@
             1,
             Math.min(99, product.stock)
         );
+        return firstImageReady;
     }
 
     // Các nút số lượng và giỏ hàng.
@@ -327,14 +349,16 @@
 
         product = result.data;
 
-        renderProduct();
+        await renderProduct();
     }
 
+    
     document.addEventListener("DOMContentLoaded", async () => {
         bindButtons();
 
         try {
             await loadProduct();
+
         } catch (error) {
             console.error("TOPAZ product detail:", error);
 
@@ -344,6 +368,15 @@
 
             $("detail-add-cart").disabled = true;
             $("detail-buy-now").disabled = true;
+
+        } finally {
+            // Du thanh cong hay loi, deu ket thuc loading.
+            $("detail-loading").hidden = true;
+
+            document.querySelector(".detail-main").hidden = false;
+            document.querySelector(".detail-benefits").hidden = false;
+            document.querySelector(".detail-description").hidden = false;
         }
     });
+
 })();

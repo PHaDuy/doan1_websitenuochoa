@@ -167,3 +167,155 @@
     line-height: 1.9;
     overflow-wrap: anywhere;
 }
+
+/* ==========================================
+   TOPAZ - PRODUCT DETAIL SKELETON LOADING
+   ========================================== */
+
+.detail-loading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 36px;
+    min-height: 490px;
+}
+
+.detail-loading[hidden] {
+    display: none !important;
+}
+
+.detail-loading-gallery {
+    display: grid;
+    grid-template-columns: 82px minmax(0, 1fr);
+    gap: 14px;
+}
+
+.detail-loading-info {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 18px;
+    padding-top: 5px;
+}
+
+.detail-skeleton {
+    background: linear-gradient(
+        90deg,
+        #eee9e1 20%,
+        #faf8f4 50%,
+        #eee9e1 80%
+    );
+    background-size: 200% 100%;
+    animation: topazSkeleton 1.4s ease-in-out infinite;
+}
+
+.detail-loading-thumb {
+    height: 87px;
+    border-radius: 10px;
+}
+
+.detail-loading-image {
+    min-height: 490px;
+    border-radius: 14px;
+}
+
+.detail-loading-title {
+    width: 90%;
+    height: 38px;
+    border-radius: 7px;
+}
+
+.detail-loading-price {
+    width: 55%;
+    height: 30px;
+    border-radius: 7px;
+}
+
+.detail-loading-small {
+    width: 32%;
+    height: 14px;
+    border-radius: 5px;
+}
+
+.detail-loading-row {
+    width: 100%;
+    height: 44px;
+    margin-top: 26px;
+    border-radius: 8px;
+}
+
+.detail-loading-spec {
+    width: 100%;
+    height: 200px;
+    border-radius: 10px;
+}
+
+@keyframes topazSkeleton {
+    0% {
+        background-position: 200% 0;
+    }
+
+    100% {
+        background-position: -200% 0;
+    }
+}
+
+/* Hien noi dung that mem mai */
+.detail-main:not([hidden]),
+.detail-benefits:not([hidden]),
+.detail-description:not([hidden]) {
+    animation: topazDetailAppear 0.2s ease-out both;
+}
+
+@keyframes topazDetailAppear {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* Responsive */
+@media (max-width: 1050px) {
+    .detail-loading {
+        gap: 22px;
+    }
+
+    .detail-loading-gallery {
+        grid-template-columns: 65px minmax(0, 1fr);
+        gap: 9px;
+    }
+
+    .detail-loading-thumb {
+        height: 70px;
+    }
+}
+
+@media (max-width: 700px) {
+    .detail-loading {
+        grid-template-columns: 1fr;
+        gap: 25px;
+    }
+
+    .detail-loading-gallery {
+        grid-template-columns: 1fr;
+    }
+
+    .detail-loading-thumb {
+        display: none;
+    }
+
+    .detail-loading-image {
+        min-height: 320px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .detail-skeleton,
+    .detail-main:not([hidden]),
+    .detail-benefits:not([hidden]),
+    .detail-description:not([hidden]) {
+        animation: none;
+    }
+}

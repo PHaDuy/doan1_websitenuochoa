@@ -66,6 +66,10 @@ select:focus-visible, textarea:focus-visible {
 }
 
 /* 3. HEADER VA LOGO */
+/* Giu cho cho header truoc khi JavaScript khoi tao */
+[data-site-header]:empty {
+    min-height: 150px;
+}
 .site-header {
     position: relative;
     z-index: 100;
@@ -546,6 +550,76 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     background: #fff;
     transition: transform var(--transition), box-shadow var(--transition);
 }
+
+/* KHUNG SAN PHAM TRONG LUC TAI DU LIEU */
+.home-skeleton-card {
+    padding: 8px;
+    pointer-events: none;
+    animation: homeSkeletonReveal 0.18s ease 0.12s both;
+}
+
+.home-skeleton-card::before {
+    content: "";
+    display: block;
+    flex: none;
+    width: 100%;
+    aspect-ratio: 4 / 4.5;
+    border-radius: 8px;
+
+    background: linear-gradient(
+        90deg,
+        #ece6dc 25%,
+        #f8f5ef 50%,
+        #ece6dc 75%
+    );
+
+    background-size: 200% 100%;
+    animation: homeSkeletonShimmer 1.5s linear infinite;
+}
+
+.home-skeleton-card::after {
+    content: "";
+    display: block;
+    flex: none;
+    height: 104px;
+    margin: 16px 10px 8px;
+
+    background:
+        linear-gradient(#eae5dc, #eae5dc)
+            left top / 45% 10px no-repeat,
+        linear-gradient(#eae5dc, #eae5dc)
+            left 27px / 90% 15px no-repeat,
+        linear-gradient(#eae5dc, #eae5dc)
+            left 55px / 65% 12px no-repeat,
+        linear-gradient(#eae5dc, #eae5dc)
+            left 82px / 45% 13px no-repeat;
+}
+
+@keyframes homeSkeletonReveal {
+    from {
+        opacity: 0;
+    }
+    to {
+        opacity: 1;
+    }
+}
+
+@keyframes homeSkeletonShimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .home-skeleton-card,
+    .home-skeleton-card::before {
+        animation: none;
+    }
+}
+
 .product-card:hover { transform: translateY(-3px); box-shadow: var(--shadow-card); }
 .product-image-link { display: block; overflow: hidden; background: #e8e1d6; }
 .product-image {
@@ -1008,15 +1082,17 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 55px 0 40px;
+    padding: 30px 0 24px;
     border-bottom: 1px solid rgba(212, 185, 128, 0.25);
     text-align: center;
 }
 .footer-emblem {
-    width: 105px;
-    height: 125px;
-    margin-bottom: 12px;
-    object-fit: contain;
+   width: 90px;
+    height: 110px;
+    margin: 0 auto 8px;
+    display: block;
+    object-fit: cover;
+    object-position: center;
 }
 .topaz-footer .footer-heading h2 {
     margin: 0 0 12px;
@@ -1034,9 +1110,18 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 }
 .footer-main {
     display: grid;
-    grid-template-columns: 1.2fr 1fr 1fr;
-    gap: 50px;
-    padding: 55px 0 65px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 30px;
+    padding: 48px 0 34px;
+}
+/* Cot giua can thang voi logo TOPAZ */
+.footer-main .footer-column:nth-child(2) {
+    text-align: center;
+}
+
+/* Cot phai can theo mep phai */
+.footer-main .footer-column:nth-child(3) {
+    text-align: right;
 }
 .topaz-footer .footer-column h3 {
     margin: 0 0 25px;
@@ -1164,11 +1249,11 @@ textarea.form-control { min-height: 110px; resize: vertical; }
         font-size: 21px;
     }
     .footer-heading {
-        padding: 40px 0 30px;
+        padding: 26px 0 22px;
     }
     .footer-emblem {
-        width: 85px;
-        height: 100px;
+        width: 75px;
+        height: 85px;
     }
     .topaz-footer .footer-heading h2 {
         font-size: 30px;

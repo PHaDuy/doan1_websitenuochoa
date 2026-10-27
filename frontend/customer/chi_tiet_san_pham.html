@@ -23,7 +23,28 @@
         <strong id="crumb-product">Chi tiết sản phẩm</strong>
       </nav>
 
-      <section class="detail-main" aria-label="Thông tin chi tiết sản phẩm">
+    <div id="detail-loading"
+        class="detail-loading"
+        role="status"
+        aria-label="Đang tải thông tin sản phẩm">
+
+    <div class="detail-loading-gallery" aria-hidden="true">
+        <div class="detail-skeleton detail-loading-thumb"></div>
+        <div class="detail-skeleton detail-loading-image"></div>
+    </div>
+
+    <div class="detail-loading-info" aria-hidden="true">
+        <div class="detail-skeleton detail-loading-title"></div>
+        <div class="detail-skeleton detail-loading-price"></div>
+        <div class="detail-skeleton detail-loading-small"></div>
+        <div class="detail-skeleton detail-loading-row"></div>
+        <div class="detail-skeleton detail-loading-spec"></div>
+    </div>
+
+    </div>
+
+
+      <section class="detail-main" aria-label="Thông tin chi tiết sản phẩm" hidden>
         <div class="detail-gallery">
           <div id="detail-thumbnails" class="detail-thumbnails"
                aria-label="Chọn ảnh sản phẩm"></div>
@@ -76,7 +97,7 @@
         </div>
       </section>
 
-      <section class="detail-benefits" aria-label="Thông tin hỗ trợ mua hàng">
+      <section class="detail-benefits" aria-label="Thông tin hỗ trợ mua hàng" hidden>
         <div>
           <span class="detail-benefit-icon" aria-hidden="true">✦</span>
           <div>
@@ -110,7 +131,7 @@
       </section>
 
       <section class="detail-description"
-               aria-labelledby="detail-description-heading">
+               aria-labelledby="detail-description-heading" hidden>
         <h2 id="detail-description-heading">Mô tả sản phẩm</h2>
         <p id="detail-description-text"></p>
       </section>

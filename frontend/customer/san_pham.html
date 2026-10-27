@@ -27,7 +27,7 @@
                     <div>
                         <button class="catalog-mobile-filter" id="toggle-filters" type="button"
                             aria-controls="catalog-sidebar" aria-expanded="false">☷ Bộ lọc</button>
-                        <p id="products-count" role="status">Đang tải sản phẩm...</p>
+                        <p id="products-count" role="status" aria-live="polite"></p>
                     </div>
                     <label class="catalog-sort-label" for="sort-order">
                         Sắp xếp theo
@@ -39,7 +39,59 @@
                     </label>
                 </div>
                 <div class="catalog-active-filters" id="active-filters" hidden></div>
-                <div class="catalog-products" id="products-grid"></div>
+                
+                <div class="catalog-products" id="products-grid">
+
+                    <div class="catalog-skeleton" aria-hidden="true">
+                        <div class="catalog-skeleton-image"></div>
+                        <div class="catalog-skeleton-line"></div>
+                        <div class="catalog-skeleton-line short"></div>
+                    </div>
+
+                    <div class="catalog-skeleton" aria-hidden="true">
+                        <div class="catalog-skeleton-image"></div>
+                        <div class="catalog-skeleton-line"></div>
+                        <div class="catalog-skeleton-line short"></div>
+                    </div>
+
+                    <div class="catalog-skeleton" aria-hidden="true">
+                        <div class="catalog-skeleton-image"></div>
+                        <div class="catalog-skeleton-line"></div>
+                        <div class="catalog-skeleton-line short"></div>
+                    </div>
+
+                    <div class="catalog-skeleton" aria-hidden="true">
+                        <div class="catalog-skeleton-image"></div>
+                        <div class="catalog-skeleton-line"></div>
+                        <div class="catalog-skeleton-line short"></div>
+                    </div>
+
+                    <div class="catalog-skeleton" aria-hidden="true">
+                        <div class="catalog-skeleton-image"></div>
+                        <div class="catalog-skeleton-line"></div>
+                        <div class="catalog-skeleton-line short"></div>
+                    </div>
+
+                    <div class="catalog-skeleton" aria-hidden="true">
+                        <div class="catalog-skeleton-image"></div>
+                        <div class="catalog-skeleton-line"></div>
+                        <div class="catalog-skeleton-line short"></div>
+                    </div>
+
+                    <div class="catalog-skeleton" aria-hidden="true">
+                        <div class="catalog-skeleton-image"></div>
+                        <div class="catalog-skeleton-line"></div>
+                        <div class="catalog-skeleton-line short"></div>
+                    </div>
+
+                    <div class="catalog-skeleton" aria-hidden="true">
+                        <div class="catalog-skeleton-image"></div>
+                        <div class="catalog-skeleton-line"></div>
+                        <div class="catalog-skeleton-line short"></div>
+                    </div>
+
+                </div>
+
                 <div class="catalog-empty" id="catalog-empty" hidden>
                     <h2>Không tìm thấy sản phẩm phù hợp</h2>
                     <p>Hãy thử bỏ bớt điều kiện lọc hoặc tìm kiếm từ khóa khác.</p>

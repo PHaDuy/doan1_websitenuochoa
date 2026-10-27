@@ -648,7 +648,7 @@
         const request = ++currentRequest;
 
         document.getElementById("products-count")
-            .textContent = "Đang tải...";
+            .textContent = "";
 
         // Luu tat ca bo loc va so trang tren URL.
         const query = new URLSearchParams(location.search);

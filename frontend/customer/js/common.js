@@ -215,10 +215,6 @@
                         Địa chỉ: 256 Đ. Nguyễn Văn Cừ,
                         Cái Khế, Cần Thơ, Việt Nam
                     </p>
-                    <p>
-                        Hotline:
-                        <a href="tel:0793979390">0793979390</a>
-                    </p>
                 </section>
 
                 <section class="footer-column">
@@ -973,8 +969,19 @@ function initCart() {
         });
     }
 
-    document.addEventListener("DOMContentLoaded", function () {
+    // Tao header va footer ngay khi HTML da san sang
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            mountLayout,
+            { once: true }
+        );
+    } else {
         mountLayout();
+    }
+
+    // Khoi tao cac chuc nang tuong tac
+    document.addEventListener("DOMContentLoaded", function () {
         initMenu();
         initBrandMenu();
         loadBrandMenu();

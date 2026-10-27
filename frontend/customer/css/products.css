@@ -6,6 +6,7 @@
     gap: 24px;
     padding-top: 36px;
     padding-bottom: 72px;
+    min-height: 100vh;
 }
 .catalog-sidebar {
     position: sticky;
@@ -122,6 +123,56 @@
     grid-template-columns: repeat(4,minmax(0,1fr));
     gap: 16px;
 }
+
+/* Khung san pham khi dang tai */
+.catalog-skeleton {
+    padding: 7px;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: #fff;
+    overflow: hidden;
+}
+
+.catalog-skeleton-image {
+    aspect-ratio: 1 / 1;
+    border-radius: 9px;
+    background: linear-gradient(
+        90deg,
+        #eee9e1 25%,
+        #faf8f4 50%,
+        #eee9e1 75%
+    );
+    background-size: 200% 100%;
+    animation: catalogShimmer 1.5s linear infinite;
+}
+
+.catalog-skeleton-line {
+    height: 13px;
+    margin: 15px 10px 0;
+    border-radius: 5px;
+    background: #eee9e1;
+}
+
+.catalog-skeleton-line.short {
+    width: 55%;
+    margin-bottom: 17px;
+}
+
+@keyframes catalogShimmer {
+    from {
+        background-position: 200% 0;
+    }
+    to {
+        background-position: -200% 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .catalog-skeleton-image {
+        animation: none;
+    }
+}
+
 .catalog-product {
     position: relative;
     display: flex;
