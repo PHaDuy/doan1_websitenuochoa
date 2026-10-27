@@ -1,0 +1,137 @@
+/* 1. BANG THUONG HIEU */
+.brands-table {
+    min-width: 760px;
+}
+
+.brands-table td {
+    vertical-align: middle;
+}
+
+/* 2. TRANG THAI HIEN THI */
+.brands-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    background: #e9f6ee;
+    color: #27744f;
+    font-size: 12px;
+    white-space: nowrap;
+}
+
+.brands-status.is-hidden {
+    background: #f4ece7;
+    color: #94613e;
+}
+
+/* 3. NUT SUA / AN / HIEN */
+.brands-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+/* 4. FORM THEM VA SUA */
+.brands-form-card {
+    margin-top: 24px;
+}
+
+.brands-form-card h3 {
+    margin-bottom: 20px;
+}
+
+.brands-field {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 20px;
+}
+
+.brands-field label {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--admin-text);
+}
+
+
+.brands-field input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: white;
+    color: var(--admin-text);
+    font: inherit;
+}
+
+.brands-field input:focus {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 1px;
+}
+
+/* 5. NUT LUU VA HUY */
+.brands-form-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+
+/* 6. RESPONSIVE */
+@media (max-width: 600px) {
+    .brands-form-actions .pm-btn {
+        flex: 1;
+    }
+}
+
+/* ==========================================
+   PHAN TRANG THUONG HIEU
+   ========================================== */
+
+.brands-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 24px;
+    padding-top: 20px;
+    border-top: 1px solid #eee7df;
+}
+
+.brands-pagination[hidden] {
+    display: none;
+}
+
+/* Nut chuyen trang */
+.brands-page-btn {
+    min-width: 40px;
+    height: 40px;
+    padding: 0 14px;
+    background: white;
+    border: 1px solid #e5ddd3;
+    border-radius: 8px;
+    color: #342b25;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: 0.2s ease;
+}
+
+/* Hover */
+.brands-page-btn:hover:not(:disabled) {
+    border-color: #b99b68;
+    color: #9a7947;
+}
+
+/* Trang dang duoc chon */
+.brands-page-btn.is-active {
+    background: #b99b68;
+    border-color: #b99b68;
+    color: white;
+}
+
+/* Nut khong the bam */
+.brands-page-btn:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}

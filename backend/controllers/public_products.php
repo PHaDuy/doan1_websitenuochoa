@@ -48,6 +48,7 @@ function handlePublicProducts(PDO $pdo): void
                 ON t.id = s.thuong_hieu_id
 
             WHERE s.dang_kinh_doanh = TRUE
+              AND t.trang_thai = TRUE
 
             ORDER BY s.id DESC
         SQL;
@@ -145,6 +146,8 @@ function handlePublicProductDetail(PDO $pdo): void
             JOIN public.thuong_hieu th
                 ON th.id = sp.thuong_hieu_id
             WHERE sp.id = :id
+              AND sp.dang_kinh_doanh = TRUE
+              AND th.trang_thai = TRUE
               AND sp.dang_kinh_doanh = TRUE
             LIMIT 1
         ");
@@ -286,6 +289,7 @@ function handleHomeProducts(PDO $pdo): void
             JOIN public.thuong_hieu th
                 ON th.id = sp.thuong_hieu_id
             WHERE sp.dang_kinh_doanh = TRUE
+              AND th.trang_thai = TRUE
               AND sp.so_luong > 0
             ORDER BY sp.ngay_tao DESC, sp.id DESC
             LIMIT 10
@@ -318,6 +322,7 @@ function handleHomeProducts(PDO $pdo): void
             JOIN public.thuong_hieu th
                 ON th.id = sp.thuong_hieu_id
             WHERE sp.dang_kinh_doanh = TRUE
+              AND th.trang_thai = TRUE
               AND sp.so_luong > 0
             ORDER BY sold.units_sold DESC,
                      sp.ngay_tao DESC, sp.id DESC
@@ -376,7 +381,12 @@ function handleCatalogProducts(PDO $pdo): void
 
         $page = min($page, 100000);
 
-        $where = ['s.dang_kinh_doanh = TRUE'];
+        // Chi hien thi san pham dang kinh doanh
+        // va thuoc thuong hieu dang hoat dong.
+        $where = [
+            's.dang_kinh_doanh = TRUE',
+            't.trang_thai = TRUE'
+        ];
         $values = [];
 
         // 2. DOC CAC GIA TRI BO LOC
@@ -494,34 +504,39 @@ function handleCatalogProducts(PDO $pdo): void
             array_push($values, ...$seasons);
         }
 
-        // 6. NOTE HUONG
-        $notes = $getValues('notes');
+        
+        // 6. LOC SAN PHAM THEO NHOM HUONG
+        $groups = $getValues('groups');
 
-        if ($notes) {
+        if ($groups) {
+            // Tao placeholder cho cau truy van an toan.
             $marks = implode(
                 ',',
-                array_fill(0, count($notes), '?')
+                array_fill(0, count($groups), '?')
             );
 
+            // Loc theo quan he san_pham_nhom_huong.
             $where[] = "
                 EXISTS (
                     SELECT 1
-                    FROM public.san_pham_note_huong n
-                    WHERE n.san_pham_id = s.id
-                      AND LOWER(TRIM(n.ten_note_huong))
-                          IN ($marks)
+                    FROM public.san_pham_nhom_huong spnh
+                    JOIN public.nhom_huong nh
+                        ON nh.id = spnh.nhom_huong_id
+                    WHERE spnh.san_pham_id = s.id
+                    AND LOWER(BTRIM(nh.ten_nhom_huong))
+                        IN ($marks)
                 )
             ";
 
-            array_push(
-                $values,
-                ...array_map(
-                    static fn($v) =>
-                        mb_strtolower(trim($v), 'UTF-8'),
-                    $notes
-                )
-            );
+            // Chuan hoa gia tri va truyen vao prepared statement.
+            foreach ($groups as $group) {
+                $values[] = mb_strtolower(
+                    trim($group),
+                    'UTF-8'
+                );
+            }
         }
+
 
         // 7. LOC GIA BAN
         $ranges = [
@@ -554,9 +569,11 @@ function handleCatalogProducts(PDO $pdo): void
                     OR t.ten_thuong_hieu ILIKE ?
                     OR EXISTS (
                         SELECT 1
-                        FROM public.san_pham_note_huong qn
-                        WHERE qn.san_pham_id = s.id
-                          AND qn.ten_note_huong ILIKE ?
+                        FROM public.san_pham_nhom_huong spnh
+                        JOIN public.nhom_huong nh
+                            ON nh.id = spnh.nhom_huong_id
+                        WHERE spnh.san_pham_id = s.id
+                        AND nh.ten_nhom_huong ILIKE ?
                     )
                 )
             ";
@@ -708,33 +725,34 @@ function handleCatalogOptions(PDO $pdo): void
     header('Content-Type: application/json; charset=utf-8');
 
     try {
-        // Thuong hieu va xuat xu co dinh.
+        
+        // 1. Lay danh muc goc.
+        // Xuat xu van giu danh sach co dinh.
         $options = topazProductCatalog();
 
-        // Note huong lay tu cac san pham dang ban.
-        $notes = $pdo->query("
-            SELECT DISTINCT n.ten_note_huong
-            FROM public.san_pham_note_huong n
-            JOIN public.san_pham s
-                ON s.id = n.san_pham_id
-            WHERE s.dang_kinh_doanh = TRUE
-            ORDER BY n.ten_note_huong
+        // 2. Lay thuong hieu dang hien thi tu PostgreSQL.
+        // Khong su dung danh sach thuong hieu co dinh nua.
+        $stmt = $pdo->query("
+            SELECT ten_thuong_hieu
+            FROM public.thuong_hieu
+            WHERE trang_thai = TRUE
+            ORDER BY LOWER(ten_thuong_hieu), id
+        ");
+
+        $options['brands'] = $stmt->fetchAll(
+            PDO::FETCH_COLUMN
+        );
+
+
+        
+        // LAY TAT CA NHOM HUONG TU SQL.
+        // HIEN THI CA NHOM HUONG CHUA CO SAN PHAM.
+        $options['groups'] = $pdo->query("
+            SELECT ten_nhom_huong
+            FROM public.nhom_huong
+            ORDER BY ten_nhom_huong ASC
         ")->fetchAll(PDO::FETCH_COLUMN);
 
-        // Chuan hoa de tranh trung note huong.
-        $normalized = [];
-
-        foreach ($notes as $note) {
-            $label = topazNormalizeNote((string)$note);
-
-            if ($label !== '') {
-                $normalized[
-                    mb_strtolower($label, 'UTF-8')
-                ] = $label;
-            }
-        }
-
-        $options['notes'] = array_values($normalized);
 
         // Nong do lay tu san pham dang ban.
         $options['concentrations'] = $pdo->query("

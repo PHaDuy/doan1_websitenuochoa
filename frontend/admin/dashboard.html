@@ -5,10 +5,23 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="description" content="Trang quản trị TOPAZ Perfumes">
     <title>Dashboard | TOPAZ Admin</title>
+    <!-- CSS QUAN TRI DUNG CHUNG -->
     <link rel="stylesheet" href="/frontend/admin/css/admin.css">
+
+    <!-- CSS QUAN LY SAN PHAM -->
     <link rel="stylesheet" href="/frontend/admin/css/products.css">
+
+    <!-- CSS QUAN LY THUONG HIEU -->
+    <link rel="stylesheet" href="/frontend/admin/css/brands.css">
+
+    <!-- CSS QUAN LY NHOM HUONG -->
+    <link rel="stylesheet" href="/frontend/admin/css/groups.css">
+
+    <!-- JAVASCRIPT -->
     <script src="/frontend/admin/js/admin.js" defer></script>
     <script src="/frontend/admin/js/products.js" defer></script>
+    <script src="/frontend/admin/js/brands.js" defer></script>
+    <script src="/frontend/admin/js/groups.js" defer></script>
 </head>
 <body>
     <div class="admin-layout" id="admin-layout">
@@ -316,12 +329,32 @@
                                         id="pm-size" min="1" step="1"
                                         placeholder="VD: 90" required>
                                 </label>
-
+  
+                                <!-- GIA BAN SAN PHAM - DINH DANG TIEN VIET NAM -->
                                 <label>
                                     Giá bán (VNĐ) *
-                                    <input type="number" name="gia_ban"
-                                        id="pm-price" min="0" step="1000"
-                                        placeholder="2650000" required>
+
+                                    <span class="pm-price-field">
+                                        <input
+                                            type="text"
+                                            name="gia_ban"
+                                            id="pm-price"
+                                            inputmode="numeric"
+                                            pattern="[0-9]{1,3}(\.[0-9]{3})*"
+                                            maxlength="13"
+                                            autocomplete="off"
+                                            placeholder="VD: 2.000.000"
+                                            required
+                                        >
+
+                                        <span class="pm-price-unit" aria-hidden="true">
+                                            đ
+                                        </span>
+                                    </span>
+
+                                    <small>
+                                        Giá bán sẽ tự động thêm dấu chấm phân cách hàng nghìn.
+                                    </small>
                                 </label>
 
                                 <label>
@@ -343,13 +376,24 @@
                             <h4>3. Đặc điểm nước hoa</h4>
 
                             <div class="pm-fields">
-                                <label class="pm-wide">
-                                    Nhóm hương
-                                    <input type="text" name="nhom_huong"
-                                        id="pm-family"
-                                        placeholder="VD: Hoa cỏ trái cây, Hương gỗ">
-                                    <small>Ngăn cách nhiều nhóm hương bằng dấu phẩy.</small>
-                                </label>
+                                
+                                <!-- NHOM HUONG - CHON NHIEU TU POSTGRESQL -->
+                                <fieldset class="pm-wide pm-fieldset">
+                                    <legend>Nhóm hương</legend>
+
+                                    <!-- JS TU DONG TAO CAC CHECKBOX -->
+                                    <div
+                                        id="pm-family-options"
+                                        class="pm-checks pm-group-options"
+                                        role="group"
+                                        aria-label="Chọn nhóm hương">
+                                    </div>
+
+                                    <small>
+                                        Có thể chọn nhiều nhóm hương cho một sản phẩm.
+                                        Danh sách được lấy từ PostgreSQL.
+                                    </small>
+                                </fieldset>
 
                                 <fieldset class="pm-wide pm-fieldset">
                                     <legend>Mùa phù hợp</legend>
@@ -383,13 +427,7 @@
                                         placeholder="Thanh lịch, nhẹ nhàng...">
                                 </label>
 
-                                <label class="pm-wide">
-                                    Note hương
-                                    <textarea name="note_huong" id="pm-notes"
-                                        rows="3"
-                                        placeholder="Hoa mẫu đơn, Hoa sen, Xạ hương"></textarea>
-                                    <small>Nhập nhiều note, ngăn cách bằng dấu phẩy.</small>
-                                </label>
+                                
                             </div>
 
                             <h4>4. Mô tả sản phẩm</h4>
@@ -430,42 +468,251 @@
                     </section>
                 </section>
 
-
                 <!-- 5. QUAN LY THUONG HIEU -->
-                <section class="admin-page" id="thuong_hieu"
-                    data-admin-page="thuong_hieu" hidden>
+                <section class="admin-page"
+                    id="thuong_hieu"
+                    data-admin-page="thuong_hieu"
+                    hidden>
+
+                    <!-- TIEU DE TRANG -->
                     <div class="page-heading">
                         <div>
                             <p class="page-eyebrow">DANH MỤC QUẢN LÝ</p>
                             <h2>Quản lý thương hiệu</h2>
-                            <p>Quản lý thông tin các thương hiệu nước hoa.</p>
+                            <p>Quản lý các thương hiệu nước hoa TOPAZ.</p>
                         </div>
+
+                        <button
+                            type="button"
+                            class="pm-btn pm-btn-primary"
+                            id="brands-add">
+                            + Thêm thương hiệu
+                        </button>
                     </div>
+
+                    <!-- THONG BAO THANH CONG / LOI -->
+                    <p id="brands-message"
+                        class="pm-message"
+                        role="status"
+                        aria-live="polite"
+                        hidden></p>
+
+                    <!-- DANH SACH THUONG HIEU -->
                     <div class="admin-card">
-                        <h3>Danh sách thương hiệu</h3>
-                        <div class="module-placeholder">
-                            Chưa kết nối dữ liệu thương hiệu.
+                        <div class="card-heading">
+                            <div>
+                                <h3>Danh sách thương hiệu</h3>
+                                <p id="brands-count">Đang tải dữ liệu...</p>
+                            </div>
+
+                            <button
+                                type="button"
+                                class="pm-btn"
+                                id="brands-refresh">
+                                Làm mới
+                            </button>
                         </div>
+
+                        <div class="table-responsive">
+                            <table class="admin-table brands-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Tên thương hiệu</th>
+                                        <th>Số sản phẩm</th>
+                                        <th>Trạng thái</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+
+                                <!-- JAVASCRIPT SE THEM DU LIEU VAO DAY -->
+                                <tbody id="brands-table-body">
+                                    <tr>
+                                        <td colspan="5" class="empty-table">
+                                            Đang tải danh sách thương hiệu...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <!-- PHAN TRANG DANH SACH THUONG HIEU -->
+                        <nav
+                            id="brands-pagination"
+                            class="brands-pagination"
+                            aria-label="Phân trang thương hiệu"
+                            hidden>
+                        </nav>
                     </div>
+
+                    <!-- FORM THEM / SUA THUONG HIEU -->
+                    <section class="admin-card brands-form-card"
+                        id="brands-form-card"
+                        aria-labelledby="brands-form-title"
+                        hidden>
+
+                        <h3 id="brands-form-title">
+                            Thêm thương hiệu mới
+                        </h3>
+
+                        <form id="brands-form">
+
+                            <!-- ID DE PHAN BIET THEM VA SUA -->
+                            <input type="hidden"
+                                id="brands-id"
+                                name="id">
+
+                            <!-- TEN THUONG HIEU -->
+                            <div class="brands-field">
+                                <label for="brands-name">
+                                    Tên thương hiệu *
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="brands-name"
+                                    name="ten_thuong_hieu"
+                                    placeholder="VD: Dior"
+                                    minlength="2"
+                                    maxlength="50"
+                                    required>
+                            </div>
+
+                            
+
+                            <!-- CAC NUT THAO TAC -->
+                            <div class="brands-form-actions">
+                                <button
+                                    type="submit"
+                                    class="pm-btn pm-btn-primary"
+                                    id="brands-save">
+                                    Lưu thương hiệu
+                                </button>
+
+                                <button
+                                    type="button"
+                                    class="pm-btn"
+                                    id="brands-cancel">
+                                    Hủy
+                                </button>
+                            </div>
+                        </form>
+                    </section>
                 </section>
 
+                
                 <!-- 6. QUAN LY NHOM HUONG -->
-                <section class="admin-page" id="nhom_huong"
-                    data-admin-page="nhom_huong" hidden>
+                <section 
+                    class="admin-page" 
+                    id="nhom_huong"
+                    data-admin-page="nhom_huong" 
+                    hidden
+                >
+
+                    <!-- TIEU DE VA NUT THEM -->
                     <div class="page-heading">
                         <div>
                             <p class="page-eyebrow">DANH MỤC QUẢN LÝ</p>
                             <h2>Quản lý nhóm hương</h2>
                             <p>Quản lý và phân loại các nhóm hương nước hoa.</p>
                         </div>
+
+                        <!-- NUT THEM NHOM HUONG -->
+                        <button type="button"
+                            class="pm-btn pm-btn-primary"
+                            id="groups-add">
+                            + Thêm nhóm hương
+                        </button>
                     </div>
-                    <div class="admin-card">
-                        <h3>Danh sách nhóm hương</h3>
-                        <div class="module-placeholder">
-                            Chưa kết nối dữ liệu nhóm hương.
+
+                    <!-- THONG BAO THANH CONG / LOI -->
+                    <p 
+                        id="groups-message" 
+                        class="pm-message"
+                        role="status" 
+                        aria-live="polite" 
+                        hidden
+                    ></p>
+
+                    <!-- BANG DANH SACH NHOM HUONG -->
+                    <div class="admin-card" id="groups-list-card">
+                        <div class="card-heading">
+                            <div>
+                                <h3>Danh sách nhóm hương</h3>
+                                <p id="groups-count">Đang tải dữ liệu...</p>
+                            </div>
+
+                            <button type="button" class="pm-btn"
+                                id="groups-refresh">
+                                Làm mới
+                            </button>
                         </div>
+
+                        <div class="table-responsive">
+                            <table class="admin-table groups-table">
+                                <thead>
+                                    <tr>
+                                        <th>STT</th>
+                                        <th>Tên nhóm hương</th>
+                                        <th>Số sản phẩm</th>
+                                        <th>Thao tác</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="groups-table-body">
+                                    <tr>
+                                        <td colspan="4" class="empty-table">
+                                            Đang tải nhóm hương...
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <!-- PHAN TRANG 20 NHOM / TRANG -->
+                        <nav id="groups-pagination"
+                            class="groups-pagination"
+                            aria-label="Phân trang nhóm hương"
+                            hidden></nav>
                     </div>
+
+                    <!-- BIEU MAU THEM / SUA NHOM HUONG -->
+                    <section class="admin-card groups-form-card"
+                        id="groups-form-card"
+                        aria-labelledby="groups-form-title" hidden>
+
+                        <h3 id="groups-form-title">
+                            Thêm nhóm hương mới
+                        </h3>
+
+                        <form id="groups-form">
+                            <!-- ID RONG = THEM, CO ID = SUA -->
+                            <input type="hidden" name="id" id="groups-id">
+
+                            <div class="groups-field">
+                                <label for="groups-name">
+                                    Tên nhóm hương *
+                                </label>
+                                <input type="text" id="groups-name"
+                                    name="ten_nhom_huong"
+                                    placeholder="VD: Hương gỗ, Hương hoa"
+                                    minlength="2" maxlength="50" required>
+                            </div>
+
+                            <div class="groups-form-actions">
+                                <button type="submit"
+                                    class="pm-btn pm-btn-primary"
+                                    id="groups-save">
+                                    Lưu nhóm hương
+                                </button>
+
+                                <button type="button" class="pm-btn"
+                                    id="groups-cancel">
+                                    Hủy
+                                </button>
+                            </div>
+                        </form>
+                    </section>
                 </section>
+
 
                 <!-- 7. QUAN LY DON HANG -->
                 <section class="admin-page" id="don_hang"

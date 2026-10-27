@@ -14,6 +14,8 @@ require_once __DIR__ . '/../core/product_catalog.php';
 require_once __DIR__ . '/../controllers/cart.php';
 require_once __DIR__ . '/../controllers/checkout.php';
 require_once __DIR__ . '/../controllers/orders.php';
+require_once __DIR__ . '/../controllers/admin_brands.php';
+require_once __DIR__ . '/../controllers/admin_groups.php';
 
 $path = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?: '/';
 
@@ -35,6 +37,12 @@ $allowedMethods = [
     '/admin/users' => ['GET'],
     '/admin/users/detail' => ['GET'],
     '/admin/users/status' => ['POST'],
+    '/admin/brands/list' => ['GET'],
+    '/admin/brands/save' => ['POST'],
+    '/admin/brands/status' => ['POST'],
+    '/admin/groups/list' => ['GET'],
+    '/admin/groups/save' => ['POST'],
+    '/admin/groups/delete' => ['POST'],
     '/admin/products/list' => ['GET'],
     '/api/products' => ['GET'],
     '/api/catalog-products' => ['GET'],
@@ -324,15 +332,43 @@ switch ($path) {
         break;
 
     case '/api/product-options':
-        header('Content-Type: application/json; charset=utf-8');
-        header('Cache-Control: no-store');
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+    try {
+        $pdo = require __DIR__ . '/../config/database.php';
+        $options = topazProductCatalog();
+        $options['brands'] = $pdo->query("
+            SELECT ten_thuong_hieu
+            FROM public.thuong_hieu
+            WHERE trang_thai = TRUE
+            ORDER BY LOWER(ten_thuong_hieu), id
+        ")->fetchAll(PDO::FETCH_COLUMN);
+
+
+        // Lay TOAN BO nhom huong cho quan tri vien.
+        $options['groups'] = $pdo->query("
+            SELECT ten_nhom_huong
+            FROM public.nhom_huong
+            ORDER BY ten_nhom_huong
+        ")->fetchAll(PDO::FETCH_COLUMN);
 
         echo json_encode([
             'success' => true,
-            'data' => topazProductCatalog()
+            'data' => $options
         ], JSON_UNESCAPED_UNICODE);
 
-        break;
+    } catch (Throwable $e) {
+        error_log((string)$e);
+
+        http_response_code(500);
+
+        echo json_encode([
+            'success' => false,
+            'message' => 'Không thể tải danh mục sản phẩm'
+        ], JSON_UNESCAPED_UNICODE);
+    }
+
+    break;
 
     case '/api/home-products':
         try {
@@ -407,13 +443,79 @@ switch ($path) {
             ], JSON_UNESCAPED_UNICODE);
         }
         break;
-        case '/admin/products/list':
-        case '/admin/products/catalogs':
-        case '/admin/products/detail':
-        case '/admin/products/save':
-        case '/admin/products/status':
-        case '/admin/products/cover':
-        case '/admin/products/delete-image':
+
+    case '/admin/brands/list':
+    case '/admin/brands/save':
+    case '/admin/brands/status':
+            $brandActions = [
+                '/admin/brands/list' => 'list',
+                '/admin/brands/save' => 'save',
+                '/admin/brands/status' => 'status'
+            ];
+
+            try {
+                // Ket noi PostgreSQL.
+                $pdo = require __DIR__ . '/../config/database.php';
+
+                // Xu ly thong qua Controller.
+                handleAdminBrands(
+                    $pdo,
+                    $brandActions[$path]
+                );
+
+            } catch (Throwable $e) {
+                error_log((string)$e);
+                http_response_code(500);
+                header('Content-Type: application/json; charset=utf-8');
+                echo json_encode([
+                    'success' => false,
+                    'message' => 'Không thể xử lý thương hiệu.'
+                ], JSON_UNESCAPED_UNICODE);
+            }
+            break;
+
+    case '/admin/groups/list':
+    case '/admin/groups/save':
+    case '/admin/groups/delete':
+
+        // Xac dinh chuc nang tu URL.
+        $groupActions = [
+            '/admin/groups/list' => 'list',
+            '/admin/groups/save' => 'save',
+            '/admin/groups/delete' => 'delete'
+        ];
+
+        try {
+            // Ket noi PostgreSQL.
+            $pdo = require __DIR__ . '/../config/database.php';
+
+            // Chuyen yeu cau cho Controller.
+            handleAdminGroups(
+                $pdo,
+                $groupActions[$path]
+            );
+
+        } catch (Throwable $e) {
+            error_log((string)$e);
+
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+
+            echo json_encode([
+                'success' => false,
+                'message' => 'Không thể xử lý nhóm hương.'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+
+        break;
+
+    case '/admin/products/list':
+    case '/admin/products/catalogs':
+    case '/admin/products/detail':
+    case '/admin/products/save':
+    case '/admin/products/status':
+    case '/admin/products/cover':
+    case '/admin/products/delete-image':
 
         $actions = [
             '/admin/products/list' => 'list',

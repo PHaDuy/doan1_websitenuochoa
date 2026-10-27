@@ -46,6 +46,86 @@ document.addEventListener("DOMContentLoaded", () => {
     const money = value =>
         Number(value).toLocaleString("vi-VN") + " ₫";
 
+    // ==========================================
+    // DINH DANG GIA BAN KHI NHAP
+    // ==========================================
+
+    const priceInput = $("pm-price");
+
+    // Chuyen chuoi so thanh dang 2.000.000
+    function formatPriceInput(value) {
+        const digits = String(value ?? "")
+            .replace(/[^0-9]/g, "")
+            .slice(0, 10);
+
+        return digits.replace(
+            /\B(?=(\d{3})+(?!\d))/g,
+            "."
+        );
+    }
+
+    // Dinh dang gia lay tu PostgreSQL.
+    // VD: "6300000.00" -> "6.300.000".
+    function formatStoredPrice(value) {
+        const number = Number(value);
+
+        if (
+            !Number.isFinite(number) ||
+            number < 0
+        ) {
+            return "";
+        }
+
+        return formatPriceInput(
+            String(Math.trunc(number))
+        );
+    }
+
+    // Tu dong them dau cham khi nguoi dung nhap.
+    priceInput.addEventListener("input", () => {
+
+        const oldValue = priceInput.value;
+
+        // Vi tri con tro truoc khi dinh dang.
+        const oldCaret =
+            priceInput.selectionStart ?? oldValue.length;
+
+        // Dem so chu so dung truoc con tro.
+        const digitsBeforeCaret = oldValue
+            .slice(0, oldCaret)
+            .replace(/[^0-9]/g, "")
+            .length;
+
+        const formatted = formatPriceInput(oldValue);
+
+        priceInput.value = formatted;
+
+        // Khoi phuc vi tri con tro.
+        let newCaret = 0;
+        let count = 0;
+
+        while (
+            newCaret < formatted.length &&
+            count < digitsBeforeCaret
+        ) {
+            if (/[0-9]/.test(formatted[newCaret])) {
+                count++;
+            }
+
+            newCaret++;
+        }
+
+        if (formatted[newCaret] === ".") {
+            newCaret++;
+        }
+
+        priceInput.setSelectionRange(
+            newCaret,
+            newCaret
+        );
+    });
+
+
     function notify(message, error = false) {
         const box = $("pm-message");
 
@@ -139,6 +219,31 @@ document.addEventListener("DOMContentLoaded", () => {
             data.origins,
             "-- Chọn xuất xứ --"
         );
+
+        // NAP NHOM HUONG TU POSTGRESQL
+        const groupContainer = $("pm-family-options");
+        groupContainer.replaceChildren();
+
+        if (!Array.isArray(data.groups)) {
+            throw new Error("Danh mục nhóm hương không hợp lệ");
+        }
+
+        data.groups.forEach(groupName => {
+            const label = document.createElement("label");
+
+            const checkbox = document.createElement("input");
+            checkbox.type = "checkbox";
+            checkbox.value = groupName;
+            checkbox.name = "nhom_huong_lua_chon[]";
+
+            label.append(
+                checkbox,
+                document.createTextNode(groupName)
+            );
+
+            groupContainer.append(label);
+        });
+
     }
 
 
@@ -437,16 +542,23 @@ document.addEventListener("DOMContentLoaded", () => {
         $("pm-origin").value = p.xuat_xu || "";
         $("pm-concentration").value = p.nong_do || "";
         $("pm-size").value = p.dung_tich_ml;
-        $("pm-price").value = p.gia_ban;
+        $("pm-price").value = formatStoredPrice(p.gia_ban);
         $("pm-stock").value = p.so_luong;
 
         $("pm-status").value =
             isTrue(p.dang_kinh_doanh) ? "1" : "0";
 
-        $("pm-family").value = p.groups.join(", ");
+        // DANH DAU NHOM HUONG CUA SAN PHAM DANG SUA
+        const currentGroups = new Set(p.groups || []);
+        $("pm-family-options")
+            .querySelectorAll('input[type="checkbox"]')
+            .forEach(checkbox => {
+                checkbox.checked = currentGroups.has(
+                    checkbox.value
+                );
+            });
         $("pm-style").value = p.phong_cach || "";
         $("pm-period").value = p.thoi_diem_su_dung || "";
-        $("pm-notes").value = p.notes.join(", ");
         $("pm-description").value = p.mo_ta || "";
 
         section.querySelectorAll('input[name="mua[]"]')
@@ -538,12 +650,45 @@ document.addEventListener("DOMContentLoaded", () => {
         button.disabled = true;
 
         try {
+            // Lay du lieu bieu mau.
+            const body = new FormData(form);
+
+            // Gia hien thi: 2.000.000
+            // Gia gui Backend: 2000000
+            const rawPrice = priceInput.value.replace(
+                /[^0-9]/g,
+                ""
+            );
+
+            // Kiem tra gia tri gia ban.
+            if (!/^[0-9]{1,10}$/.test(rawPrice)) {
+                throw new Error(
+                    "Giá bán không hợp lệ. Vui lòng kiểm tra lại."
+                );
+            }
+
+            // Thay gia da format bang chuoi so thuan.
+            body.set("gia_ban", rawPrice);
+
+            // Gui du lieu toi PHP Backend.
+            
+            // LAY CAC NHOM HUONG DA CHON
+            const selectedGroups = [
+                ...$("pm-family-options").querySelectorAll(
+                    'input[type="checkbox"]:checked'
+                )
+            ].map(input => input.value);
+
+            // THEM NHOM HUONG VAO BODY DA KHAI BAO O TREN
+            body.set("nhom_huong", selectedGroups.join(", "));
+
+            // GUI DU LIEU TOI PHP BACKEND
             const result = await api("/admin/products/save", {
                 method: "POST",
-                body: new FormData(form)
+                body
             });
 
-            
+
             // Nap lai danh muc va du lieu vua luu.
             await loadProductOptions();
             await openEdit(result.id);
@@ -566,7 +711,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
             $("pm-files").value = "";
 
-            notify("Đã lưu sản phẩm thành công vào PostgreSQL");
+            notify("Đã lưu sản phẩm thành công");
         } catch (error) {
             notify(error.message, true);
         } finally {

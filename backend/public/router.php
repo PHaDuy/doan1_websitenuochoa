@@ -87,10 +87,35 @@ $adminAssets = [
     'file' => __DIR__ . '/../../frontend/admin/css/products.css',
     'mime' => 'text/css; charset=utf-8'
     ],
+    
     '/frontend/admin/js/products.js' => [
-    'file' => __DIR__ . '/../../frontend/admin/js/products.js',
-    'mime' => 'text/javascript; charset=utf-8'
+        'file' => __DIR__ . '/../../frontend/admin/js/products.js',
+        'mime' => 'text/javascript; charset=utf-8'
+    ],
+
+    '/frontend/admin/css/brands.css' => [
+        'file' => __DIR__ . '/../../frontend/admin/css/brands.css',
+        'mime' => 'text/css; charset=utf-8'
+    ],
+
+    '/frontend/admin/js/brands.js' => [
+        'file' => __DIR__ . '/../../frontend/admin/js/brands.js',
+        'mime' => 'text/javascript; charset=utf-8'
+    ],
+
+    // CSS QUAN LY NHOM HUONG
+    '/frontend/admin/css/groups.css' => [
+        'file' => __DIR__ . '/../../frontend/admin/css/groups.css',
+        'mime' => 'text/css; charset=utf-8'
+    ],
+
+    // JAVASCRIPT QUAN LY NHOM HUONG
+    '/frontend/admin/js/groups.js' => [
+        'file' => __DIR__ . '/../../frontend/admin/js/groups.js',
+        'mime' => 'text/javascript; charset=utf-8'
     ]
+
+
 ];
 
 if (isset($adminAssets[$path])) {

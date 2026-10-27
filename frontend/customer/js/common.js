@@ -8,32 +8,8 @@
     // 1. CẤU HÌNH CHUNG
 
     const SEARCH_PAGE = "san_pham.html";
-    const BRAND_NAMES = [
-        "Armaf",
-        "BDK Parfum",
-        "Calvin Klein",
-        "Chanel",
-        "Creed",
-        "Dior",
-        "Dolce & Gabbana",
-        "Exnihilo",
-        "Gucci",
-        "Killian",
-        "Lacoste",
-        "Le Labo",
-        "Louis Vuitton",
-        "Moschino",
-        "Narciso",
-        "Nautica",
-        "Prada",
-        "Versace",
-        "Roja Dove",
-        "Tom Ford",
-        "Valentino",
-        "Xerjoff",
-        "Yves Saint Laurent",
-        "Zara"
-    ];
+    // Danh sach duoc tai dong tu PostgreSQL.
+    const BRAND_NAMES = [];
     const NAV_ITEMS = [
         { label: "Trang chủ", href: "index.html" },
         { label: "Sản phẩm", href: "san_pham.html" },
@@ -799,6 +775,54 @@ function initCart() {
         }
     }
 
+    // 11. TAI THUONG HIEU DANG HOAT DONG TU POSTGRESQL
+    async function loadBrandMenu() {
+        const dropdown = document.getElementById("brand-dropdown");
+
+        if (!dropdown) return;
+
+        // Xoa danh sach cu de tranh hien thuong hieu da an.
+        dropdown.replaceChildren();
+
+        try {
+            const response = await fetch("/api/catalog-options", {
+                cache: "no-store",
+                credentials: "same-origin"
+            });
+
+            if (!response.ok) {
+                throw new Error("Không tải được danh sách thương hiệu.");
+            }
+
+            const json = await response.json();
+
+            if (
+                json.success !== true ||
+                !Array.isArray(json.data?.brands)
+            ) {
+                throw new Error("Danh sách thương hiệu không hợp lệ.");
+            }
+
+            // Tao menu tu danh sach lay duoc.
+            json.data.brands.forEach(name => {
+                const li = document.createElement("li");
+                const link = document.createElement("a");
+
+                link.className = "brand-option";
+                link.href = "san_pham.html?brand=" +
+                    encodeURIComponent(name);
+
+                link.textContent = name;
+
+                li.append(link);
+                dropdown.append(li);
+            });
+
+        } catch (error) {
+            console.error("TOPAZ brand menu:", error);
+        }
+    }
+
     // 11. KHỞI TẠO
     function initBrandMenu() {
         const wrapper = document.getElementById("brand-menu");
@@ -837,6 +861,7 @@ function initCart() {
         mountLayout();
         initMenu();
         initBrandMenu();
+        loadBrandMenu();
         initSearch();
         initSearchSuggestions();
         initCart();

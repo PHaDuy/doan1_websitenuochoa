@@ -314,3 +314,60 @@
         font-size: 12px;
     }
 }
+
+/* =====================================
+   DINH DANG O NHAP GIA BAN ADMIN
+   ===================================== */
+
+.pm-price-field {
+    display: block;
+    position: relative;
+    width: 100%;
+}
+
+.pm-fields .pm-price-field input {
+    width: 100%;
+    padding-right: 45px;
+}
+
+.pm-price-unit {
+    position: absolute;
+    top: 50%;
+    right: 15px;
+    transform: translateY(-50%);
+    color: #92754c;
+    font-size: 14px;
+    font-weight: 700;
+    pointer-events: none;
+}
+
+/* NHOM HUONG - DANH SACH CHON NHIEU */
+.pm-group-options {
+    display: grid;
+    grid-template-columns: repeat(
+        auto-fit,
+        minmax(200px, 1fr)
+    );
+    gap: 12px;
+    max-height: 220px;
+    overflow-y: auto;
+    padding: 12px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: #faf8f5;
+}
+
+.pm-group-options label {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    font-weight: 400;
+}
+
+.pm-group-options input[type="checkbox"] {
+    width: 16px;
+    height: 16px;
+    accent-color: var(--admin-accent);
+}

@@ -85,12 +85,8 @@ function pmSave(PDO $pdo, array &$written): void
     $name = pmText('ten_san_pham', 100, true);
     $brand = pmText('thuong_hieu', 50, true);
 
+    // Giữ danh mục dùng cho xuất xứ.
     $catalog = topazProductCatalog();
-    if (!in_array($brand, $catalog['brands'], true)) {
-        throw new DomainException(
-            'Thương hiệu không nằm trong danh mục TOPAZ'
-        );
-    }
 
     $gender = pmText('gioi_tinh', 10, true);
 
@@ -141,24 +137,6 @@ function pmSave(PDO $pdo, array &$written): void
     );
 
     
-    $noteInput = pmSplit(
-        pmText('note_huong', 2000),
-        25,
-        80
-    );
-    $notesByKey = [];
-    foreach ($noteInput as $note) {
-        // Chuẩn hóa note hương trước khi lưu.
-        $normalized = topazNormalizeNote($note);
-        if ($normalized === '') {
-            continue;
-        }
-        // Tạo khóa không phân biệt chữ hoa/thường.
-        $key = mb_strtolower($normalized, 'UTF-8');
-        // Các note trùng nhau chỉ giữ một lần.
-        $notesByKey[$key] = $normalized;
-    }
-    $notes = array_values($notesByKey);
 
     $seasons = $_POST['mua'] ?? [];
 
@@ -240,16 +218,29 @@ function pmSave(PDO $pdo, array &$written): void
     // Tao giao dich PostgreSQL.
     $pdo->beginTransaction();
 
-    // Tim hoac tao thuong hieu.
+    
+    // TIM THUONG HIEU CO SAN TRONG POSTGRESQL.
+    // KHONG TU DONG TAO THUONG HIEU KHI LUU SAN PHAM.
     $stmt = $pdo->prepare("
-        INSERT INTO public.thuong_hieu (ten_thuong_hieu)
-        VALUES (?)
-        ON CONFLICT (ten_thuong_hieu)
-        DO UPDATE SET ten_thuong_hieu = EXCLUDED.ten_thuong_hieu
-        RETURNING id
+        SELECT id
+        FROM public.thuong_hieu
+        WHERE ten_thuong_hieu = ?
+        AND trang_thai = TRUE
     ");
+
     $stmt->execute([$brand]);
-    $brandId = (int)$stmt->fetchColumn();
+
+    $brandId = $stmt->fetchColumn();
+
+    // CHI CHAP NHAN THUONG HIEU DANG HOAT DONG.
+    if ($brandId === false) {
+        throw new DomainException(
+            'Thương hiệu không tồn tại hoặc đã bị ẩn.'
+        );
+    }
+
+    $brandId = (int)$brandId;
+
 
     $fields = [
         'thuong_hieu_id' => $brandId,
@@ -319,24 +310,25 @@ function pmSave(PDO $pdo, array &$written): void
         }
     }
 
-    // Cap nhat quan he nhieu - nhieu.
+    
+    // CAP NHAT QUAN HE NHOM HUONG VA MUA.
+    // KHONG XOA DU LIEU NOTE HUONG CU.
     foreach ([
         'san_pham_nhom_huong',
-        'san_pham_mua',
-        'san_pham_note_huong'
+        'san_pham_mua'
     ] as $table) {
         $pdo->prepare("
             DELETE FROM public.$table WHERE san_pham_id = ?
         ")->execute([$id]);
     }
 
-    // Luu nhom huong.
-    $groupInsert = $pdo->prepare("
-        INSERT INTO public.nhom_huong (ten_nhom_huong)
-        VALUES (?)
-        ON CONFLICT (ten_nhom_huong)
-        DO UPDATE SET ten_nhom_huong = EXCLUDED.ten_nhom_huong
-        RETURNING id
+
+    
+    // CHI LIEN KET VOI NHOM HUONG DA TON TAI.
+    $groupFind = $pdo->prepare("
+        SELECT id
+        FROM public.nhom_huong
+        WHERE ten_nhom_huong = ?
     ");
 
     $groupLink = $pdo->prepare("
@@ -346,12 +338,22 @@ function pmSave(PDO $pdo, array &$written): void
     ");
 
     foreach ($groups as $group) {
-        $groupInsert->execute([$group]);
+        $groupFind->execute([$group]);
+
+        $groupId = $groupFind->fetchColumn();
+
+        if ($groupId === false) {
+            throw new DomainException(
+                'Nhóm hương không tồn tại: ' . $group
+            );
+        }
+
         $groupLink->execute([
             $id,
-            (int)$groupInsert->fetchColumn()
+            (int)$groupId
         ]);
     }
+
 
     // Luu mua phu hop.
     $seasonInsert = $pdo->prepare("
@@ -363,17 +365,6 @@ function pmSave(PDO $pdo, array &$written): void
 
     foreach ($seasons as $season) {
         $seasonInsert->execute([$id, $season]);
-    }
-
-    // Luu note huong.
-    $noteInsert = $pdo->prepare("
-        INSERT INTO public.san_pham_note_huong
-            (san_pham_id, ten_note_huong)
-        VALUES (?, ?)
-    ");
-
-    foreach ($notes as $note) {
-        $noteInsert->execute([$id, $note]);
     }
 
     // Kiem tra so luong anh hien tai.
