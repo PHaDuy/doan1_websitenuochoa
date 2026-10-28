@@ -179,7 +179,8 @@
 
     function matches(product) {
         if (state.query && !clean([
-            product.name,product.brand,...product.notes
+            product.name,
+            product.brand
         ].join(" ")).includes(clean(state.query))) return false;
 
         return Object.keys(selected).every(key=>{

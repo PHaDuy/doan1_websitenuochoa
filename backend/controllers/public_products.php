@@ -34,13 +34,9 @@ function handlePublicProducts(PDO $pdo): void
                     JOIN public.mua m
                         ON m.id = sm.mua_id
                     WHERE sm.san_pham_id = s.id
-                ), '[]'::json)::text AS seasons_json,
+                ), '[]'::json)::text AS seasons_json
 
-                COALESCE((
-                    SELECT json_agg(n.ten_note_huong)
-                    FROM public.san_pham_note_huong n
-                    WHERE n.san_pham_id = s.id
-                ), '[]'::json)::text AS notes_json
+                
 
             FROM public.san_pham s
 
@@ -77,10 +73,7 @@ function handlePublicProducts(PDO $pdo): void
                     true
                 ) ?: [],
 
-                'notes' => json_decode(
-                    $row['notes_json'],
-                    true
-                ) ?: [],
+                
 
                 'concentration' => $row['nong_do'] ?? '',
                 'origin' => $row['xuat_xu'] ?? '',
@@ -190,16 +183,7 @@ function handlePublicProductDetail(PDO $pdo): void
         $stmt->execute([$id]);
         $seasons = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
-        // 4. Note hương.
-        $stmt = $pdo->prepare("
-            SELECT ten_note_huong
-            FROM public.san_pham_note_huong
-            WHERE san_pham_id = ?
-            ORDER BY ten_note_huong
-        ");
-
-        $stmt->execute([$id]);
-        $notes = $stmt->fetchAll(PDO::FETCH_COLUMN);
+        
 
         // 5. Tất cả ảnh của sản phẩm.
         $stmt = $pdo->prepare("
@@ -231,7 +215,6 @@ function handlePublicProductDetail(PDO $pdo): void
             'description' => $product['mo_ta'],
             'groups' => $groups,
             'seasons' => $seasons,
-            'notes' => $notes,
             'images' => $images
         ];
 

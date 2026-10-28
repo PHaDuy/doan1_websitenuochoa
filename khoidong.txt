@@ -1,25 +1,2 @@
 lệnh khởi động sever:
 php -S 127.0.0.1:8000 -t backend/public backend/public/router.php
-
-
-khóa tài khoản:
-UPDATE public.nguoi_dung
-SET trang_thai = FALSE,
-    ngay_cap_nhat = CURRENT_TIMESTAMP
-WHERE id = 1
-  AND vai_tro = 'CUSTOMER'
-RETURNING id, trang_thai;
-
-UPDATE public.nguoi_dung
-SET trang_thai = TRUE,
-    ngay_cap_nhat = CURRENT_TIMESTAMP
-WHERE id = 1
-  AND vai_tro = 'CUSTOMER';
-
-đổi vai trò
-UPDATE public.nguoi_dung
-SET vai_tro = 'ADMIN',
-    ngay_cap_nhat = CURRENT_TIMESTAMP
-WHERE id = 1
-  AND vai_tro = 'CUSTOMER'
-RETURNING id, ho_ten, vai_tro;

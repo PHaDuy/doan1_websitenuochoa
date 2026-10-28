@@ -30,3 +30,31 @@ CREATE TABLE public.mua (
 	id BIGSERIAL PRIMARY KEY,
 	ten_mua VARCHAR(20) NOT NULL UNIQUE
 );
+
+
+--CHỈNH SỬA TÀI KHOẢN
+ALTER TABLE public.nguoi_dung
+ALTER COLUMN email DROP NOT NULL;
+ALTER TABLE public.nguoi_dung
+ALTER COLUMN so_dien_thoai SET NOT NULL;
+
+ALTER TABLE public.nguoi_dung
+ADD CONSTRAINT chk_nguoi_dung_sdt_khong_rong
+CHECK (BTRIM(so_dien_thoai) <> '');
+
+
+--THÊM MÙA
+INSERT INTO public.mua (ten_mua)
+VALUES
+    ('Xuân'),
+    ('Hạ'),
+    ('Thu'),
+    ('Đông')
+ON CONFLICT (ten_mua) DO NOTHING;
+COMMIT;
+
+--Chan trung ten thuong hieu khong phan biet chu hoa/thuong.
+CREATE UNIQUE INDEX IF NOT EXISTS uq_thuong_hieu_ten_ci
+ON public.thuong_hieu (
+    LOWER(TRIM(ten_thuong_hieu))
+);

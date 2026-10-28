@@ -121,3 +121,38 @@ CREATE TABLE public.lich_su_trang_thai_don_hang (
             )
         )
 );
+
+--BỔ SUNG CHO ĐƠN HÀNG
+-- Bo sung phi van chuyen cho don hang.
+BEGIN;
+
+ALTER TABLE public.don_hang
+ADD COLUMN IF NOT EXISTS phi_van_chuyen 
+NUMERIC(12,2) NOT NULL DEFAULT 0
+CHECK (phi_van_chuyen >= 0);
+
+-- Luu email nguoi nhan (khong bat buoc).
+ALTER TABLE public.don_hang
+ADD COLUMN IF NOT EXISTS email_nguoi_nhan VARCHAR(100);
+
+-- Ma tinh/thanh pho sau sap nhap.
+ALTER TABLE public.don_hang
+ADD COLUMN IF NOT EXISTS ma_tinh_thanh VARCHAR(2);
+
+-- Ma phuong/xa/dac khu sau sap nhap.
+ALTER TABLE public.don_hang
+ADD COLUMN IF NOT EXISTS ma_phuong_xa VARCHAR(5);
+
+-- Tim don cua mot khach theo thu tu moi nhat.
+CREATE INDEX IF NOT EXISTS idx_don_hang_user_date
+ON public.don_hang (nguoi_dung_id, ngay_dat DESC, id DESC);
+
+-- Tim cac san pham thuoc mot don hang.
+CREATE INDEX IF NOT EXISTS idx_ctdh_order
+ON public.chi_tiet_don_hang (don_hang_id);
+
+-- Lay lich su thay doi trang thai.
+CREATE INDEX IF NOT EXISTS idx_order_history
+ON public.lich_su_trang_thai_don_hang (don_hang_id, thoi_gian, id);
+
+COMMIT;

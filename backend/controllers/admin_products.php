@@ -600,12 +600,6 @@ function handleAdminProducts(PDO $pdo, string $action): void
                     FROM public.san_pham_mua sm
                     JOIN public.mua m ON m.id = sm.mua_id
                     WHERE sm.san_pham_id = ?
-                ",
-                'notes' => "
-                    SELECT ten_note_huong
-                    FROM public.san_pham_note_huong
-                    WHERE san_pham_id = ?
-                    ORDER BY ten_note_huong
                 "
             ];
 

@@ -824,8 +824,7 @@ function initCart() {
             results = products.filter(product => {
                 const searchable = [
                     product.name,
-                    product.brand,
-                    ...(product.notes || [])
+                    product.brand
                 ].join(" ");
                 return normalize(searchable).includes(keyword);
             }).slice(0, 7);
