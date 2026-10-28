@@ -44,6 +44,7 @@ CHECK (BTRIM(so_dien_thoai) <> '');
 
 
 --THÊM MÙA
+BEGIN;
 INSERT INTO public.mua (ten_mua)
 VALUES
     ('Xuân'),

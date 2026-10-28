@@ -64,3 +64,4 @@ ALTER TABLE public.san_pham
 ADD COLUMN IF NOT EXISTS phong_cach TEXT;
 ALTER TABLE public.san_pham
 ADD COLUMN IF NOT EXISTS thoi_diem_su_dung VARCHAR(20);
+COMMIT;
