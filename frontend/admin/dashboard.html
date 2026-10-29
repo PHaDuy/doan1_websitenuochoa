@@ -93,6 +93,14 @@
                     data-page="tai_khoan">
                     <span class="nav-text">Tài khoản</span>
                 </a>
+                <!-- Đăng xuất -->
+                <button
+                    type="button"
+                    class="sidebar-link sidebar-logout"
+                    id="admin-logout"
+                >
+                    <span class="nav-text">Đăng xuất</span>
+                </button>
             </nav>
 
             <div class="sidebar-footer">
@@ -117,13 +125,8 @@
                         aria-controls="admin-sidebar"
                         aria-expanded="false">☰</button>
                     <div>
-                        <p class="header-breadcrumb">TOPAZ / ADMIN</p>
                         <h1 id="page-title">Dashboard</h1>
                     </div>
-                </div>
-                <div class="header-right">
-                    <span class="admin-role">QUẢN TRỊ VIÊN</span>
-                    <span class="admin-avatar" aria-hidden="true">A</span>
                 </div>
             </header>
 
@@ -163,7 +166,6 @@
                     <article class="stat-card tz-stat">
                         <div class="stat-top">
                             <span>Tổng sản phẩm</span>
-                            <span class="stat-icon">◈</span>
                         </div>
                         <strong id="tz-products" class="stat-value">—</strong>
                         <p id="tz-products-note">Toàn hệ thống</p>
@@ -172,7 +174,6 @@
                     <article class="stat-card tz-stat">
                         <div class="stat-top">
                             <span>Tổng đơn hàng</span>
-                            <span class="stat-icon">▤</span>
                         </div>
                         <strong id="tz-orders" class="stat-value">—</strong>
                         <p>Tất cả trạng thái đơn hàng</p>
@@ -181,7 +182,6 @@
                     <article class="stat-card tz-stat">
                         <div class="stat-top">
                             <span>Khách hàng</span>
-                            <span class="stat-icon">♙</span>
                         </div>
                         <strong id="tz-customers" class="stat-value">—</strong>
                         <p>Tổng tài khoản CUSTOMER</p>
@@ -190,7 +190,6 @@
                     <article class="stat-card tz-stat tz-revenue-stat">
                         <div class="stat-top">
                             <span>Doanh thu sản phẩm</span>
-                            <span class="stat-icon">₫</span>
                         </div>
                         <strong id="tz-revenue" class="stat-value">—</strong>
                         <p>Đơn đã hoàn thành · Toàn thời gian</p>

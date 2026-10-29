@@ -121,6 +121,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const mobileButton = document.getElementById("mobile-menu-button");
     const overlay = document.getElementById("sidebar-overlay");
     const pageTitle = document.getElementById("page-title");
+    const logoutButton = document.getElementById("admin-logout");
     const navLinks = document.querySelectorAll(".sidebar-link[data-page]");
     const pages = document.querySelectorAll("[data-admin-page]");
     const mobileScreen = window.matchMedia("(max-width: 768px)");
@@ -285,11 +286,67 @@ document.addEventListener("DOMContentLoaded", function () {
 
         showPage(pageName);
     }
-
-
     window.addEventListener("popstate", syncPageFromURL);
     window.addEventListener("hashchange", syncPageFromURL);
+    // DANG XUAT ADMIN
+    if (logoutButton) {
+        logoutButton.addEventListener("click", async function () {
+            const confirmed = await window.TopazAdmin.confirmAction({
+                title: "Đăng xuất",
+                message: "Bạn có chắc chắn muốn đăng xuất khỏi TOPAZ Admin?",
+                confirmText: "Đăng xuất",
+                cancelText: "Ở lại"
+            });
 
+            if (!confirmed) return;
+
+            logoutButton.disabled = true;
+
+            try {
+                const csrfResponse = await fetch("/csrf-token", {
+                    credentials: "same-origin",
+                    cache: "no-store"
+                });
+
+                if (!csrfResponse.ok) {
+                    throw new Error("Không lấy được CSRF Token.");
+                }
+
+                const csrfData = await csrfResponse.json();
+
+                if (!csrfData.csrf_token) {
+                    throw new Error("CSRF Token không hợp lệ.");
+                }
+
+                const response = await fetch("/logout", {
+                    method: "POST",
+                    credentials: "same-origin",
+                    headers: {
+                        "Content-Type":
+                            "application/x-www-form-urlencoded;charset=UTF-8"
+                    },
+                    body: new URLSearchParams({
+                        _csrf: csrfData.csrf_token
+                    }).toString()
+                });
+                if (!response.ok) {
+                    throw new Error("Không thể đăng xuất.");
+                }
+                const data = await response.json();
+                if (data.success !== true) {
+                    throw new Error("Đăng xuất thất bại.");
+                }
+                window.location.replace(
+                    "/frontend/customer/dang_nhap.html?logged_out=1"
+                );
+            } catch (error) {
+                alert(error.message || "Đã có lỗi xảy ra.");
+            } finally {
+                logoutButton.disabled = false;
+            }
+        });
+    }
+    
     // 7. KHOI TAO TRANG
     syncPageFromURL();
 });
