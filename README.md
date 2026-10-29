@@ -11,16 +11,6 @@
 - **Database:** PostgreSQL
 - **Tools:** VS Code, Git, GitHub, pgAdmin 4, Postman
 
-## 🚀 Khởi động dự án
-
-```bash
-php -S 127.0.0.1:8000 -t backend/public backend/public/router.php
-```
-
-Truy cập: `http://127.0.0.1:8000`
-
-*Yêu cầu cấu hình PostgreSQL và database trước khi chạy.*
-
 ## 👨‍💻 Nhóm phát triển
 
 **Đồ án 1 — Trường Đại học Kỹ thuật – Công nghệ Cần Thơ**
