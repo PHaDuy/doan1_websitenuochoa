@@ -141,7 +141,6 @@
                         <h2>Tổng quan kinh doanh</h2>
                         <p>Theo dõi hoạt động và hiệu quả bán hàng.</p>
                     </div>
-
                     <div class="tz-actions">
                         <label for="tz-period">Biểu đồ theo</label>
                         <select id="tz-period">
@@ -149,20 +148,17 @@
                             <option value="quarter">Quý này</option>
                             <option value="year" selected>Năm nay</option>
                         </select>
-
                         <button type="button" id="tz-refresh"
                             class="tz-button">
                             ↻ Làm mới
                         </button>
                     </div>
                 </div>
-
                 <p id="tz-notice" class="tz-notice"
                     role="status" hidden></p>
 
                 <!-- BON CHI SO KPI TOAN THOI GIAN -->
                 <div class="stats-grid tz-stats-grid">
-
                     <article class="stat-card tz-stat">
                         <div class="stat-top">
                             <span>Tổng sản phẩm</span>
@@ -170,7 +166,6 @@
                         <strong id="tz-products" class="stat-value">—</strong>
                         <p id="tz-products-note">Toàn hệ thống</p>
                     </article>
-
                     <article class="stat-card tz-stat">
                         <div class="stat-top">
                             <span>Tổng đơn hàng</span>
@@ -178,7 +173,6 @@
                         <strong id="tz-orders" class="stat-value">—</strong>
                         <p>Tất cả trạng thái đơn hàng</p>
                     </article>
-
                     <article class="stat-card tz-stat">
                         <div class="stat-top">
                             <span>Khách hàng</span>
@@ -186,7 +180,6 @@
                         <strong id="tz-customers" class="stat-value">—</strong>
                         <p>Tổng tài khoản CUSTOMER</p>
                     </article>
-
                     <article class="stat-card tz-stat tz-revenue-stat">
                         <div class="stat-top">
                             <span>Doanh thu sản phẩm</span>
@@ -194,12 +187,10 @@
                         <strong id="tz-revenue" class="stat-value">—</strong>
                         <p>Đơn đã hoàn thành · Toàn thời gian</p>
                     </article>
-
                 </div>
 
                 <!-- HAI BIEU DO CHINH -->
                 <div class="tz-chart-grid">
-
                     <section class="admin-card tz-chart-card">
                         <div class="card-heading">
                             <div>
@@ -208,24 +199,20 @@
                             </div>
                             <span class="tz-card-symbol">↗</span>
                         </div>
-
                         <div class="tz-period-summary">
                             <span>Doanh thu trong kỳ</span>
                             <strong id="tz-period-revenue">—</strong>
                         </div>
-
                         <div class="tz-canvas-wrap tz-line-wrap">
                             <canvas id="tz-revenue-chart"
                                 aria-label="Biểu đồ doanh thu theo thời gian"
                                 role="img"></canvas>
                         </div>
-
                         <p id="tz-revenue-empty"
                             class="tz-empty" hidden>
                             Chưa có doanh thu hoàn thành trong kỳ.
                         </p>
                     </section>
-
                     <section class="admin-card tz-chart-card">
                         <div class="card-heading">
                             <div>
@@ -234,27 +221,22 @@
                             </div>
                             <span class="tz-card-symbol">◎</span>
                         </div>
-
                         <div class="tz-canvas-wrap tz-donut-wrap">
                             <canvas id="tz-status-chart"
                                 aria-label="Biểu đồ trạng thái đơn hàng"
                                 role="img"></canvas>
                         </div>
-
                         <p id="tz-status-empty"
                             class="tz-empty" hidden>
                             Chưa phát sinh đơn hàng.
                         </p>
-
                         <div id="tz-status-legend"
                             class="tz-status-legend"></div>
                     </section>
-
                 </div>
 
                 <!-- BAN CHAY VA TON KHO -->
                 <div class="tz-chart-grid tz-bottom-grid">
-
                     <section class="admin-card tz-chart-card">
                         <div class="card-heading">
                             <div>
@@ -263,19 +245,16 @@
                             </div>
                             <span class="tz-card-symbol">★</span>
                         </div>
-
                         <div class="tz-canvas-wrap tz-bar-wrap">
                             <canvas id="tz-products-chart"
                                 aria-label="Biểu đồ sản phẩm bán chạy"
                                 role="img"></canvas>
                         </div>
-
                         <p id="tz-products-empty"
                             class="tz-empty" hidden>
                             Chưa có sản phẩm bán thành công.
                         </p>
                     </section>
-
                     <section class="admin-card tz-chart-card">
                         <div class="card-heading">
                             <div>
@@ -284,7 +263,6 @@
                             </div>
                             <span class="tz-card-symbol">!</span>
                         </div>
-
                         <div class="tz-stock-summary">
                             <div>
                                 <span>Hết hàng</span>
@@ -300,7 +278,6 @@
                             <p class="tz-empty">Đang tải dữ liệu...</p>
                         </div>
                     </section>
-
                 </div>
 
                 <!-- DON HANG GAN NHAT -->
@@ -564,19 +541,15 @@
                                         <option value="Cả ngày">Cả ngày</option>
                                     </select>
                                 </label>
-
                                 <label>
                                     Phong cách
                                     <input type="text" name="phong_cach"
                                         id="pm-style"
                                         placeholder="Thanh lịch, nhẹ nhàng...">
                                 </label>
-
-                                
                             </div>
 
                             <h4>4. Mô tả sản phẩm</h4>
-
                             <label class="pm-block">
                                 Nội dung mô tả
                                 <textarea name="mo_ta" id="pm-description"
@@ -585,20 +558,16 @@
                             </label>
 
                             <h4>5. Hình ảnh sản phẩm</h4>
-
                             <label class="pm-block">
                                 Tải ảnh JPG, PNG hoặc WEBP
                                 <input type="file" id="pm-files" name="images[]"
                                     accept=".jpg,.jpeg,.png,.webp" multiple>
                             </label>
-
                             <p class="pm-help">
                                 Tối đa 8 ảnh/sản phẩm, mỗi ảnh không quá 5MB.
                                 Ảnh đầu tiên được dùng làm ảnh chính nếu chưa có ảnh.
                             </p>
-
                             <div id="pm-existing-images" class="pm-images"></div>
-
                             <div class="pm-actions">
                                 <button type="submit" class="pm-btn pm-btn-primary"
                                     id="pm-save">
@@ -625,7 +594,6 @@
                             <h2>Quản lý thương hiệu</h2>
                             <p>Quản lý các thương hiệu nước hoa TOPAZ.</p>
                         </div>
-
                         <button
                             type="button"
                             class="pm-btn pm-btn-primary"
@@ -648,7 +616,6 @@
                                 <h3>Danh sách thương hiệu</h3>
                                 <p id="brands-count">Đang tải dữ liệu...</p>
                             </div>
-
                             <button
                                 type="button"
                                 class="pm-btn"
@@ -656,7 +623,6 @@
                                 Làm mới
                             </button>
                         </div>
-
                         <div class="table-responsive">
                             <table class="admin-table brands-table">
                                 <thead>
@@ -693,11 +659,9 @@
                         id="brands-form-card"
                         aria-labelledby="brands-form-title"
                         hidden>
-
                         <h3 id="brands-form-title">
                             Thêm thương hiệu mới
                         </h3>
-
                         <form id="brands-form">
 
                             <!-- ID DE PHAN BIET THEM VA SUA -->
@@ -710,7 +674,6 @@
                                 <label for="brands-name">
                                     Tên thương hiệu *
                                 </label>
-
                                 <input
                                     type="text"
                                     id="brands-name"
@@ -720,9 +683,7 @@
                                     maxlength="50"
                                     required>
                             </div>
-
                             
-
                             <!-- CAC NUT THAO TAC -->
                             <div class="brands-form-actions">
                                 <button
@@ -731,7 +692,6 @@
                                     id="brands-save">
                                     Lưu thương hiệu
                                 </button>
-
                                 <button
                                     type="button"
                                     class="pm-btn"
@@ -783,13 +743,11 @@
                                 <h3>Danh sách nhóm hương</h3>
                                 <p id="groups-count">Đang tải dữ liệu...</p>
                             </div>
-
                             <button type="button" class="pm-btn"
                                 id="groups-refresh">
                                 Làm mới
                             </button>
                         </div>
-
                         <div class="table-responsive">
                             <table class="admin-table groups-table">
                                 <thead>
@@ -821,15 +779,12 @@
                     <section class="admin-card groups-form-card"
                         id="groups-form-card"
                         aria-labelledby="groups-form-title" hidden>
-
                         <h3 id="groups-form-title">
                             Thêm nhóm hương mới
                         </h3>
-
                         <form id="groups-form">
                             <!-- ID RONG = THEM, CO ID = SUA -->
                             <input type="hidden" name="id" id="groups-id">
-
                             <div class="groups-field">
                                 <label for="groups-name">
                                     Tên nhóm hương *
@@ -839,7 +794,6 @@
                                     placeholder="VD: Hương gỗ, Hương hoa"
                                     minlength="2" maxlength="50" required>
                             </div>
-
                             <div class="groups-form-actions">
                                 <button type="submit"
                                     class="pm-btn pm-btn-primary"
@@ -960,8 +914,6 @@
                         ></section>
                     </div>
                 </section>
-
-
                 
                 <!-- 8. QUAN LY TAI KHOAN KHACH HANG -->
                 <section
@@ -1051,7 +1003,6 @@
                         ></section>
                     </div>
                 </section>
-
             </main>
 
             <!-- 9. FOOTER ADMIN -->
