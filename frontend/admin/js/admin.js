@@ -117,7 +117,6 @@ document.addEventListener("DOMContentLoaded", function () {
     // 1. LAY CAC THANH PHAN GIAO DIEN
     const layout = document.getElementById("admin-layout");
     const sidebar = document.getElementById("admin-sidebar");
-    const collapseButton = document.getElementById("sidebar-collapse");
     const mobileButton = document.getElementById("mobile-menu-button");
     const overlay = document.getElementById("sidebar-overlay");
     const pageTitle = document.getElementById("page-title");
@@ -125,8 +124,6 @@ document.addEventListener("DOMContentLoaded", function () {
     const navLinks = document.querySelectorAll(".sidebar-link[data-page]");
     const pages = document.querySelectorAll("[data-admin-page]");
     const mobileScreen = window.matchMedia("(max-width: 768px)");
-    const STORAGE_KEY = "topaz_admin_sidebar_collapsed";
-
     const PAGE_TITLES = {
         dashboard: "Dashboard",
         san_pham: "Sản phẩm",
@@ -137,41 +134,6 @@ document.addEventListener("DOMContentLoaded", function () {
     };
 
     if (!layout || !sidebar) return;
-
-    // 2. THU GON / MO RONG SIDEBAR DESKTOP
-    function setSidebarCollapsed(collapsed) {
-        layout.classList.toggle("sidebar-collapsed", collapsed);
-
-        if (collapseButton) {
-            collapseButton.setAttribute("aria-expanded", String(!collapsed));
-            collapseButton.setAttribute(
-                "aria-label",
-                collapsed ? "Mở rộng sidebar" : "Thu gọn sidebar"
-            );
-            collapseButton.title = collapsed ? "Mở rộng menu" : "Thu gọn menu";
-        }
-    }
-
-    let savedCollapsed = false;
-    try {
-        savedCollapsed = localStorage.getItem(STORAGE_KEY) === "true";
-    } catch (error) {
-        savedCollapsed = false;
-    }
-    setSidebarCollapsed(savedCollapsed);
-
-    if (collapseButton) {
-        collapseButton.addEventListener("click", function () {
-            const collapsed = !layout.classList.contains("sidebar-collapsed");
-            setSidebarCollapsed(collapsed);
-
-            try {
-                localStorage.setItem(STORAGE_KEY, String(collapsed));
-            } catch (error) {
-                // Van cho phep thu gon menu neu khong luu duoc.
-            }
-        });
-    }
 
     // 3. DONG / MO MENU TREN DIEN THOAI
     function setMobileMenu(open) {

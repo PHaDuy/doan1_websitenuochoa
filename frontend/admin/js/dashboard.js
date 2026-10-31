@@ -610,7 +610,7 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        orders.slice(0, 6).forEach(order => {
+        orders.slice(0, 10).forEach(order => {
             const row = document.createElement("tr");
 
             const values = [

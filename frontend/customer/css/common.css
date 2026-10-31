@@ -121,7 +121,7 @@ select:focus-visible, textarea:focus-visible {
     outline: none;
     background: transparent;
     color: var(--color-text);
-    font-size: 14px;
+    font-size: 15px;
 }
 
 .search-form input:focus {
@@ -156,8 +156,8 @@ select:focus-visible, textarea:focus-visible {
 }
 
 .search-button svg {
-    width: 23px;
-    height: 23px;
+    width: 24px;
+    height: 24px;
 }
 
 .header-actions {
@@ -204,7 +204,7 @@ select:focus-visible, textarea:focus-visible {
     align-items: center;
     justify-content: center;
     flex-wrap: wrap;
-    gap: 8px 34px;
+    gap: 8px 36px;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -214,7 +214,7 @@ select:focus-visible, textarea:focus-visible {
     position: relative;
     padding: 13px 0;
     color: #514c44;
-    font-size: 14px;
+    font-size: 15px;
     transition: color var(--transition);
 }
 .nav-link:hover, .nav-link.active { color: var(--color-accent-dark); }
@@ -246,7 +246,7 @@ select:focus-visible, textarea:focus-visible {
     padding: 10px 20px;
     border: 1px solid transparent;
     border-radius: var(--radius-sm);
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 600;
     text-align: center;
     transition: background var(--transition), color var(--transition);
@@ -430,12 +430,22 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 .hero {
     display: flex;
     align-items: center;
-    min-height: 320px;
+    min-height: 250px;
     background: linear-gradient(115deg, #292622, #543b43 65%, #927649);
     color: #fff;
 }
-.hero-content { padding: 36px 0; }
-.hero h1 { max-width: 900px; font-size: clamp(38px, 4.2vw, 58px); line-height: 1.17;  margin-bottom: 20px; }
+.hero-content { padding: 26px 0; }
+.hero h1 { 
+    max-width: 100%; 
+    font-size: clamp(38px, 4.2vw, 56px); 
+    line-height: 1.17;  
+    margin-bottom: 20px; 
+}
+@media (min-width: 1024px) {
+    .hero h1 {
+        white-space: nowrap;
+    }
+}
 .eyebrow {
     margin-bottom: 14px;
     color: var(--color-accent-dark);
@@ -800,9 +810,9 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     .nav-link.active::after { display: none; }
     .footer-grid { grid-template-columns: 1fr; gap: 24px; }
     .form-row { grid-template-columns: 1fr; }
-    .hero {min-height: 320px;}
+    .hero {min-height: 230px;}
     .hero-content {
-        padding: 30px 0; }
+        padding: 16px 0; }
     .hero h1 {
         max-width: 100%;
         font-size: clamp(30px, 7vw, 38px);
@@ -865,7 +875,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     border-radius: 8px;
     background: transparent;
     color: #514c44;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
     line-height: 1;
     cursor: pointer;
@@ -926,7 +936,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     display: block;
     padding: 4px 0;
     color: #2e2a26;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 400;
     line-height: 1.35;
     text-decoration: none;
@@ -1133,7 +1143,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 .topaz-footer .footer-column p {
     margin-bottom: 14px;
     color: #d2c7b8;
-    font-size: 14px;
+    font-size: 15px;
     line-height: 1.8;
 }
 .topaz-footer .footer-column a {
@@ -1350,7 +1360,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 .account-role {
     margin: 5px 0 15px;
     color: #817b73;
-    font-size: 12px;
+    font-size: 14px;
 }
 .account-logout {
     width: 100%;
@@ -1618,6 +1628,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 #new .product-price {
     margin-top: auto;
     margin-bottom: 12px;
+    font-size: 17px;
 }
 
 /* Nut them gio luon o vi tri cuoi */

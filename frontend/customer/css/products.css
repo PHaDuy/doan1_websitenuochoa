@@ -34,7 +34,7 @@
     padding: 4px;
     background: transparent;
     color: var(--color-accent-dark);
-    font-size: 12px;
+    font-size: 13px;
 }
 #clear-filters:hover { text-decoration: underline; }
 .catalog-filter {
@@ -62,7 +62,7 @@
     gap: 9px;
     cursor: pointer;
     color: #514b44;
-    font-size: 13px;
+    font-size: 14px;
     line-height: 1.4;
 }
 .catalog-option input {
@@ -91,7 +91,7 @@
     align-items: center;
     gap: 10px;
     color: #5b554e;
-    font-size: 13px;
+    font-size: 14px;
     white-space: nowrap;
 }
 #sort-order {

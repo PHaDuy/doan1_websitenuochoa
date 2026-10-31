@@ -233,7 +233,7 @@ function handleAdminDashboard(PDO $pdo): void
 
         ORDER BY dh.ngay_dat DESC, dh.id DESC
 
-        LIMIT 6
+        LIMIT 10
     SQL)->fetchAll(PDO::FETCH_ASSOC);
 
     // 9. TRA DU LIEU JSON CHO FRONTEND

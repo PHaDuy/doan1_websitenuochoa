@@ -4,12 +4,12 @@
     color: #fff;
 }
 .profile-banner-inner {
-    min-height: 245px;
+    min-height: 200px;
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 25px;
-    padding: 35px 0;
+    padding: 15px 0;
 }
 .profile-banner h1 {
     margin: 8px 0 13px;
@@ -74,7 +74,7 @@
 .profile-phone {
     margin: 0;
     color: var(--color-muted);
-    font-size: 13px;
+    font-size: 14px;
     overflow-wrap: anywhere;
 }
 .profile-divider {
@@ -104,7 +104,7 @@
     display: inline-block;
     margin-top: 24px;
     color: var(--color-muted);
-    font-size: 13px;
+    font-size: 15px;
 }
 .profile-back:hover { color: var(--color-accent-dark); }
 .profile-card {
@@ -187,7 +187,7 @@
     margin-bottom: 20px;
     padding: 11px 14px;
     border-radius: 7px;
-    font-size: 13px;
+    font-size: 14px;
 }
 .profile-message.is-success {
     color: #226443;
@@ -211,7 +211,7 @@
 
 /* DIEN THOAI */
 @media (max-width: 600px) {
-    .profile-banner-inner { min-height: 190px; padding: 35px 0; }
+    .profile-banner-inner { min-height: 120px; padding: 14px 0; }
     .profile-banner-logo { width: 70px; height: 100px; }
     .profile-banner p:last-child { font-size: 13px; }
     .profile-layout {
@@ -231,7 +231,7 @@
 .profile-email {
     margin: 4px 0 0;
     color: var(--color-muted);
-    font-size: 13px;
+    font-size: 14px;
     overflow-wrap: anywhere;
 }
 
@@ -280,7 +280,7 @@
     border: none;
     background: transparent;
     color: var(--color-accent-dark);
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 700;
     cursor: pointer;
 }

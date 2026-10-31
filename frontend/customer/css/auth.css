@@ -422,7 +422,7 @@ body.auth-standalone {
 }
 @media (max-width: 600px) {
     .auth-standalone .auth-page {
-        align-items: flex-start;
+        align-items: center;
         padding: 20px 0;
     }
     .auth-standalone .auth-page > .container {

@@ -13,8 +13,7 @@
     --admin-accent-light: #f4eddf;
     --admin-border: #e9e5df;
     --admin-shadow: 0 4px 20px rgba(35, 30, 24, 0.035);
-    --sidebar-width: 260px;
-    --sidebar-small: 76px;
+    --sidebar-width: 230px;
     --admin-radius: 12px;
 }
 * { box-sizing: border-box; }
@@ -100,24 +99,10 @@ button:focus-visible, a:focus-visible {
 }
 .brand-info span {
     margin-top: 4px;
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 2px;
     color: #b7b0a6;
 }
-.sidebar-collapse {
-    display: grid;
-    place-items: center;
-    flex-shrink: 0;
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    border: 1px solid rgba(255,255,255,0.12);
-    border-radius: 7px;
-    background: transparent;
-    color: #fff;
-    transition: background 0.2s;
-}
-.sidebar-collapse:hover { background: var(--admin-sidebar-hover); }
 
 /* 4. MENU QUAN TRI */
 .sidebar-nav {
@@ -130,7 +115,7 @@ button:focus-visible, a:focus-visible {
 .sidebar-label {
     margin: 0 12px 12px;
     color: #8e929c;
-    font-size: 10px;
+    font-size: 12px;
     font-weight: 700;
     letter-spacing: 1.5px;
 }
@@ -143,6 +128,7 @@ button:focus-visible, a:focus-visible {
     border-radius: 8px;
     color: var(--admin-sidebar-text);
     font-weight: 500;
+    font-size: 15px;
     transition: background 0.2s, color 0.2s;
 }
 .sidebar-link:hover, .back-link:hover {
@@ -160,7 +146,7 @@ button:focus-visible, a:focus-visible {
     border: none;
     background: transparent;
     text-align: left;
-    font-size: 14px;
+    font-size: 15px;
     cursor: pointer;
 }
 .sidebar-logout:disabled {
@@ -191,30 +177,12 @@ button:focus-visible, a:focus-visible {
     font-size: 11px;
 }
 
-/* 5. SIDEBAR THU GON TREN DESKTOP */
-.admin-layout.sidebar-collapsed {
-    grid-template-columns: var(--sidebar-small) minmax(0, 1fr);
-}
-.sidebar-collapsed .sidebar-header { justify-content: center; }
-.sidebar-collapsed .admin-brand { display: none; }
-.sidebar-collapsed .sidebar-collapse { width: 38px; height: 38px; }
-.sidebar-collapsed .sidebar-label,
-.sidebar-collapsed .nav-text,
-.sidebar-collapsed .sidebar-version { display: none; }
-.sidebar-collapsed .sidebar-nav { padding: 24px 8px; }
-.sidebar-collapsed .sidebar-link,
-.sidebar-collapsed .back-link {
-    justify-content: center;
-    padding: 10px 6px;
-}
-.sidebar-collapsed .sidebar-footer { padding-inline: 8px; }
-
 /* 6. HEADER ADMIN */
 .admin-header {
     position: sticky;
     top: 0;
     z-index: 80;
-    display: flex;
+    display: none;
     align-items: center;
     justify-content: space-between;
     gap: 20px;
@@ -334,7 +302,7 @@ button:focus-visible, a:focus-visible {
     gap: 10px;
     margin-bottom: 22px;
     color: #605b55;
-    font-size: 13px;
+    font-size: 16px;
     font-weight: 600;
 }
 .stat-value {
@@ -348,7 +316,7 @@ button:focus-visible, a:focus-visible {
 .stat-card > p {
     margin: 0;
     color: var(--admin-muted);
-    font-size: 12px;
+    font-size: 14px;
 }
 
 /* 9. KHUNG NOI DUNG VA BANG DU LIEU */
@@ -369,13 +337,13 @@ button:focus-visible, a:focus-visible {
 }
 .admin-card h3 {
     margin-bottom: 8px;
-    font-size: 18px;
+    font-size: 20px;
     font-weight: 700;
 }
 .card-heading p, .module-description {
     margin: 0;
     color: var(--admin-muted);
-    font-size: 13px;
+    font-size: 15px;
 }
 .table-responsive {
     width: 100%;
@@ -394,14 +362,14 @@ button:focus-visible, a:focus-visible {
     padding: 15px 17px;
     border-bottom: 1px solid var(--admin-border);
     color: #5d5952;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 700;
     white-space: nowrap;
 }
 .admin-table td {
     padding: 16px 17px;
     border-bottom: 1px solid var(--admin-border);
-    font-size: 13px;
+    font-size: 15px;
 }
 .admin-table tbody tr:last-child td { border-bottom: none; }
 .admin-table tbody tr:hover { background: #faf8f4; }
@@ -454,8 +422,7 @@ button:focus-visible, a:focus-visible {
 
 /* 13. RESPONSIVE DIEN THOAI */
 @media (max-width: 768px) {
-    .admin-layout,
-    .admin-layout.sidebar-collapsed { grid-template-columns: minmax(0, 1fr); }
+    .admin-layout { grid-template-columns: minmax(0, 1fr); }
     .admin-sidebar {
         position: fixed;
         top: 0;
@@ -469,20 +436,8 @@ button:focus-visible, a:focus-visible {
         box-shadow: 10px 0 35px rgba(0,0,0,0.15);
     }
     .admin-layout.sidebar-open .admin-sidebar { transform: translateX(0); }
-    .sidebar-collapsed .admin-brand { display: flex; }
-    .sidebar-collapsed .sidebar-header { justify-content: space-between; }
-    .sidebar-collapsed .sidebar-label,
-    .sidebar-collapsed .nav-text,
-    .sidebar-collapsed .sidebar-version { display: initial; }
-    .sidebar-collapsed .sidebar-nav { padding: 24px 12px; }
-    .sidebar-collapsed .sidebar-link,
-    .sidebar-collapsed .back-link {
-        justify-content: flex-start;
-        padding: 10px 14px;
-    }
     .mobile-menu-button { display: grid; }
-    .sidebar-collapse { display: none; }
-    .admin-header { min-height: 75px; padding: 12px 18px; }
+    .admin-header { display: flex; min-height: 75px; padding: 12px 18px; }
     .admin-header h1 { font-size: 18px; }
     .admin-role { display: none; }
     .admin-avatar { width: 34px; height: 34px; }
@@ -498,10 +453,10 @@ button:focus-visible, a:focus-visible {
     .stats-grid { gap: 10px; }
     .stat-card { padding: 15px; }
     .stat-top { align-items: flex-start; margin-bottom: 15px; }
-    .stat-top span:first-child { font-size: 12px; }
+    .stat-top span:first-child { font-size: 13px; }
     /*.stat-icon { width: 30px; height: 30px; font-size: 18px; } */
     .stat-value { font-size: 27px; }
-    .stat-card > p { font-size: 11px; }
+    .stat-card > p { font-size: 12px; }
 }
 
 /* 15. GIAM CHUYEN DONG NEU CAN */
