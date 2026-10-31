@@ -1018,10 +1018,10 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 }
 .topaz-intro p {
     max-width: 920px;
-    margin: 0 auto 24px;
+    margin: 0 auto 20px;
     color: #514c44;
     font-size: 16px;
-    line-height: 1.95;
+    line-height: 1.85;
 }
 .topaz-intro .intro-lead {
     color: var(--color-accent-dark);
@@ -1030,10 +1030,10 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     font-style: italic;
 }
 .intro-more {
-    margin-top: 20px;
+    margin-top: 14px;
 }
 .intro-more h4 {
-    margin: 35px 0 18px;
+    margin: 30px 0 15px;
     color: var(--color-text);
     font-family: var(--font-heading);
     font-size: 24px;
@@ -1041,17 +1041,18 @@ textarea.form-control { min-height: 110px; resize: vertical; }
 }
 .intro-values {
     max-width: 760px;
-    margin: 0 auto 28px;
-    padding-left: 24px;
-    text-align: left;
+    margin: 0 auto 23px;
+    padding-left: 0;
+    text-align: center;
+    list-style: none;
 }
 .intro-values li {
-    margin-bottom: 14px;
+    margin-bottom: 12px;
     color: #514c44;
-    line-height: 1.8;
+    line-height: 1.7;
 }
 .topaz-intro .intro-closing {
-    margin-top: 32px;
+    margin-top: 25px;
     color: var(--color-accent-dark);
     font-family: var(--font-heading);
     font-size: 24px;
@@ -1061,7 +1062,7 @@ textarea.form-control { min-height: 110px; resize: vertical; }
     display: inline-flex;
     align-items: center;
     gap: 10px;
-    margin-top: 10px;
+    margin-top: 7px;
     padding: 10px 18px;
     border: 1px solid var(--color-border);
     border-radius: 30px;
@@ -1255,8 +1256,8 @@ textarea.form-control { min-height: 110px; resize: vertical; }
         font-size: 43px;
     }
     .topaz-intro p {
-        font-size: 14px;
-        line-height: 1.85;
+        font-size: 15px;
+        line-height: 1.8;
     }
     .topaz-intro h3,
     .intro-more h4 {
