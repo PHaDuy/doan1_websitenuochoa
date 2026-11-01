@@ -267,7 +267,7 @@
 .catalog-price {
     margin: 0;
     color: var(--color-accent-dark);
-    font-size: 15px;
+    font-size: 16px;
     font-weight: 700;
 }
 .catalog-cart-btn {
@@ -337,7 +337,7 @@
     .catalog-media { min-height: 125px; margin: 5px; }
     .catalog-product-body { padding: 8px 10px 12px; }
     .catalog-name { font-size: 15px; min-height: 40px; }
-    .catalog-price { font-size: 13px; }
+    .catalog-price { font-size: 16px; }
 }
 
 /* Lien ket den trang chi tiet san pham */
