@@ -53,7 +53,7 @@ function handleAdminOrders(PDO $pdo, string $action): void
 
             $q = trim($q);
 
-            // Toi da 25 don hang/trang.
+            // Toi da 20 don hang/trang.
             $rawPage = $_GET['page'] ?? '1';
 
             $page = filter_var(
@@ -66,7 +66,7 @@ function handleAdminOrders(PDO $pdo, string $action): void
                 ? 1
                 : min($page, 100000);
 
-            $limit = 25;
+            $limit = 20;
 
             $where = '1 = 1';
             $params = [];
