@@ -5,15 +5,15 @@ declare(strict_types=1);
 // Lay thong tin ca nhan cua nguoi dung dang dang nhap
 function handleGetProfile(PDO $pdo): void
 {
-    // 1. Xac thuc nguoi dung bang Session
+    //Xac thuc nguoi dung bang Session
     $user = requireAuthenticatedUser($pdo);
 
-    // 2. Lay ID tu Session da duoc xac thuc
+    // Lay ID tu Session da duoc xac thuc
     // Chỉ truy vấn chính tài khoản đang đăng nhập
     $userId = (int) $user['id'];
-
     try {
-        // 3. Truy van thong tin nguoi dung
+
+        //Lấy thong tin nguoi dung
         $sql = "
             SELECT
                 id,
@@ -25,34 +25,26 @@ function handleGetProfile(PDO $pdo): void
               AND trang_thai = TRUE
             LIMIT 1
         ";
-
         $stmt = $pdo->prepare($sql);
-
         $stmt->execute([
             'id' => $userId
         ]);
-
         $profile = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // 4. Xu ly khi khong tim thay tai khoan
+        //Xu ly khi khong tim thay tai khoan
         if ($profile === false) {
             http_response_code(401);
-
             header('Content-Type: application/json; charset=utf-8');
-
             echo json_encode([
                 'success' => false,
                 'message' => 'Phien dang nhap khong hop le'
             ], JSON_UNESCAPED_UNICODE);
-
             return;
         }
 
-        // 5. Tra ve thong tin ca nhan
+        //Tra ve thong tin ca nhan
         http_response_code(200);
-
         header('Content-Type: application/json; charset=utf-8');
-
         echo json_encode([
             'success' => true,
             'message' => 'Lay thong tin ca nhan thanh cong',
@@ -61,11 +53,8 @@ function handleGetProfile(PDO $pdo): void
 
     } catch (Throwable $e) {
         error_log($e->getMessage());
-
         http_response_code(500);
-
         header('Content-Type: application/json; charset=utf-8');
-
         echo json_encode([
             'success' => false,
             'message' => 'Loi may chu'
@@ -73,6 +62,7 @@ function handleGetProfile(PDO $pdo): void
     }
 }
 
+//sửa thông tin
 function handleUpdateProfile(PDO $pdo): void
 {
     // 1. Xac thuc nguoi dung va CSRF
@@ -218,7 +208,7 @@ function handleUpdateProfile(PDO $pdo): void
     }
 }
 
-
+//đổi mật khẩu. Kiểm tra mật khẩu cũ
 function handleChangePassword(PDO $pdo): void
 {
     // 1. Xac thuc Session va CSRF Token

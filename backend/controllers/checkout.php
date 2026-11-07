@@ -212,8 +212,7 @@ function handleCheckout(PDO $pdo): void
     $expectedTotal = $payload['expected_total'] ?? null;
     $method = $payload['payment_method'] ?? null;
 
-    // 5. VALIDATE DU LIEU NGUOI NHAN
-
+    // 5. kiểm tra thông tin người nhận
     $namePattern =
         '/^[\p{L}\p{M}]+(?: [\p{L}\p{M}]+)*$/uD';
 
@@ -251,10 +250,10 @@ function handleCheckout(PDO $pdo): void
     }
 
     // 5.1. KIEM TRA MA DIA GIOI HANH CHINH
+    //đối chiếu mã tỉnh/phường với vn-addresses.json
     $dataFile = dirname(__DIR__, 2)
         . '/frontend/customer/data/vn-addresses.json';
     $rawData = @file_get_contents($dataFile);
-
     if ($rawData === false) {
         checkoutJson(503, [
             'success' => false,
@@ -327,6 +326,7 @@ function handleCheckout(PDO $pdo): void
         ]);
         return;
     }
+
     // 6. CHONG GUI LAI DON HANG DA XU LY
     if (
         !is_string($nonce) ||
@@ -340,6 +340,7 @@ function handleCheckout(PDO $pdo): void
         return;
     }
     try {
+
         // 7. BAT DAU TRANSACTION
         $pdo->beginTransaction();
 
@@ -347,7 +348,6 @@ function handleCheckout(PDO $pdo): void
         // QUY TRINH KIEM TRA GIA VA TRU TON KHO.
 
         $cartId = null;
-
         $direct = $_SESSION['checkout_direct'] ?? null;
 
         if ($direct !== null) {
@@ -373,7 +373,6 @@ function handleCheckout(PDO $pdo): void
                 'san_pham_id' => $direct['product_id'],
                 'so_luong' => $direct['quantity']
             ]];
-
         } else {
 
             // LUONG THANH TOAN GIO HANG CU.
@@ -406,7 +405,6 @@ function handleCheckout(PDO $pdo): void
 
             $stmt->execute(['cart_id' => $cartId]);
             $cartItems = $stmt->fetchAll(PDO::FETCH_ASSOC);
-
             if (!$cartItems) {
                 throw new DomainException(
                     'Giỏ hàng đang trống.'
@@ -470,7 +468,6 @@ function handleCheckout(PDO $pdo): void
             // TOPAZ dang ban theo don vi VND nguyen.
             // Khong am tham lam tron gia co phan le.
             $priceString = (string) $product['gia_ban'];
-
             if (!preg_match('/^\d+(?:\.0+)?$/D', $priceString)) {
                 throw new RuntimeException(
                     'Giá sản phẩm phải là số nguyên VND.'
@@ -479,7 +476,6 @@ function handleCheckout(PDO $pdo): void
 
             $price = (int) $priceString;
             $lineTotal = $price * $qty;
-
             $total += $lineTotal;
 
             // Luu gia va thong tin tai thoi diem dat hang.
@@ -493,7 +489,7 @@ function handleCheckout(PDO $pdo): void
             ];
         }
 
-        // Gia thay doi thi yeu cau khach xem lai.
+        // Gia thay doi yeu cau khach xem lai.
         // Phi giao hang co dinh, khong phu thuoc dia chi.
         $shippingFee = 30000;
 
@@ -514,7 +510,6 @@ function handleCheckout(PDO $pdo): void
             . strtoupper(bin2hex(random_bytes(8)));
         
         // 9. TAO DON HANG VA LUU THONG TIN NHAN HANG
-
         $create = $pdo->prepare(<<<'SQL'
             INSERT INTO public.don_hang (
                 nguoi_dung_id,
@@ -565,7 +560,7 @@ function handleCheckout(PDO $pdo): void
 
         $orderId = (int) $create->fetchColumn();
 
-        // 10. CHUAN BI SQL CHI TIET DON VA TRU TON
+        // 10. CHUAN BI SQL CHI TIET DON VA TRU TON KHO
         $detail = $pdo->prepare(<<<'SQL'
             INSERT INTO public.chi_tiet_don_hang
                 (
@@ -604,7 +599,6 @@ function handleCheckout(PDO $pdo): void
 
         // 11. LUU CHI TIET VA TRU TON KHO
         foreach ($lines as $line) {
-
             $decrease->execute([
                 'deduct_qty' => $line['quantity'],
                 'stock_qty' => $line['quantity'],
@@ -656,12 +650,10 @@ function handleCheckout(PDO $pdo): void
 
         // CHI XOA GIO KHI THANH TOAN TOAN BO GIO HANG
         if ($direct === null && $cartId !== null) {
-
             $clear = $pdo->prepare(
                 'DELETE FROM public.chi_tiet_gio_hang
                 WHERE gio_hang_id = :cart_id'
             );
-
             $clear->execute([
                 'cart_id' => $cartId
             ]);

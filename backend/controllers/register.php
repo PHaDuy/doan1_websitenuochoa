@@ -6,16 +6,15 @@ function handleRegister(PDO $pdo): void
 {
     header('Content-Type: application/json; charset=utf-8');
 
-    // 1. Kiem tra CSRF Token
+    //Kiem tra CSRF Token
     requireValidCsrfToken();
 
-    // 2. Nhan du lieu tu form dang ky
+    //Nhan du lieu tu form dang ky
     $hoTen = $_POST['ho_ten'] ?? null;
     $soDienThoai = $_POST['so_dien_thoai'] ?? null;
     $email = $_POST['email'] ?? '';
     $matKhau = $_POST['mat_khau'] ?? null;
-
-    // 3. Kiem tra kieu du lieu
+    //Kiem tra kieu du lieu
     if (
         !is_string($hoTen) ||
         !is_string($email) ||
@@ -30,7 +29,7 @@ function handleRegister(PDO $pdo): void
         return;
     }
 
-    // 4. Chuan hoa du lieu
+    //Chuan hoa du lieu
     $hoTen = trim($hoTen);
     $soDienThoai = trim($soDienThoai);
     $email = strtolower(trim($email));
@@ -38,25 +37,22 @@ function handleRegister(PDO $pdo): void
     if (str_starts_with($soDienThoai, '+84')) {
         $soDienThoai = '0' . substr($soDienThoai, 3);
     }
-
     // Email rong duoc luu thanh NULL
     if ($email === '') {
         $email = null;
     }
 
-    // 5. Kiem tra ho ten
+    //Kiem tra dinh dang ho ten
     if ($hoTen === '' || mb_strlen($hoTen, 'UTF-8') > 50) {
         http_response_code(422);
-
         echo json_encode([
             'success' => false,
             'message' => 'Họ tên phải có từ 1 đến 50 ký tự'
         ]);
-
         return;
     }
 
-    // 6. Kiem tra email
+    //Kiem tra dinh dang email
     if (
         $email !== null &&
         (
@@ -72,7 +68,7 @@ function handleRegister(PDO $pdo): void
         return;
     }
 
-    // 7. Kiem tra so dien thoai
+    //Kiem tra so dien thoai
     if (
         !preg_match(
             '/\A0[35789][0-9]{8}\z/',
@@ -80,16 +76,14 @@ function handleRegister(PDO $pdo): void
         )
     ) {
         http_response_code(422);
-
         echo json_encode([
             'success' => false,
             'message' => 'Số điện thoại không hợp lệ'
         ], JSON_UNESCAPED_UNICODE);
-
         return;
     }
 
-    // 8. Kiem tra mat khau
+    //Kiem tra dinh dang & băm mat khau
     if (strlen($matKhau) < 8 || strlen($matKhau) > 72) {
         http_response_code(422);
         echo json_encode([
@@ -97,8 +91,7 @@ function handleRegister(PDO $pdo): void
             'message' => 'Mật khẩu phải có từ 8 đến 72 byte'
         ]);
         return;
-    }
-    
+    }   
     try {
         // Bam mat khau
         $matKhauHash = password_hash(
@@ -135,15 +128,13 @@ function handleRegister(PDO $pdo): void
             ], JSON_UNESCAPED_UNICODE);
 
         } catch (PDOException $e) {
-
+            //nếu trùng email hoặc SĐT (mã lỗi 23505) thì trả 409
             if ($e->getCode() === '23505') {
                 http_response_code(409);
-
                 echo json_encode([
                     'success' => false,
                     'message' => 'Số điện thoại hoặc email đã tồn tại'
                 ], JSON_UNESCAPED_UNICODE);
-
                 return;
             }
 

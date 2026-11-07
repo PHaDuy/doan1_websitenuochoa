@@ -13,10 +13,11 @@ function cartSend(int $status, array $body): void
     );
 }
 
-// 2. LAY GIO HANG CUA NGUOI DUNG
+// 2. LAY GIO HANG CUA NGUOI DUNG kèm giá và tồn kho thật từ DB
+//checkout cũng gọi lại hàm này
 function cartSnapshot(PDO $pdo, int $userId): array
 {
-    // Gia va ton kho phai lay tu PostgreSQL.
+    // Gia va ton kho lay tu PostgreSQL.
     $stmt = $pdo->prepare(<<<'SQL'
         SELECT
             ct.san_pham_id,
@@ -145,6 +146,7 @@ function handleCart(PDO $pdo): void
         $pdo->beginTransaction();
 
         // Moi tai khoan chi co mot gio hang.
+        //add
         if ($action === 'add') {
             $stmt = $pdo->prepare(<<<'SQL'
                 INSERT INTO public.gio_hang (nguoi_dung_id)
@@ -176,6 +178,7 @@ function handleCart(PDO $pdo): void
             $cartId = (int) $cartId;
 
             // XOA SAN PHAM KHOI GIO.
+            //remove
             if ($action === 'remove') {
                 $stmt = $pdo->prepare(<<<'SQL'
                     DELETE FROM public.chi_tiet_gio_hang
@@ -226,9 +229,9 @@ function handleCart(PDO $pdo): void
                     'cart_id' => $cartId,
                     'product_id' => $id
                 ]);
-
                 $previous = $stmt->fetchColumn();
 
+                //set
                 if ($action === 'set' && $previous === false) {
                     throw new DomainException(
                         'Sản phẩm không có trong giỏ hàng.'
@@ -263,7 +266,6 @@ function handleCart(PDO $pdo): void
                     DO UPDATE SET
                         so_luong = EXCLUDED.so_luong
                 SQL);
-
                 $stmt->execute([
                     'cart_id' => $cartId,
                     'product_id' => $id,

@@ -6,13 +6,13 @@ function handleLogout(): void
 {
     header('Content-Type: application/json; charset=utf-8');
 
-    // 1. Kiem tra CSRF Token
+    //Kiem tra CSRF Token
     requireValidCsrfToken();
 
-    // 2. Xoa toan bo du lieu Session
+    //Xoa toan bo du lieu Session
     $_SESSION = [];
 
-    // 3. Xoa cookie Session tren trinh duyet
+    //Xoa cookie Session tren trinh duyet
     if (ini_get('session.use_cookies')) {
         $params = session_get_cookie_params();
         setcookie(session_name(), '', [
@@ -25,7 +25,7 @@ function handleLogout(): void
         ]);
     }
 
-    // 4. Huy Session tren may chu
+    //Huy Session tren may chu
     if (!session_destroy()) {
         http_response_code(500);
         echo json_encode([
@@ -35,7 +35,7 @@ function handleLogout(): void
         return;
     }
 
-    // 5. Tra ket qua thanh cong
+    //Tra ket qua thanh cong
     http_response_code(200);
     echo json_encode([
         'success' => true,

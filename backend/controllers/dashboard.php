@@ -17,16 +17,14 @@ function handleAdminDashboard(PDO $pdo): void
         !in_array($period, ['month', 'quarter', 'year'], true)
     ) {
         http_response_code(422);
-
         echo json_encode([
             'success' => false,
             'message' => 'Khoang thoi gian khong hop le'
         ], JSON_UNESCAPED_UNICODE);
-
         return;
     }
 
-    // 2. XAC DINH KHOANG THOI GIAN VIET NAM
+    // 2. tính mốc thời gian theo giờ Việt Nam
     // Quy uoc: timestamp trong CSDL luu theo gio VN.
     $now = new DateTimeImmutable(
         'now',
@@ -216,7 +214,7 @@ function handleAdminDashboard(PDO $pdo): void
         LIMIT 8
     SQL)->fetchAll(PDO::FETCH_ASSOC);
 
-    // 8. LAY 6 DON HANG GAN NHAT
+    // 8. LAY 10 DON HANG GAN NHAT
     $recentOrders = $pdo->query(<<<'SQL'
         SELECT
             dh.id,

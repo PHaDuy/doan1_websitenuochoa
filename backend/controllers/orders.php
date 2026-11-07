@@ -31,8 +31,8 @@ function handleOrders(PDO $pdo, string $action): void
             $page = is_int($page) && $page > 0 ? $page : 1;
             $page = min($page, 100000);
 
-            // Phan trang phia PostgreSQL: 6 don/trang.
-            $limit = 6;
+            // Phan trang phia PostgreSQL: 10 don/trang.
+            $limit = 10;
 
             $status = $_GET['status'] ?? '';
 
@@ -239,7 +239,7 @@ function handleOrders(PDO $pdo, string $action): void
             return;
         }
 
-        // D. HUY DON KHI CON DANG XU LY
+        // D. CHỉ HUY ĐC DON KHI CON DANG XU LY
         if ($action === 'cancel') {
             $pdo->beginTransaction();
 

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 // Kiem tra nguoi dung da dang nhap va tai khoan con hoat dong
+//chưa đăng nhập hoặc tài khoản bị khóa thì dừng với lỗi 401
 function requireAuthenticatedUser(PDO $pdo): array
 {
     $userId = $_SESSION['user_id'] ?? null;
@@ -35,6 +36,7 @@ function requireAuthenticatedUser(PDO $pdo): array
 }
 
 // Kiem tra vai tro cua nguoi dung
+//sai vai trò (không phải ADMIN) thì lỗi 403
 function requireRole(PDO $pdo, string $requiredRole): array
 {
     $user = requireAuthenticatedUser($pdo);

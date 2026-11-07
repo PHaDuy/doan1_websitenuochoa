@@ -6,14 +6,14 @@ function handleLogin(PDO $pdo): void
 {
     header('Content-Type: application/json; charset=utf-8');
 
-    // 1. Kiem tra CSRF Token
+    //Kiem tra CSRF Token
     requireValidCsrfToken();
 
-    // 2. Nhan du lieu dang nhap
+    //Nhan du lieu dang nhap
     $taiKhoan = $_POST['tai_khoan'] ?? null;
     $matKhau = $_POST['mat_khau'] ?? null;
 
-    // 3. Kiem tra kieu du lieu
+    //Kiem tra kieu du lieu
     if (
         !is_string($taiKhoan) ||
         !is_string($matKhau)
@@ -26,15 +26,15 @@ function handleLogin(PDO $pdo): void
         return;
     }
 
-    // 4. Chuan hoa thong tin dang nhap
+    //Chuan hoa thong tin dang nhap
     $taiKhoan = strtolower(trim($taiKhoan));
 
-    // Chuyen so dien thoai +84 thanh 0
+    //Chuyen so dien thoai +84 thanh 0
     if (str_starts_with($taiKhoan, '+84')) {
         $taiKhoan = '0' . substr($taiKhoan, 3);
     }
 
-    // 5. Kiem tra du lieu rong va gioi han do dai
+    //Kiem tra du lieu rong va gioi han do dai
     if (
         $taiKhoan === '' ||
         $matKhau === '' ||
@@ -49,7 +49,7 @@ function handleLogin(PDO $pdo): void
         return;
     }
 
-    // 6. Xac dinh dang nhap bang email hay SDT
+    //Xac dinh dang nhap bang email hay SDT
     if (filter_var($taiKhoan, FILTER_VALIDATE_EMAIL)) {
         $cotTimKiem = 'email';
     } elseif (
@@ -65,7 +65,7 @@ function handleLogin(PDO $pdo): void
         return;
     }
 
-    // 7. Tim va xac thuc tai khoan
+    //Tim va xac thuc vai trò, trang thái tai khoan
     try {
         $sql = "
             SELECT
@@ -83,7 +83,7 @@ function handleLogin(PDO $pdo): void
         ]);
         $nguoiDung = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        // 8. Kiem tra mat khau
+        // Kiem tra mat khau
         if (
             $nguoiDung === false ||
             !password_verify(
@@ -99,17 +99,17 @@ function handleLogin(PDO $pdo): void
             return;
         }
 
-        // 9. Tao lai Session ID sau khi dang nhap
+        //Tao lai Session ID sau khi dang nhap chống đánh cắp phiên
         if (!session_regenerate_id(true)) {
             throw new RuntimeException(
                 'Khong the tao lai Session ID'
             );
         }
 
-        // 10. Luu ID nguoi dung vao Session
+        //Luu ID nguoi dung vao Session
         $_SESSION['user_id'] = (int) $nguoiDung['id'];
 
-        // 11. Tra ket qua dang nhap
+        //Tra ket qua dang nhap
         http_response_code(200);
         echo json_encode([
             'success' => true,

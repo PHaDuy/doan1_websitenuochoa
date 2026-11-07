@@ -1,5 +1,5 @@
 <?php
-//Tạo kết nối PostgreSQL bằng PDO.
+//Đọc cấu hình, mở kết nối PostgreSQL bằng PDO.
 $config = require __DIR__ . '/database.local.php';
 
 $dsn = "pgsql:host={$config['host']};port={$config['port']};dbname={$config['dbname']}";

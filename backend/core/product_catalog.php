@@ -4,33 +4,7 @@ declare(strict_types=1);
 function topazProductCatalog(): array
 {
     return [
-        'brands' => [
-            'Armaf',
-            'BDK Parfum',
-            'Calvin Klein',
-            'Chanel',
-            'Creed',
-            'Dior',
-            'Dolce & Gabbana',
-            'Exnihilo',
-            'Gucci',
-            'Killian',
-            'Lacoste',
-            'Le Labo',
-            'Louis Vuitton',
-            'Moschino',
-            'Narciso',
-            'Nautica',
-            'Prada',
-            'Versace',
-            'Roja Dove',
-            'Tom Ford',
-            'Valentino',
-            'Xerjoff',
-            'Yves Saint Laurent',
-            'Zara'
-        ],
-
+        //danh sách xuất xứ cố định
         'origins' => [
             'Pháp',
             'Dubai',

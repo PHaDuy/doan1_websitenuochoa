@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
-//Cung cấp dữ liệu sản phẩm cho frontend khách hàng
+
+//Cung cấp dữ liệu toàn bộ sản phẩm cho frontend khách hàng
 function handlePublicProducts(PDO $pdo): void
 {
     header('Content-Type: application/json; charset=utf-8');
@@ -35,17 +36,12 @@ function handlePublicProducts(PDO $pdo): void
                         ON m.id = sm.mua_id
                     WHERE sm.san_pham_id = s.id
                 ), '[]'::json)::text AS seasons_json
-
                 
-
             FROM public.san_pham s
-
             JOIN public.thuong_hieu t
                 ON t.id = s.thuong_hieu_id
-
             WHERE s.dang_kinh_doanh = TRUE
               AND t.trang_thai = TRUE
-
             ORDER BY s.id DESC
         SQL;
 
@@ -67,14 +63,11 @@ function handlePublicProducts(PDO $pdo): void
                 'brand' => $row['ten_thuong_hieu'],
                 'gender' => $gender,
                 'price' => (float)$row['gia_ban'],
-
                 'seasons' => json_decode(
                     $row['seasons_json'],
                     true
                 ) ?: [],
-
-                
-
+              
                 'concentration' => $row['nong_do'] ?? '',
                 'origin' => $row['xuat_xu'] ?? '',
                 'image' => $row['image'] ?? '',
@@ -89,9 +82,7 @@ function handlePublicProducts(PDO $pdo): void
 
     } catch (Throwable $e) {
         error_log((string)$e);
-
         http_response_code(500);
-
         echo json_encode([
             'success' => false,
             'message' => 'Không thể tải danh sách sản phẩm'
@@ -99,11 +90,11 @@ function handlePublicProducts(PDO $pdo): void
     }
 }
 
+//chi tiết 1 sản phẩm, gồm nhóm hương, mùa, ảnh
 function handlePublicProductDetail(PDO $pdo): void
 {
     header('Content-Type: application/json; charset=utf-8');
     header('Cache-Control: no-store');
-
     $id = filter_var(
         $_GET['id'] ?? null,
         FILTER_VALIDATE_INT,
@@ -166,7 +157,6 @@ function handlePublicProductDetail(PDO $pdo): void
             WHERE spnh.san_pham_id = ?
             ORDER BY nh.ten_nhom_huong
         ");
-
         $stmt->execute([$id]);
         $groups = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -179,11 +169,8 @@ function handlePublicProductDetail(PDO $pdo): void
             WHERE spm.san_pham_id = ?
             ORDER BY m.id
         ");
-
         $stmt->execute([$id]);
-        $seasons = $stmt->fetchAll(PDO::FETCH_COLUMN);
-
-        
+        $seasons = $stmt->fetchAll(PDO::FETCH_COLUMN); 
 
         // 5. Tất cả ảnh của sản phẩm.
         $stmt = $pdo->prepare("
@@ -195,7 +182,6 @@ function handlePublicProductDetail(PDO $pdo): void
                 thu_tu_hien_thi ASC,
                 id ASC
         ");
-
         $stmt->execute([$id]);
         $images = $stmt->fetchAll(PDO::FETCH_COLUMN);
 
@@ -225,7 +211,6 @@ function handlePublicProductDetail(PDO $pdo): void
 
     } catch (Throwable $e) {
         error_log((string)$e);
-
         http_response_code(500);
         echo json_encode([
             'success' => false,
@@ -234,6 +219,7 @@ function handlePublicProductDetail(PDO $pdo): void
     }
 }
 
+//topazHomeCard và handleHomeProducts: trang chủ có 10 sản phẩm mới và 6 sản phẩm bán chạy nhất
 function topazHomeCard(array $row): array
 {
     return [
@@ -249,7 +235,6 @@ function topazHomeCard(array $row): array
         'sold' => (int)($row['units_sold'] ?? 0)
     ];
 }
-
 function handleHomeProducts(PDO $pdo): void
 {
     header('Content-Type: application/json; charset=utf-8');
@@ -342,6 +327,7 @@ function handleHomeProducts(PDO $pdo): void
     }
 }
 
+//trang san_pham.html
 /**
  * API danh sach san pham co phan trang.
  * Moi trang toi da 16 san pham.
@@ -355,7 +341,6 @@ function handleCatalogProducts(PDO $pdo): void
     try {
         // 1. THIET LAP PHAN TRANG
         $perPage = 16;
-
         $page = filter_var(
             $_GET['page'] ?? '1',
             FILTER_VALIDATE_INT,
@@ -445,7 +430,6 @@ function handleCatalogProducts(PDO $pdo): void
                 )
             )
         );
-
         $addIn('s.gioi_tinh', $genders);
 
         // 4. THUONG HIEU, NONG DO, XUAT XU
@@ -592,7 +576,7 @@ function handleCatalogProducts(PDO $pdo): void
 
         $page = min($page, $pages);
 
-        // 11. SAP XEP
+        // 11. SAP XEP theo giá
         $order = match ($_GET['sort'] ?? 'default') {
             'price-asc' =>
                 's.gia_ban ASC, s.id DESC',
@@ -699,6 +683,7 @@ function handleCatalogProducts(PDO $pdo): void
     }
 }
 
+//danh sách bộ lọc hiển thị bên trái
 /**
  * Tra danh muc bo loc tren TOAN BO CSDL,
  * khong chi lay tu 16 san pham cua trang dau.
@@ -706,28 +691,22 @@ function handleCatalogProducts(PDO $pdo): void
 function handleCatalogOptions(PDO $pdo): void
 {
     header('Content-Type: application/json; charset=utf-8');
-
     try {
         
         // 1. Lay danh muc goc.
-        // Xuat xu van giu danh sach co dinh.
         $options = topazProductCatalog();
 
         // 2. Lay thuong hieu dang hien thi tu PostgreSQL.
-        // Khong su dung danh sach thuong hieu co dinh nua.
         $stmt = $pdo->query("
             SELECT ten_thuong_hieu
             FROM public.thuong_hieu
             WHERE trang_thai = TRUE
             ORDER BY LOWER(ten_thuong_hieu), id
         ");
-
         $options['brands'] = $stmt->fetchAll(
             PDO::FETCH_COLUMN
         );
-
-
-        
+   
         // LAY TAT CA NHOM HUONG TU SQL.
         // HIEN THI CA NHOM HUONG CHUA CO SAN PHAM.
         $options['groups'] = $pdo->query("
@@ -735,7 +714,6 @@ function handleCatalogOptions(PDO $pdo): void
             FROM public.nhom_huong
             ORDER BY ten_nhom_huong ASC
         ")->fetchAll(PDO::FETCH_COLUMN);
-
 
         // Nong do lay tu san pham dang ban.
         $options['concentrations'] = $pdo->query("
@@ -746,7 +724,6 @@ function handleCatalogOptions(PDO $pdo): void
               AND BTRIM(nong_do) <> ''
             ORDER BY nong_do
         ")->fetchAll(PDO::FETCH_COLUMN);
-
         echo json_encode([
             'success' => true,
             'data' => $options
