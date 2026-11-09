@@ -166,7 +166,7 @@ function handleAdminGroups(PDO $pdo, string $action): void
                 // SUA NHOM HUONG HIEN CO
                 $stmt = $pdo->prepare(<<<'SQL'
                     UPDATE public.nhom_huong
-                    SET ten_nhom_huong = ?,
+                    SET ten_nhom_huong = ?
                     WHERE id = ?
                     RETURNING id
                 SQL);
