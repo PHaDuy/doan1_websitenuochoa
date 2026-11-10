@@ -9,13 +9,13 @@
 
 .checkout-delivery h2,
 .checkout-summary h2 {
-    font-size: 26px;
+    font-size: 27px;
     margin-bottom: 13px;
 }
 
 .checkout-description {
     color: var(--color-muted);
-    font-size: 13px;
+    font-size: 14px;
     margin-bottom: 26px;
 }
 
@@ -28,7 +28,7 @@
 }
 
 .checkout-field label {
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
 }
 
@@ -86,11 +86,11 @@
 }
 
 .checkout-cod strong {
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .checkout-cod p {
-    font-size: 12px;
+    font-size: 14px;
     color: var(--color-muted);
     margin: 7px 0 0;
 }
@@ -112,7 +112,7 @@
     align-items: start;
     gap: 18px;
     padding: 13px 0;
-    font-size: 13px;
+    font-size: 16px;
 }
 
 .checkout-product-text {
@@ -128,7 +128,7 @@
 
 .checkout-product-text small {
     color: var(--color-muted);
-    font-size: 12px;
+    font-size: 16px;
 }
 
 .checkout-product > strong {
@@ -147,12 +147,12 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 15px;
+    gap: 16px;
 }
 
 .checkout-row {
     padding: 10px 0;
-    font-size: 14px;
+    font-size: 16px;
 }
 
 .checkout-total {
@@ -164,26 +164,29 @@
 
 .checkout-total strong {
     color: var(--color-accent-dark);
-    font-size: 21px;
+    font-size: 22px;
     white-space: nowrap;
 }
 
 .checkout-button {
     width: 100%;
     margin-top: 26px;
+    font-size: 18px;
+    font-weight: 600;
 }
 
 .checkout-note {
     color: var(--color-muted);
     text-align: center;
-    font-size: 12px;
+    font-size: 14px;
     margin: 13px 0 18px;
 }
 
 .checkout-back {
     display: block;
     color: var(--color-accent-dark);
-    font-size: 13px;
+    font-size: 17px;
+    font-weight: 550;
     text-align: center;
 }
 

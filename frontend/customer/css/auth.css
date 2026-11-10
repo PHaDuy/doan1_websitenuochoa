@@ -111,7 +111,7 @@
     display: block;
     margin-bottom: 2px;
     color: #3b352e;
-    font-size: 13px;
+    font-size: 14px;
     font-weight: 600;
 }
 .auth-card .form-control {
@@ -182,7 +182,7 @@
     border-radius: 5px;
     background: transparent;
     color: #8f7449;
-    font-size: 12px;
+    font-size: 14px;
     font-weight: 600;
 }
 .toggle-password:hover {
@@ -203,7 +203,7 @@
     border-radius: 8px;
     background: var(--color-accent);
     color: #fff;
-    font-size: 15px;
+    font-size: 18px;
     font-weight: 700;
     transition: background 0.2s, transform 0.2s;
 }
@@ -253,7 +253,7 @@
 .auth-switch {
     margin: 25px 0 0;
     color: var(--color-muted);
-    font-size: 14px;
+    font-size: 15px;
     text-align: center;
 }
 .auth-switch a {
@@ -289,7 +289,7 @@
     width: fit-content;
     margin: 0 auto;
     color: var(--color-muted);
-    font-size: 13px;
+    font-size: 16px;
     transition: color 0.2s;
 }
 .auth-back:hover {
@@ -379,7 +379,7 @@
         font-size: 14px;
     }
     .auth-switch {
-        font-size: 13px;
+        font-size: 15px;
     }
     .auth-divider {
         margin: 25px 0 18px;

@@ -259,6 +259,7 @@
 .cart-checkout {
     width: 100%;
     margin-top: 26px;
+    font-size: 18px;
 }
 
 .cart-summary-note {
@@ -271,7 +272,8 @@
 .cart-summary-back {
     display: block;
     text-align: center;
-    font-size: 16px;
+    font-size: 17px;
+    font-weight: 550;
     color: var(--color-accent-dark);
     margin-top: 25px;
 }

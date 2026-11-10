@@ -74,7 +74,7 @@
 .profile-phone {
     margin: 0;
     color: var(--color-muted);
-    font-size: 14px;
+    font-size: 15px;
     overflow-wrap: anywhere;
 }
 .profile-divider {
@@ -86,7 +86,7 @@
     display: block;
     margin-bottom: 12px;
     color: var(--color-muted);
-    font-size: 10px;
+    font-size: 14px;
     font-weight: 700;
     letter-spacing: 1.5px;
 }
@@ -97,14 +97,15 @@
     border-radius: 5px;
     background: #f8f3e9;
     color: #755933;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 700;
 }
 .profile-back {
     display: inline-block;
     margin-top: 24px;
     color: var(--color-muted);
-    font-size: 15px;
+    font-size: 16px;
+    font-weight: 600;
 }
 .profile-back:hover { color: var(--color-accent-dark); }
 .profile-card {
@@ -231,7 +232,7 @@
 .profile-email {
     margin: 4px 0 0;
     color: var(--color-muted);
-    font-size: 14px;
+    font-size: 15px;
     overflow-wrap: anywhere;
 }
 
