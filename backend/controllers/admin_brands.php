@@ -61,7 +61,7 @@ function handleAdminBrands(
     try {
 
         // Cac thao tac thay doi du lieu bat buoc co CSRF.
-        if (!in_array($action, ['list', 'products'], true)) {
+        if ($action !== 'list') {
             requireValidCsrfToken();
         }
 
@@ -273,56 +273,6 @@ function handleAdminBrands(
         }
 
         brandResponse(404, 'API không tồn tại.');
-        // XEM SAN PHAM THUOC THUONG HIEU
-        if ($action === 'products') {
-
-            $id = brandId($_GET['id'] ?? null);
-
-            // Kiem tra thuong hieu co ton tai khong.
-            $brandStmt = $pdo->prepare(
-                'SELECT ten_thuong_hieu
-                 FROM public.thuong_hieu
-                 WHERE id = ?'
-            );
-
-            $brandStmt->execute([$id]);
-            $brandName = $brandStmt->fetchColumn();
-
-            if ($brandName === false) {
-                brandResponse(
-                    404,
-                    'Không tìm thấy thương hiệu.'
-                );
-            }
-
-            // Lay cac san pham thuoc thuong hieu nay.
-            $stmt = $pdo->prepare(<<<'SQL'
-                SELECT
-                    s.id,
-                    s.ten_san_pham,
-                    s.dung_tich_ml,
-                    s.gia_ban,
-                    s.so_luong,
-                    CASE
-                        WHEN s.dang_kinh_doanh THEN 1
-                        ELSE 0
-                    END AS dang_kinh_doanh
-                FROM public.san_pham s
-                WHERE s.thuong_hieu_id = ?
-                ORDER BY LOWER(s.ten_san_pham), s.id
-            SQL);
-
-            $stmt->execute([$id]);
-
-            brandResponse(
-                200,
-                'Danh sách sản phẩm của thương hiệu.',
-                [
-                    'brand' => $brandName,
-                    'products' => $stmt->fetchAll(PDO::FETCH_ASSOC)
-                ]
-            );
-        }
 
     } catch (DomainException $e) {
 
