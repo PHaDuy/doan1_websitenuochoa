@@ -481,11 +481,50 @@ function handleAdminProducts(PDO $pdo, string $action): void
                 ['options' => ['min_range' => 1]]
             ) ?: 1;
 
-            // Dem toan bo san pham, ke ca san pham da an.
-            $total = (int) $pdo->query("
+            // Tu khoa tim kiem (khong bat buoc).
+            $keyword = $_GET['q'] ?? '';
+
+            if (!is_string($keyword)) {
+                pmJson(422, 'Từ khóa không hợp lệ');
+            }
+
+            // Gom khoang trang thua, toi da 100 ky tu.
+            $keyword = preg_replace('/\s+/u', ' ', trim($keyword));
+            $keyword = $keyword === null
+                ? ''
+                : mb_substr($keyword, 0, 100, 'UTF-8');
+
+            $searchSql = '';
+            $searchParams = [];
+
+            if ($keyword !== '') {
+                // Escape % va _ de khong khop moi san pham.
+                $like = '%' . addcslashes($keyword, '\\%_') . '%';
+
+                // Hai tham so khac ten vi PDO tat emulate prepares.
+                $searchSql = "
+                    WHERE s.ten_san_pham ILIKE :q_name
+                       OR t.ten_thuong_hieu ILIKE :q_brand
+                ";
+
+                $searchParams = [
+                    'q_name' => $like,
+                    'q_brand' => $like
+                ];
+            }
+
+            // Dem san pham khop (ke ca san pham da an).
+            $countStmt = $pdo->prepare("
                 SELECT COUNT(*)
-                FROM public.san_pham
-            ")->fetchColumn();
+                FROM public.san_pham s
+                JOIN public.thuong_hieu t
+                    ON t.id = s.thuong_hieu_id
+                {$searchSql}
+            ");
+
+            $countStmt->execute($searchParams);
+
+            $total = (int) $countStmt->fetchColumn();
 
             // Tinh tong so trang.
             $totalPages = max(
@@ -522,6 +561,7 @@ function handleAdminProducts(PDO $pdo, string $action): void
                 FROM public.san_pham s
                 JOIN public.thuong_hieu t
                     ON t.id = s.thuong_hieu_id
+                {$searchSql}
                 ORDER BY s.id DESC
                 LIMIT :limit OFFSET :offset
             ";
@@ -539,6 +579,11 @@ function handleAdminProducts(PDO $pdo, string $action): void
                 $offset,
                 PDO::PARAM_INT
             );
+
+             // Gan tham so tim kiem (neu co).
+            foreach ($searchParams as $name => $value) {
+                $stmt->bindValue(':' . $name, $value, PDO::PARAM_STR);
+            }
 
             $stmt->execute();
 

@@ -25,6 +25,8 @@ document.addEventListener("DOMContentLoaded", () => {
             10
         ) || 1
     );
+    // Tu khoa dang tim (rong = hien tat ca).
+    let searchKeyword = "";
 
 
     let csrfToken = null;
@@ -329,8 +331,11 @@ document.addEventListener("DOMContentLoaded", () => {
     async function loadList() {
 
         // Goi PostgreSQL voi so trang hien tai.
-        const data = await api(
-            "/admin/products/list?page=" + currentPage
+                const data = await api(
+            "/admin/products/list?page=" + currentPage +
+            (searchKeyword
+                ? "&q=" + encodeURIComponent(searchKeyword)
+                : "")
         );
 
         // Backend tra ve danh sach va thong tin phan trang.
@@ -344,11 +349,14 @@ document.addEventListener("DOMContentLoaded", () => {
 
 
         if (!products.length) {
+            const emptyText = searchKeyword
+                ? "Không tìm thấy sản phẩm phù hợp."
+                : "Chưa có sản phẩm. Nhấn + Thêm sản phẩm.";
+
             table.innerHTML = `
                 <tr>
                     <td colspan="8" class="empty-table">
-                        Chưa có sản phẩm. Nhấn + Thêm sản phẩm
-                        để bắt đầu.
+                        ${emptyText}
                     </td>
                 </tr>
             `;
@@ -752,9 +760,48 @@ document.addEventListener("DOMContentLoaded", () => {
     $("pm-cancel-bottom").addEventListener("click", closeForm);
 
     $("pm-refresh").addEventListener("click", () => {
+        // Dat lai tu dau: bo tu khoa, xoa o tim kiem, ve trang 1.
+        searchKeyword = "";
+        const searchInput = $("pm-search-input");
+        if (searchInput) searchInput.value = "";
+
+        currentPage = 1;
+
+        const url = new URL(window.location.href);
+        url.searchParams.set("pm_page", "1");
+        window.history.replaceState(
+            null,
+            "",
+            url.pathname + url.search + url.hash
+        );
         loadList().catch(error => notify(error.message, true));
     });
 
+    // Tim kiem san pham (bam nut hoac Enter).
+    const searchForm = $("pm-search-form");
+
+    if (searchForm) {
+        searchForm.addEventListener("submit", event => {
+            event.preventDefault();
+
+            searchKeyword = $("pm-search-input").value.trim();
+            currentPage = 1;
+
+            // Dong bo so trang tren URL ve 1.
+            const url = new URL(window.location.href);
+            url.searchParams.set("pm_page", "1");
+
+            window.history.replaceState(
+                null,
+                "",
+                url.pathname + url.search + url.hash
+            );
+
+            loadList().catch(error => {
+                notify(error.message, true);
+            });
+        });
+    }
     
     // KHOI TAO TRANG QUAN LY SAN PHAM
 

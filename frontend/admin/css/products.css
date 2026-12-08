@@ -371,3 +371,50 @@
     height: 16px;
     accent-color: var(--admin-accent);
 }
+
+/* Thanh tim kiem san pham */
+#pm-list-panel .card-heading {
+    flex-wrap: wrap;
+}
+
+.pm-search {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex: 1 1 auto;
+    gap: 10px;
+    min-width: 0;
+}
+
+.pm-search-input {
+    flex: 0 1 320px;
+    min-width: 0;
+    min-height: 42px;
+    padding: 10px 13px;
+    border: 1px solid var(--admin-border);
+    border-radius: 8px;
+    background: #fff;
+    color: var(--admin-text);
+    font: inherit;
+}
+
+.pm-search-input:focus {
+    outline: 2px solid var(--admin-accent);
+    outline-offset: 1px;
+}
+
+@media (max-width: 700px) {
+    .pm-search {
+        order: 3;
+        flex-basis: 100%;
+    }
+
+    .pm-search-input {
+        flex: 1 1 auto;
+    }
+}
+
+/* Tim kiem nhom huong: cho tieu de xuong hang tren man hinh hep */
+#nhom_huong .card-heading {
+    flex-wrap: wrap;
+}

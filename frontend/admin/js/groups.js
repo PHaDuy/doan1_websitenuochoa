@@ -32,6 +32,22 @@ document.addEventListener("DOMContentLoaded", () => {
     let groups = [];
     let currentPage = 1;
 
+    // Tu khoa dang tim (rong = hien tat ca).
+    let searchKeyword = "";
+
+    // Danh sach sau khi loc theo ten (chua chia trang).
+    function getVisibleGroups() {
+        const keyword = searchKeyword.toLowerCase();
+
+        if (!keyword) return groups;
+
+        return groups.filter(group =>
+            String(group.ten_nhom_huong)
+                .toLowerCase()
+                .includes(keyword)
+        );
+    }
+
     // 3. HIEN THI THONG BAO
     function notify(text, isError = false) {
         message.textContent = text;
@@ -174,7 +190,7 @@ document.addEventListener("DOMContentLoaded", () => {
         pager.replaceChildren();
 
         const totalPages = Math.ceil(
-            groups.length / PAGE_SIZE
+            getVisibleGroups().length / PAGE_SIZE
         );
 
         // Chi hien khi co nhieu hon 1 trang.
@@ -251,9 +267,11 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 10. HIEN THI DANH SACH NHOM HUONG
     function render() {
+        const visibleGroups = getVisibleGroups();
+
         const totalPages = Math.max(
             1,
-            Math.ceil(groups.length / PAGE_SIZE)
+            Math.ceil(visibleGroups.length / PAGE_SIZE)
         );
 
         // Kiem tra trang hien tai hop le.
@@ -264,17 +282,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
         // Hien thi tong so nhom huong.
         $("groups-count").textContent =
-            `${groups.length} nhóm hương · Trang ${currentPage}/${totalPages}`;
+            `${visibleGroups.length} nhóm hương · Trang ${currentPage}/${totalPages}`;
 
         tableBody.replaceChildren();
 
-        // Truong hop chua co nhom huong.
-        if (groups.length === 0) {
+        // Truong hop khong co nhom huong nao de hien thi.
+        if (visibleGroups.length === 0) {
             const tr = document.createElement("tr");
 
             const td = cell(
                 tr,
-                "Chưa có nhóm hương nào."
+                searchKeyword
+                    ? "Không tìm thấy nhóm hương phù hợp."
+                    : "Chưa có nhóm hương nào."
             );
 
             td.colSpan = 4;
@@ -288,7 +308,7 @@ document.addEventListener("DOMContentLoaded", () => {
         // Lay dung 20 nhom huong cua trang hien tai.
         const start = (currentPage - 1) * PAGE_SIZE;
 
-        const pageGroups = groups.slice(
+        const pageGroups = visibleGroups.slice(
             start,
             start + PAGE_SIZE
         );
@@ -412,9 +432,25 @@ document.addEventListener("DOMContentLoaded", () => {
 
     // 14. XU LY NUT LAM MOI
     $("groups-refresh").addEventListener("click", () => {
+        // Dat lai tu dau: bo tu khoa, xoa o tim kiem, ve trang 1.
+        searchKeyword = "";
+        $("groups-search-input").value = "";
+        currentPage = 1;
+
         loadGroups().catch(error => {
             notify(error.message, true);
         });
+    });
+
+    // Tim kiem nhom huong (bam nut hoac Enter).
+    // Loc tren danh sach da tai san, khong goi lai server.
+    $("groups-search-form").addEventListener("submit", event => {
+        event.preventDefault();
+
+        searchKeyword = $("groups-search-input").value.trim();
+        currentPage = 1;
+
+        render();
     });
 
     // 15. XU LY NUT HUY FORM

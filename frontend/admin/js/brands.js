@@ -29,6 +29,22 @@ document.addEventListener("DOMContentLoaded", () => {
     // Trang hien tai.
     let currentPage = 1;
 
+    // Tu khoa dang tim (rong = hien tat ca).
+    let searchKeyword = "";
+
+    // Danh sach sau khi loc theo ten (chua chia trang).
+    function getVisibleBrands() {
+        const keyword = searchKeyword.toLowerCase();
+
+        if (!keyword) return brands;
+
+        return brands.filter(brand =>
+            String(brand.ten_thuong_hieu)
+                .toLowerCase()
+                .includes(keyword)
+        );
+    }
+
     // 2. HIEN THI THONG BAO
     function notify(text, isError = false) {
         message.textContent = text;
@@ -143,7 +159,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         pager.replaceChildren();
 
-        const totalPages = Math.ceil(brands.length / PAGE_SIZE);
+            const totalPages = Math.ceil(getVisibleBrands().length / PAGE_SIZE);
 
         // Chi hien phan trang khi co tu 2 trang.
         pager.hidden = totalPages <= 1;
@@ -215,9 +231,11 @@ document.addEventListener("DOMContentLoaded", () => {
     function render() {
         tableBody.replaceChildren();
 
+        const visibleBrands = getVisibleBrands();
+
         const totalPages = Math.max(
             1,
-            Math.ceil(brands.length / PAGE_SIZE)
+            Math.ceil(visibleBrands.length / PAGE_SIZE)
         );
 
         // Dam bao trang hien tai luon hop le.
@@ -227,12 +245,17 @@ document.addEventListener("DOMContentLoaded", () => {
         );
 
         $("brands-count").textContent =
-            `${brands.length} thương hiệu - Trang ${currentPage}/${totalPages}`;
+            `${visibleBrands.length} thương hiệu - Trang ${currentPage}/${totalPages}`;
 
         // Khong co thuong hieu.
-        if (brands.length === 0) {
+        if (visibleBrands.length === 0) {
             const tr = document.createElement("tr");
-            const td = cell(tr, "Chưa có thương hiệu nào.");
+            const td = cell(
+                tr,
+                searchKeyword
+                    ? "Không tìm thấy thương hiệu phù hợp."
+                    : "Chưa có thương hiệu nào."
+            );
 
             td.colSpan = 5;
             td.className = "empty-table";
@@ -247,7 +270,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const end = start + PAGE_SIZE;
 
         // Chi lay 20 thuong hieu cua trang hien tai.
-        const pageBrands = brands.slice(start, end);
+        const pageBrands = visibleBrands.slice(start, end);
 
         const fragment = document.createDocumentFragment();
 
@@ -364,9 +387,25 @@ document.addEventListener("DOMContentLoaded", () => {
     });
 
     $("brands-refresh").addEventListener("click", () => {
+        // Dat lai tu dau: bo tu khoa, xoa o tim kiem, ve trang 1.
+        searchKeyword = "";
+        $("brands-search-input").value = "";
+        currentPage = 1;
+
         loadBrands().catch(error => {
             notify(error.message, true);
         });
+    });
+
+    // Tim kiem thuong hieu (bam nut hoac Enter).
+    // Loc tren danh sach da tai san, khong goi lai server.
+    $("brands-search-form").addEventListener("submit", event => {
+        event.preventDefault();
+
+        searchKeyword = $("brands-search-input").value.trim();
+        currentPage = 1;
+
+        render();
     });
 
     $("brands-cancel").addEventListener("click", () => {

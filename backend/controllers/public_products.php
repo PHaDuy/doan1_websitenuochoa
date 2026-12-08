@@ -741,3 +741,107 @@ function handleCatalogOptions(PDO $pdo): void
         ], JSON_UNESCAPED_UNICODE);
     }
 }
+
+
+// Gợi ý tìm kiếm khi người dùng đang gõ: tối đa 7 sản phẩm.
+function handleSearchSuggest(PDO $pdo): void
+{
+    // Endpoint này không cần Session, nhả khóa Session ngay
+    // để các request khác của cùng người dùng không bị chờ.
+    session_write_close();
+
+    header('Content-Type: application/json; charset=utf-8');
+    header('Cache-Control: no-store');
+
+    $q = $_GET['q'] ?? '';
+
+    if (!is_string($q)) {
+        http_response_code(422);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Từ khóa không hợp lệ'
+        ], JSON_UNESCAPED_UNICODE);
+        return;
+    }
+
+    // Gom khoảng trắng thừa, giới hạn 100 ký tự.
+    $q = preg_replace('/\s+/u', ' ', trim($q));
+
+    if ($q !== null) {
+        $q = mb_substr($q, 0, 100, 'UTF-8');
+    }
+
+    // Dưới 2 ký tự (hoặc chuỗi lỗi UTF-8): trả danh sách rỗng.
+    if ($q === null || mb_strlen($q, 'UTF-8') < 2) {
+        echo json_encode([
+            'success' => true,
+            'data' => []
+        ], JSON_UNESCAPED_UNICODE);
+        return;
+    }
+
+    // Escape % và _ để người dùng gõ ký tự này không khớp mọi sản phẩm.
+    $like = '%' . addcslashes($q, '\\%_') . '%';
+
+    try {
+        // Hai tham số khác tên vì PDO đang tắt emulate prepares.
+        $stmt = $pdo->prepare(<<<'SQL'
+            SELECT
+                s.id,
+                s.ten_san_pham,
+                s.gia_ban,
+                t.ten_thuong_hieu,
+                (
+                    SELECT h.duong_dan_anh
+                    FROM public.hinh_anh_san_pham h
+                    WHERE h.san_pham_id = s.id
+                    ORDER BY
+                        h.anh_chinh DESC,
+                        h.thu_tu_hien_thi,
+                        h.id
+                    LIMIT 1
+                ) AS image
+            FROM public.san_pham s
+            JOIN public.thuong_hieu t
+                ON t.id = s.thuong_hieu_id
+            WHERE s.dang_kinh_doanh = TRUE
+              AND t.trang_thai = TRUE
+              AND (
+                    s.ten_san_pham ILIKE :q_name
+                    OR t.ten_thuong_hieu ILIKE :q_brand
+              )
+            ORDER BY s.id DESC
+            LIMIT 7
+        SQL);
+
+        $stmt->execute([
+            'q_name' => $like,
+            'q_brand' => $like
+        ]);
+
+        $items = [];
+
+        foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {
+            $items[] = [
+                'id' => (int)$row['id'],
+                'name' => $row['ten_san_pham'],
+                'brand' => $row['ten_thuong_hieu'],
+                'price' => (float)$row['gia_ban'],
+                'image' => $row['image'] ?? ''
+            ];
+        }
+
+        echo json_encode([
+            'success' => true,
+            'data' => $items
+        ], JSON_UNESCAPED_UNICODE | JSON_INVALID_UTF8_SUBSTITUTE);
+
+    } catch (Throwable $e) {
+        error_log((string)$e);
+        http_response_code(500);
+        echo json_encode([
+            'success' => false,
+            'message' => 'Không thể tải gợi ý tìm kiếm'
+        ], JSON_UNESCAPED_UNICODE);
+    }
+}

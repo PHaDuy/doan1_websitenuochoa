@@ -71,8 +71,10 @@ $allowedMethods = [
     // Xóa nhóm hương
     '/admin/groups/delete' => ['POST'],
     '/admin/products/list' => ['GET'],
+
     //lấy danh sách sp
-    '/api/products' => ['GET'],
+    //'/api/products' => ['GET'],
+
     //Lấy danh sách sản phẩm phục vụ trang danh mục
     '/api/catalog-products' => ['GET'],
     // Lấy danh sách tùy chọn danh mục sản phẩm
@@ -81,6 +83,8 @@ $allowedMethods = [
     '/api/home-products' => ['GET'],
     // Lấy thông tin chi tiết của một sản phẩm
     '/api/products/detail' => ['GET'],
+    // Gợi ý tìm kiếm khi gõ (tối đa 7 sản phẩm)
+    '/api/search-suggest' => ['GET'],
     // Lấy danh sách tùy chọn (options) của sản phẩm
     '/api/product-options' => ['GET'],
     // Lấy danh sách danh mục sản phẩm trong trang quản trị
@@ -513,25 +517,25 @@ switch ($path) {
             }
         break;
 
+
     //Toàn bộ sản phẩm (dùng cho ô tìm kiếm)
-    case '/api/products':
-        try {
+    //case '/api/products':
+        //try {
             // Ket noi SQL
-            $pdo = require __DIR__ . '/../config/database.php';
-            handlePublicProducts($pdo);
-        } catch (Throwable $e) {
-            error_log((string)$e);
+          //  $pdo = require __DIR__ . '/../config/database.php';
+          //  handlePublicProducts($pdo);
+       // } catch (Throwable $e) {
+           // error_log((string)$e);
+           // http_response_code(500);
+            //header('Content-Type: application/json; charset=utf-8');
 
-            http_response_code(500);
+          //  echo json_encode([
+               // 'success' => false,
+               // 'message' => 'Lỗi máy chủ'
+          //  ], JSON_UNESCAPED_UNICODE);
+       // }
+       // break;
 
-            header('Content-Type: application/json; charset=utf-8');
-
-            echo json_encode([
-                'success' => false,
-                'message' => 'Lỗi máy chủ'
-            ], JSON_UNESCAPED_UNICODE);
-        }
-        break;
 
     case '/admin/brands/list':
     case '/admin/brands/save':
@@ -559,6 +563,22 @@ switch ($path) {
             echo json_encode([
                 'success' => false,
                 'message' => 'Không thể xử lý thương hiệu.'
+            ], JSON_UNESCAPED_UNICODE);
+        }
+        break;
+
+    // Gợi ý tìm kiếm khi người dùng đang gõ
+    case '/api/search-suggest':
+        try {
+            $pdo = require __DIR__ . '/../config/database.php';
+            handleSearchSuggest($pdo);
+        } catch (Throwable $e) {
+            error_log((string)$e);
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
+            echo json_encode([
+                'success' => false,
+                'message' => 'Lỗi máy chủ'
             ], JSON_UNESCAPED_UNICODE);
         }
         break;

@@ -695,36 +695,12 @@ function initCart() {
         const input = document.getElementById("search-input");
         if (!form || !input) return;
 
-        
-        let products = [];
-
-        fetch("/api/products", {
-            cache: "no-store"
-        })
-            .then(response => {
-                if (!response.ok) {
-                    throw new Error("HTTP " + response.status);
-                }
-
-                return response.json();
-            })
-            .then(result => {
-                if (
-                    !result.success ||
-                    !Array.isArray(result.data)
-                ) {
-                    throw new Error("API sản phẩm không hợp lệ");
-                }
-
-                products = result.data;
-
-                if (input.value.trim().length >= 2) {
-                    updateSuggestions();
-                }
-            })
-            .catch(error => {
-                console.error("TOPAZ suggestions:", error);
-            });
+        // Gợi ý được lấy từ server khi người dùng gõ,
+        // không tải trước toàn bộ sản phẩm.
+        let products = [];            // kết quả gợi ý hiện tại (tối đa 7)
+        let debounceTimer = null;     // chờ người dùng gõ xong
+        let currentController = null; // để hủy request cũ
+        let requestId = 0;            // chống kết quả cũ đè kết quả mới
 
         const panel = document.createElement("div");
         panel.id = "topaz-search-suggestions";
@@ -741,14 +717,14 @@ function initCart() {
         let results = [];
         let activeIndex = -1;
 
-        function normalize(value) {
-            return String(value).normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .toLowerCase()
-                .replace(/đ/g, "d")
-                .replace(/\bbleu\b/g, "blue")
-                .trim();
-        }
+        //function normalize(value) {
+           // return String(value).normalize("NFD")
+              //  .replace(/[\u0300-\u036f]/g, "")
+              //  .toLowerCase()
+               // .replace(/đ/g, "d")
+              //  .replace(/\bbleu\b/g, "blue")
+              //  .trim();
+       // }
 
         function closePanel() {
             panel.hidden = true;
@@ -811,23 +787,13 @@ function initCart() {
             return link;
         }
 
-        function updateSuggestions() {
-            const keyword = normalize(input.value);
+        // Hiển thị gợi ý từ biến `products` (đã lấy từ server).
+        function renderSuggestions() {
             panel.replaceChildren();
-            results = [];
+            results = products.slice(0, 7);
             activeIndex = -1;
             input.removeAttribute("aria-activedescendant");
-            if (keyword.length < 2) {
-                closePanel();
-                return;
-            }
-            results = products.filter(product => {
-                const searchable = [
-                    product.name,
-                    product.brand
-                ].join(" ");
-                return normalize(searchable).includes(keyword);
-            }).slice(0, 7);
+
             if (results.length === 0) {
                 const empty = document.createElement("p");
                 empty.className = "topaz-suggest-empty";
@@ -840,9 +806,83 @@ function initCart() {
                 });
                 panel.appendChild(fragment);
             }
+
             panel.hidden = false;
             input.setAttribute("aria-expanded", "true");
         }
+
+        // Hỏi server gợi ý cho từ khóa hiện tại.
+        async function fetchSuggestions(keyword) {
+            // Hủy request cũ nếu còn đang chạy.
+            if (currentController) currentController.abort();
+            currentController = new AbortController();
+
+            const thisRequest = ++requestId;
+
+            try {
+                const response = await fetch(
+                    "/api/search-suggest?q=" + encodeURIComponent(keyword),
+                    {
+                        cache: "no-store",
+                        credentials: "same-origin",
+                        signal: currentController.signal
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error("HTTP " + response.status);
+                }
+
+                const result = await response.json();
+
+                if (!result.success || !Array.isArray(result.data)) {
+                    throw new Error("API gợi ý không hợp lệ");
+                }
+
+                // Bỏ qua nếu người dùng đã gõ tiếp hoặc đã xóa ô tìm kiếm.
+                if (
+                    thisRequest !== requestId ||
+                    input.value.trim() !== keyword
+                ) {
+                    return;
+                }
+
+                products = result.data;
+                renderSuggestions();
+
+            } catch (error) {
+                // Request bị hủy chủ động thì không phải lỗi.
+                if (error.name === "AbortError") return;
+
+                console.error("TOPAZ suggestions:", error);
+
+                if (thisRequest === requestId) closePanel();
+            }
+        }
+
+        // Gọi mỗi khi người dùng gõ hoặc click vào ô tìm kiếm.
+        function updateSuggestions() {
+            clearTimeout(debounceTimer);
+
+            const keyword = input.value.trim();
+
+            // Dưới 2 ký tự: đóng gợi ý và hủy request đang chạy.
+            if (keyword.length < 2) {
+                ++requestId;
+                if (currentController) currentController.abort();
+                products = [];
+                results = [];
+                panel.replaceChildren();
+                closePanel();
+                return;
+            }
+
+            // Chờ 250ms sau lần gõ cuối rồi mới gọi server.
+            debounceTimer = setTimeout(() => {
+                fetchSuggestions(keyword);
+            }, 250);
+        }
+
         input.addEventListener("input", updateSuggestions);
         input.addEventListener("focus", updateSuggestions);
         input.addEventListener("keydown", event => {
@@ -867,7 +907,13 @@ function initCart() {
         document.addEventListener("pointerdown", event => {
             if (!form.contains(event.target)) closePanel();
         });
-        form.addEventListener("submit", closePanel);
+        form.addEventListener("submit", () => {
+            // Hủy mọi yêu cầu gợi ý còn chờ để panel không bật lại.
+            clearTimeout(debounceTimer);
+            ++requestId;
+            if (currentController) currentController.abort();
+            closePanel();
+        });
     }
 
     // 10. CÁC TƯƠNG TÁC CHUNG
