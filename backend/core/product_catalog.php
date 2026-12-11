@@ -24,7 +24,22 @@ function topazProductCatalog(): array
             'Thổ Nhĩ Kỳ',
             'Thụy Sĩ',
             'Australia',
-            'Indonesia'
+            'Indonesia',
+            'Trung Quốc',
+            'Ba Lan',
+            'Bồ Đào Nha',
+            'Thụy Điển',
+            'Romania',
+            'Bỉ',
+            'Áo',
+            'Hy Lạp',
+            'Đan Mạch',
+            'Cộng hòa Séc',
+            'Mexico',
+            'Malaysia',
+            'New Zealand',
+            'Phần Lan',
+            'Na Uy',
         ]
     ];
 }

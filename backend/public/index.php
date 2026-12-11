@@ -28,48 +28,69 @@ $method = $_SERVER['REQUEST_METHOD'];
 $allowedMethods = [
     //trang chủ
     '/' => ['GET'],
+
     // Lấy mã CSRF Token
     '/csrf-token' => ['GET'],
+
     // Kiểm tra trạng thái đăng nhập và xác thực người dùng
     '/auth-status' => ['GET'],
+
     // Kiểm tra tình trạng hoạt động của hệ thống 
     '/health' => ['GET'],
+
     //trang quản trị
     '/admin' => ['GET'],
+
     // Lấy dữ liệu thống kê tổng quan dashboard cho trang quản trị
     '/admin/dashboard/stats' => ['GET'],
+
     // Lấy dữ liệu biểu mẫu phục vụ thêm hoặc chỉnh sửa sản phẩm
     '/admin/product-form' => ['GET'],
+
     // Đăng ký tài khoản khách hàng
     '/register' => ['POST'],
+
     //đăng nhập
     '/login' => ['POST'],
     //đăng xuất
     '/logout' => ['POST'],
+
     // Lấy thông tin hồ sơ cá nhân của người dùng
     '/profile' => ['GET'],
+
     // Cập nhật thông tin hồ sơ cá nhân
     '/profile/update' => ['POST'],
+
     //thay đổi mật khẩu tk
     '/profile/change-password' => ['POST'],
+
     // Lấy danh sách tài khoản người dùng
     '/admin/users' => ['GET'],
+
     // Lấy thông tin chi tiết một tài khoản
     '/admin/users/detail' => ['GET'],
+
     // Cập nhật trạng thái tài khoản người dùng
     '/admin/users/status' => ['POST'],
+
     // Lấy danh sách thương hiệu
     '/admin/brands/list' => ['GET'],
+
     // Thêm mới hoặc cập nhật thông tin thương hiệu
     '/admin/brands/save' => ['POST'],
+
     // Cập nhật trạng thái hoạt động của thương hiệu
     '/admin/brands/status' => ['POST'],
+
     // Lấy danh sách nhóm hướng
     '/admin/groups/list' => ['GET'],
+
     // Thêm mới hoặc cập nhật thông tin nhóm hương
     '/admin/groups/save' => ['POST'],
+
     // Xóa nhóm hương
     '/admin/groups/delete' => ['POST'],
+
     '/admin/products/list' => ['GET'],
 
     //lấy danh sách sp
@@ -77,42 +98,61 @@ $allowedMethods = [
 
     //Lấy danh sách sản phẩm phục vụ trang danh mục
     '/api/catalog-products' => ['GET'],
+
     // Lấy danh sách tùy chọn danh mục sản phẩm
     '/api/catalog-options' => ['GET'],
+
     // Lấy danh sách sản phẩm hiển thị tại trang chủ
     '/api/home-products' => ['GET'],
+
     // Lấy thông tin chi tiết của một sản phẩm
     '/api/products/detail' => ['GET'],
+
     // Gợi ý tìm kiếm khi gõ (tối đa 7 sản phẩm)
     '/api/search-suggest' => ['GET'],
+
     // Lấy danh sách tùy chọn (options) của sản phẩm
     '/api/product-options' => ['GET'],
+
     // Lấy danh sách danh mục sản phẩm trong trang quản trị
     '/admin/products/catalogs' => ['GET'],
+
     // Lấy thông tin chi tiết sản phẩm trong trang quản trị
     '/admin/products/detail' => ['GET'],
+
     // Thêm sản phẩm mới hoặc cập nhật thông tin sản phẩm
     '/admin/products/save' => ['POST'],
+
     // Cập nhật trạng thái hoạt động của sản phẩm
     '/admin/products/status' => ['POST'],
+
     // Cập nhật ảnh đại diện (ảnh bìa) của sản phẩm
     '/admin/products/cover' => ['POST'],
+
     // Xóa hình ảnh của sản phẩm
     '/admin/products/delete-image' => ['POST'],
+
     // Lấy thông tin giỏ hàng và xử lý các thao tác liên quan đến giỏ hàng
     '/api/cart' => ['GET', 'POST'],
+
     // Lấy thông tin thanh toán và tiếp nhận yêu cầu đặt hàng
     '/api/checkout' => ['GET', 'POST'],
+
     // Lấy danh sách đơn hàng của khách hàng
     '/api/orders' => ['GET'],
+
     // Lấy thông tin chi tiết một đơn hàng
     '/api/orders/detail' => ['GET'],
+
     // Gửi yêu cầu hủy đơn hàng
     '/api/orders/cancel' => ['POST'],
+
     // Lấy danh sách tất cả đơn hàng trong trang quản trị
     '/admin/orders/list' => ['GET'],
+
     // Lấy thông tin chi tiết đơn hàng trong trang quản trị
     '/admin/orders/detail' => ['GET'],
+
     // Cập nhật trạng thái đơn hàng
     '/admin/orders/status' => ['POST'],
 ];

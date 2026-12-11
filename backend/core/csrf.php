@@ -3,7 +3,7 @@
 declare(strict_types=1);
 //Tạo và xác thực CSRF Token.
 //Tao va lay CSRF Token cua phien hien tai
-//tạo mã ngẫu nhiên và lưu trong session
+//tạo mã ngẫu nhiên và lưu trong session nhận yêu cầu thay đổi dữ liệu thì so mã gửi lên, sai thì trả 403
 function csrfToken(): string
 {
     if (
